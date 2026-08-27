@@ -1,0 +1,78 @@
+# Duggu — Progress
+
+## Current Stage
+Foundation planning.
+
+The repository has been initialized as the persistent project brain for ChatGPT, Codex, and human contributors.
+
+## Completed
+
+- Repository role defined in `README.md`
+- AI/contributor routing defined in `AGENTS.md`
+- Project mental model documented in `docs/00-START-HERE.md`
+- Initial accepted decisions recorded in `docs/DECISION-LOG.md`
+- Enatega selected as the current frontend/product reference, subject to a deeper reuse/gap audit
+- Decision recorded to build and own the backend rather than depend on Enatega's proprietary backend
+- Decision recorded to model food and grocery inside one shared platform
+- Decision recorded to keep full dark-store/quick-commerce operations outside V1 unless explicitly added
+
+## Not Yet Done
+
+- Product vision document
+- MVP scope boundary
+- Buyer responsibilities and workflows
+- Vendor responsibilities and workflows
+- Rider responsibilities and workflows
+- Admin responsibilities and workflows
+- Shared module map
+- Order lifecycle
+- Payment/refund lifecycle
+- Delivery lifecycle
+- Grocery inventory depth
+- Enatega code/reuse gap analysis
+- Backend domain model
+- Technical stack decision
+- API contract strategy
+- Database architecture
+- Security model
+- QA and acceptance criteria
+- Delivery phases and engineering estimate
+
+## Current Open Questions
+
+The highest-priority product questions include:
+
+1. Single-vendor cart only in MVP, or multi-vendor checkout?
+2. How deep should grocery stock/inventory management go in MVP?
+3. Manual vs automatic rider assignment for MVP?
+4. Who can cancel at each order stage, and what happens to payment?
+5. How should vendor commission and settlements work?
+6. What rider earning/settlement model is required?
+7. What role should scheduled delivery have in MVP?
+8. Which capabilities are mandatory for initial launch versus optional growth modules?
+
+## Next Recommended Planning Task
+
+Create and approve `docs/01-PRODUCT-VISION.md`.
+
+That document should establish:
+
+- what the platform is
+- who it serves
+- core value proposition
+- operating model
+- product principles
+- V1 success definition
+- what Duggu is intentionally not trying to become in the first release
+
+After that, create the formal MVP scope boundary before diving into individual app screens or technical implementation.
+
+## Session Handover Rule
+
+At the end of every meaningful planning or implementation session:
+
+1. Update the canonical document(s) affected.
+2. Record newly accepted decisions.
+3. Update this file with completed work, unresolved questions, and the next recommended task.
+
+A new ChatGPT or Codex session should be able to continue by reading `AGENTS.md`, `docs/00-START-HERE.md`, and this file.

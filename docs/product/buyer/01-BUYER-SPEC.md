@@ -1,0 +1,77 @@
+# Duggu — Buyer Product-Area Specification
+
+## Status
+
+**Planning status:** Draft for workflow and requirements validation.
+
+This specification defines the Buyer surface within the approved MVP boundary. `docs/02-SCOPE.md` and the decision log remain authoritative for scope and product policy; shared state transitions live in `docs/workflows/`.
+
+## 1. Objective
+
+Enable a customer in the practical Hisar service area to place and complete an immediate, single-store order with clear price, state, delivery, payment, cancellation, and support outcomes.
+
+## 2. Buyer Capabilities
+
+### Identity and delivery context
+
+- Use mobile-based buyer identity with OTP as the MVP product direction (D-027).
+- Add/select a delivery address that the serviceability rule can evaluate.
+- See an unavailable/out-of-service result rather than placing an order outside the practical rider service area.
+
+The technical authentication provider, session design, address-geocoding/routing provider, and detailed service boundary are deferred decisions.
+
+### Discovery and basket
+
+- Browse available restaurants and basic grocery vendors.
+- Browse the relevant menu/catalog, price, and availability.
+- Add items to a cart for one store only; choosing another store requires a separate cart/order (D-012).
+- Add buyer/item notes and simple restaurant modifiers/add-ons. Grocery variants follow the later catalog/Enatega-audit representation (D-038).
+- Receive a clear validation result when an item is unavailable or cart conditions are not met.
+
+### Checkout and order visibility
+
+- Review items, taxes/charges when defined, delivery fee, and minimum order before placing the order.
+- Choose COD or online payment. Online payment is charged during checkout (D-015, D-020).
+- Place only immediate/on-demand orders; scheduled order selection is not present (D-016).
+- Receive and view material order updates from placement through delivery, cancellation, failure, and refund where applicable.
+- Complete delivery by providing the delivery OTP to the rider (D-041).
+
+### Cancellation and support
+
+- Cancel freely before vendor acceptance, with the applicable prepaid refund.
+- After vendor acceptance, make a cancellation request with a clear no-refund-by-default outcome. Support/admin may handle exceptional or legal intervention (D-021, D-050).
+- Create and follow a Duggu support ticket for Order, Payment/Refund, Delivery, Product/Food, Account, or Other issues; priority is Normal or Urgent (D-024, D-044).
+- Use in-app/support communication. The Buyer does not receive the rider's direct personal number (D-056).
+
+## 3. Buyer Information and Permissions
+
+| Buyer can see | Buyer cannot do in MVP |
+|---|---|
+| Store catalog/menu, availability, approved prices, order status, payment method/state, applicable refund state, delivery progress, support-ticket status | Inspect other customers' data, change vendor/rider/admin decisions, use a multi-store cart, schedule an order, require a substitution, or directly call a rider's personal number |
+
+The Buyer needs no access to internal COD reconciliation, vendor commission, rider earnings, or admin audit detail.
+
+## 4. Cross-Platform Dependencies
+
+| Buyer activity | Canonical dependency |
+|---|---|
+| Place order | `../../workflows/order-lifecycle.md` and `../../workflows/payment-lifecycle.md` |
+| Track pickup/delivery or delivery exception | `../../workflows/delivery-lifecycle.md` |
+| Cancel or receive a refund | `../../workflows/cancellation-refund.md` |
+| Ask for help | `../../workflows/support-tickets.md` |
+
+## 5. Buyer Acceptance Outcomes
+
+The product-area specification is ready for MVP requirements when a test can demonstrate that a Buyer can:
+
+1. authenticate with the approved mobile identity flow and select a serviceable address;
+2. create one store's cart, add an allowed note/modifier, and see checkout pricing;
+3. place an immediate COD and an immediate prepaid order;
+4. receive state visibility/notifications through a normal completion;
+5. use the correct pre- and post-acceptance cancellation behavior;
+6. provide OTP delivery proof; and
+7. open a ticket without exposing rider personal contact details.
+
+## 6. Explicit Exclusions
+
+See `docs/03-NON-GOALS.md` for the canonical list. Buyer-specific exclusions include multi-store checkout, scheduled ordering, direct rider calling, ratings/reviews, coupons, loyalty, subscriptions, advanced recommendations, and iOS at launch.

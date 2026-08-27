@@ -59,21 +59,24 @@ If chat history conflicts with the repository, the repository wins.
 - Use a planning-first workflow before coding.
 - Keep scope modular so the future client proposal and interactive configurator can be derived from the same specifications.
 - Product vision and V1 operating principles are defined in `docs/01-PRODUCT-VISION.md`.
-- Draft MVP / Growth / Future scope classification is defined in `docs/02-SCOPE.md`.
+- Approved MVP / Growth / Future scope classification is defined in `docs/02-SCOPE.md`.
+- Explicit approved MVP exclusions are defined in `docs/03-NON-GOALS.md`.
+- The dependency-led planning roadmap is defined in `docs/04-ROADMAP.md`.
+- Draft product-area and cross-platform workflow specifications now operationalize the accepted foundation decisions without creating new policy.
 
 ### Still open
 
-The scope document now isolates the highest-priority open product choices as formal decision gates:
+The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-056. They must not be reopened by a later specification without a recorded decision.
 
-- single-store vs multi-store cart/checkout
-- grocery inventory depth
-- rider assignment strategy
-- scheduled delivery requirement
-- vendor self-delivery requirement
-- cash-on-delivery requirement
-- cancellation/refund policy structure
-- vendor commission/settlement baseline
-- rider earning/settlement baseline
+The remaining product parameters are deliberately deferred to their owning focused specifications:
+
+- exact no-rider auto-cancel timeout after notification/escalation
+- detailed Hisar service boundary/geofence
+- COD deposit evidence and verification rules
+- GST, tax, invoice ownership, and compliance flow
+- detailed support SLA/escalation rules
+- exact basic modifier/variant representation after the Enatega audit
+- white-label deployment/configuration packaging beyond the single-client MVP
 
 Technical decisions remain open until later architecture stages, including:
 
@@ -170,9 +173,9 @@ Likely non-goals for V1 include:
 - enterprise ERP integrations
 - sophisticated loyalty engine
 - advanced subscription memberships
-- complex multi-vendor checkout unless explicitly selected
+- multi-store checkout
 
-The formal non-goals document will be finalized after the MVP scope decision gates are approved.
+The formal approved list is in `docs/03-NON-GOALS.md`.
 
 ---
 
@@ -190,16 +193,16 @@ The formal non-goals document will be finalized after the MVP scope decision gat
 ### Product Foundation
 
 - `docs/01-PRODUCT-VISION.md` — completed
-- `docs/02-SCOPE.md` — draft baseline created; decision gates pending acceptance
-- `docs/03-NON-GOALS.md` — next after scope approval
-- `docs/04-ROADMAP.md`
+- `docs/02-SCOPE.md` — approved MVP boundary
+- `docs/03-NON-GOALS.md` — approved
+- `docs/04-ROADMAP.md` — approved
 
 ### Product Areas
 
-- `docs/product/buyer/`
-- `docs/product/vendor/`
-- `docs/product/rider/`
-- `docs/product/admin/`
+- `docs/product/buyer/01-BUYER-SPEC.md` — draft
+- `docs/product/vendor/01-VENDOR-SPEC.md` — draft
+- `docs/product/rider/01-RIDER-SPEC.md` — draft
+- `docs/product/admin/01-ADMIN-SPEC.md` — draft
 
 ### Cross-Platform Workflows
 
@@ -207,7 +210,9 @@ The formal non-goals document will be finalized after the MVP scope decision gat
 - `docs/workflows/delivery-lifecycle.md`
 - `docs/workflows/payment-lifecycle.md`
 - `docs/workflows/cancellation-refund.md`
+- `docs/workflows/cod-reconciliation.md`
 - `docs/workflows/settlements.md`
+- `docs/workflows/support-tickets.md`
 
 ### Shared Modules
 
@@ -274,28 +279,30 @@ Work should proceed in this order unless a recorded decision changes it.
 1. Product vision — completed
 2. User/actor model — high-level foundation completed in product vision
 3. Operating model — high-level foundation completed in product vision
-4. MVP definition — draft completed; nine decision gates pending formal acceptance
-5. Explicit non-goals — next after scope approval
-6. Product roadmap
+4. MVP definition — completed and approved
+5. Explicit non-goals — completed and approved
+6. Product roadmap — completed and approved
 
 ### Stage 2 — Platform Scope
 
-7. Buyer scope
-8. Vendor scope
-9. Rider scope
-10. Admin scope
+7. Buyer scope — draft created
+8. Vendor scope — draft created
+9. Rider scope — draft created
+10. Admin scope — draft created
 11. Shared module inventory
 
 `docs/02-SCOPE.md` already establishes foundation-level boundaries across all four actors and shared modules. Stage 2 will deepen those into authoritative product-area specifications rather than repeat the same lists.
 
 ### Stage 3 — Core Workflows
 
-12. Order lifecycle
-13. Vendor fulfillment lifecycle
-14. Rider delivery lifecycle
-15. Payment lifecycle
-16. Cancellation/refund lifecycle
-17. Commission/settlement lifecycle
+12. Order lifecycle — draft created
+13. Vendor fulfillment lifecycle — represented in order lifecycle draft
+14. Rider delivery lifecycle — draft created
+15. Payment lifecycle — draft created
+16. Cancellation/refund lifecycle — draft created
+17. Commission/settlement lifecycle — draft created
+18. COD reconciliation — draft created
+19. Support tickets — draft created
 
 ### Stage 4 — Enatega Audit
 
@@ -410,26 +417,9 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The current immediate task is to resolve and formally accept or change the nine MVP decision gates defined in `docs/02-SCOPE.md`:
+Validate the draft actor and workflow specifications against the approved scope and decision log, then convert their behavior into stable requirements, business rules, edge cases, and acceptance criteria. Resolve only the named deferred parameters in their owning focused specifications.
 
-1. single-store cart/checkout
-2. basic store-level grocery stock/availability
-3. simple rider assignment with manual/admin fallback
-4. scheduled delivery excluded from core MVP
-5. vendor self-delivery as Optional / Growth
-6. COD only if justified by launch-market requirements
-7. stage-based cancellation/refund model
-8. basic configurable percentage vendor commission plus settlement ledger
-9. basic per-delivery rider earning plus settlement ledger
-
-Once resolved:
-
-- record accepted decisions in `docs/DECISION-LOG.md`
-- mark `docs/02-SCOPE.md` Approved
-- create `docs/03-NON-GOALS.md`
-- create `docs/04-ROADMAP.md`
-
-Do not begin screen-level implementation or technical architecture merely because a capability appears in the scope document.
+The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 
 ---
 

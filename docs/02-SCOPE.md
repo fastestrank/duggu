@@ -1,1189 +1,174 @@
-# Duggu — Scope
+# Duggu — MVP Scope
 
 ## Status
 
-**Planning status:** Draft MVP scope baseline.
+**Planning status:** Approved on 2026-08-28.
 
-This document translates `docs/01-PRODUCT-VISION.md` into explicit delivery layers:
+This is the authoritative product-scope boundary for the initial Hisar launch. It is reconciled with the accepted decisions in `docs/DECISION-LOG.md`, especially D-010 through D-056. A later workflow or product-area specification may add implementation detail only when it does not change this boundary or an accepted decision.
 
-- **MVP** — required for the first commercially usable release
-- **Optional / Growth** — useful additions that should not block MVP launch
-- **Future / Scale** — architecture-aware capabilities that should not be built in V1 unless separately approved
+## 1. Scope Purpose
 
-This document intentionally separates **scope classification** from **decision approval**.
+Duggu MVP is a reliable, production-ready, one-city marketplace for a small curated group of existing restaurants and basic grocery vendors in Hisar, Haryana. It supports immediate, single-store orders from discovery through vendor fulfillment, rider delivery, customer support, and auditable settlement.
 
-Where a V1-defining choice has not yet been formally accepted, this document gives a recommended baseline and labels it as a **Decision Gate**. Those choices should be recorded in `docs/DECISION-LOG.md` once accepted.
+The MVP is deliberately operationally complete, not feature-complete. It must not become a dark-store, warehouse, or multi-tenant SaaS product by implication.
 
----
+## 2. Scope Layers
 
-## 1. Scope Objective
+| Layer | Meaning |
+|---|---|
+| **MVP** | Required for the controlled Hisar launch. |
+| **Optional / Growth** | A commercially useful enhancement that is not required to launch. It needs later approval before implementation. |
+| **Future / Scale** | A capability that may influence design boundaries but is not part of the launch product. |
 
-The MVP must support one complete, reliable marketplace delivery lifecycle across:
+`docs/03-NON-GOALS.md` is the canonical exclusion list. It distinguishes an MVP exclusion from a permanent product rejection.
 
-1. Buyer / Customer
-2. Vendor / Store
-3. Rider / Delivery Partner
-4. Admin / Platform Operations
+## 3. MVP Launch Boundary
 
-The first release should be capable of handling real restaurant and local-store orders from discovery through completion, including the operational states, controls, payment consequences, notifications, and exception handling required to run the marketplace.
+### 3.1 Market and operating model
 
-The MVP should not attempt to reproduce every feature of mature food-delivery or quick-commerce products.
+- One initial launch city: Hisar, Haryana (D-010).
+- A limited, curated set of independent restaurants and basic grocery vendors; Duggu does not operate its own stores (D-011).
+- Broad practical city serviceability through the Duggu rider fleet, with detailed geofence rules specified later (D-031).
+- One branded deployment for Duggu. Branding, fees, rates, tax settings, and city/service configuration should be configurable so the platform can be reused later, without requiring multi-tenant SaaS capability (D-029, D-046).
 
----
+### 3.2 Launch surfaces
 
-# 2. Recommended V1 Baseline
+| Surface | MVP target | Scope basis |
+|---|---|---|
+| Buyer | Android app | D-002, D-047 |
+| Vendor | Android app | D-002, D-047 |
+| Rider | Android app | D-002, D-047 |
+| Admin | Web platform | D-002, D-047 |
 
-The following baseline is recommended because it provides a commercially complete launch without introducing disproportionate complexity.
+iOS is Optional / Growth, not an MVP acceptance condition (D-047).
 
-## DG-001 — Cart and Checkout Model
+## 4. MVP Buyer Scope
 
-**Recommended MVP:** Single-store cart and single-store checkout.
+The buyer can:
 
-A buyer may browse many stores but an individual cart/order contains items from one store only.
+- establish mobile-based identity through the product-level OTP direction; provider and session implementation remain architecture work (D-027);
+- provide a serviceable delivery address and discover eligible nearby stores within the practical Hisar service area;
+- browse restaurant menus and basic grocery catalogs, view price and availability, and create a cart for exactly one store;
+- add permitted item notes and use simple restaurant modifiers/add-ons. Grocery variants may use the audited frontend/data representation or separate products/SKUs; complex modifier trees are not required (D-038);
+- review transparent pricing, configurable delivery fee, and configurable minimum-order conditions. Customer delivery fee is zero at launch but remains configurable (D-030, D-039);
+- choose COD or online payment. Online payment is charged at checkout (D-015, D-020);
+- place an immediate/on-demand order, receive relevant notifications, view its state, and complete delivery using customer OTP proof (D-016, D-041, D-042);
+- cancel freely before vendor acceptance, subject to the prepaid refund rule; request cancellation after acceptance knowing that no refund is due by default (D-021, D-050);
+- raise a Duggu support ticket for order, payment/refund, delivery, product/food, account, or other issues (D-024, D-044).
 
-### Why
+The buyer does not receive a multi-store checkout, customer-selected scheduled ordering, direct personal-number calling with riders, or customer self-directed substitution selection in MVP (D-012, D-016, D-018, D-056).
 
-- keeps fulfillment ownership unambiguous
-- keeps delivery pricing and assignment simpler
-- avoids cross-vendor payment splitting inside one checkout
-- avoids partial vendor acceptance complexity
-- avoids multiple preparation timelines inside one order
-- matches the simplest reliable marketplace operating model
+## 5. MVP Vendor Scope
 
-### Growth option
+The vendor is an existing local business onboarded and activated by admin; self-service vendor registration is not required (D-025).
 
-Multi-store checkout can be added later by treating each vendor fulfillment as an independent child order under a parent checkout/payment context.
+The vendor can:
 
-**Decision status:** Open — recommendation only.
+- use the Android vendor app to set the store open/closed manually and should stop accepting orders around 15 minutes before its real closing time (D-035);
+- maintain permitted approved-catalog fields, including availability and price changes within ±10% of the approved price. Larger changes require admin intervention and changes are auditable (D-036, D-037);
+- receive each new order, accept or reject it, and progress accepted orders through fulfillment readiness. Vendor acceptance is mandatory; auto-accept is not required (D-019);
+- communicate an unavailable grocery item after order placement so that item is cancelled/refunded while the remaining order continues (D-018);
+- receive operational notifications and coordinate with Duggu support/admin for exceptions.
 
----
+Admin creates the initial catalog/menu, new product/item records, and product images (D-036). Vendor self-delivery is out of MVP: deliveries use Duggu riders (D-013).
 
-## DG-002 — Grocery Inventory Depth
+If the vendor has not accepted or rejected an order after 10 minutes, admin is alerted. If no resolution follows in another 10 minutes, the order auto-cancels and a prepaid order is refunded (D-032).
 
-**Recommended MVP:** Store-managed availability with practical stock quantity support, not warehouse-grade inventory.
+## 6. MVP Rider Scope
 
-MVP should support:
+Riders are created, verified, activated, and managed by admin; self-service rider onboarding is Optional / Growth (D-026).
 
-- in stock / out of stock
-- optional available quantity where useful
-- product active/inactive state
-- variants/pack sizes where required
-- MRP
-- selling price
-- vendor-side quantity updates
-- order-time stock validation where quantity tracking is enabled
+The rider can:
 
-MVP should not require:
+- receive one delivery offer at a time after automated assignment begins about five minutes after vendor acceptance (D-033, D-034);
+- accept or reject within 60 seconds; the system may make up to three automatic offers before admin/manual assignment (D-033);
+- receive admin assignment, override, reassignment, and operational support where needed (D-014);
+- collect the order, update delivery progress, contact the customer through approved app/support channels, and capture the customer OTP as proof of delivery (D-041, D-056);
+- collect COD where selected and view the cash owed, contributing orders, and remittance/deposit history (D-015, D-053);
+- view earnings based on the configured launch formula and weekly settlement status (D-023, D-055).
 
-- purchase orders
-- supplier management
-- warehouse bins
-- batch/lot management
-- replenishment planning
-- multi-location allocation
-- inventory forecasting
+For a customer-unavailable case, the rider attempts contact, waits 15 minutes, then escalates to support/admin. A COD refusal or unavailability failure returns goods to the vendor where practical. A rider who cannot continue after pickup must escalate; admin manages recovery/reassignment (D-040, D-052).
 
-**Decision status:** Open — recommendation only.
+## 7. MVP Admin Scope
 
----
+The admin web platform is the operational control layer. It includes one Super Admin and basic Operations, Support, Catalog, and Finance roles; a granular enterprise permission engine is not required (D-043).
 
-## DG-003 — Rider Assignment
+Admin must be able to:
 
-**Recommended MVP:** Operationally safe assignment with admin/manual control as the guaranteed fallback.
+- create, verify, activate, suspend, and manage vendor and rider accounts;
+- create initial vendor catalogs, products, and images; manage exceptions and larger catalog-price changes;
+- view, intervene in, assign, override, or reassign orders and riders;
+- manage customer support tickets with the approved categories and Normal/Urgent priority;
+- configure permitted launch parameters, including delivery fee, minimum order, commission/rider-rate defaults, and brand/service configuration;
+- view payments, refunds, COD liability and deposits, weekly vendor settlements, and weekly rider settlements;
+- record manual settlement payouts with status and payment reference;
+- inspect a permanent chronological order audit timeline that attributes important actions to the relevant actor or system (D-045).
 
-The product should be designed so assignment can later become increasingly automated.
+Finance scope is deliberately limited to system calculation plus admin-controlled manual payout/reconciliation in MVP (D-053 through D-055). Exact GST/invoice responsibilities are a mandatory pre-release compliance specification, not an assumption in this document (D-048).
 
-Minimum MVP requirement:
+## 8. MVP Shared Commerce and Operations Scope
 
-- identify eligible available riders
-- assign a rider to a delivery
-- notify the rider
-- allow defined accept/reject or acknowledgment behavior
-- permit admin reassignment
-- preserve assignment history
+### 8.1 Order and fulfillment
 
-A simple automated assignment rule may be added if low-risk during implementation, but advanced dispatch optimization is not an MVP requirement.
+- One shared commerce platform for restaurant and grocery ordering. Store/product capabilities control relevant behavior; Duggu does not maintain two independent systems (D-003).
+- A cart and resulting order belong to one store only (D-012).
+- Vendor acceptance precedes fulfillment. Each material order, payment, delivery, admin, and refund event is auditable (D-019, D-045).
+- Grocery is availability-only: vendors can mark an item available/unavailable; exact stock counts, supplier/replenishment, and warehouse inventory are not MVP (D-017).
+- A post-order unavailable grocery item is cancelled with automatic refund of the applicable prepaid amount where technically possible; remaining items continue. Substitution workflows are excluded (D-018).
 
-**Decision status:** Open — recommendation only.
+### 8.2 Delivery and proof
 
----
+- Duggu rider delivery only; automated-first dispatch with manual admin control (D-013, D-014).
+- Advanced route optimization, batching, and fleet optimization are excluded (D-006, D-014).
+- Delivery proof is customer OTP. Photo/signature proof is not required for launch (D-041).
 
-## DG-004 — Scheduled Delivery
+### 8.3 Payments, refunds, and commercial rules
 
-**Recommended MVP:** Exclude customer-selected scheduled delivery from the core MVP unless the launch business specifically depends on it.
+- COD and online payment are both required (D-015). Prepaid payment is charged at checkout (D-020).
+- Pre-acceptance customer cancellation is refundable; default post-acceptance customer cancellation is not refundable; accepted-order vendor cancellation triggers full automatic prepaid refund (D-021, D-050, D-051).
+- Refund automation is required where technically possible, with admin visibility and a fallback process (D-020).
+- The launch vendor commission is 1%. The platform retains configurable percentage, fixed-per-order, monthly, and onboarding charge capabilities; non-percentage fees may be zero/discounted at launch (D-022).
+- Rider launch earnings are ₹10 per completed delivery plus ₹2/km using store-to-customer route distance. Rates remain configurable (D-023).
+- Vendor and rider settlement amounts are calculated weekly and paid/recorded manually by admin (D-054, D-055).
+- Customer delivery fee is independent of rider earnings and is zero at launch (D-039).
 
-The MVP should focus on ASAP/on-demand marketplace orders.
+### 8.4 Notifications, support, and audit
 
-Architecture should not prevent scheduled orders later.
+- Push notifications are core. SMS for OTP/critical fallback, essential WhatsApp where supported, and relevant email notifications are included (D-042).
+- Customer-facing support is centralized through Duggu. Built-in tickets are MVP, with Order, Payment/Refund, Delivery, Product/Food, Account, and Other categories (D-024, D-044).
+- Customer and rider personal phone numbers are not exposed for direct calling (D-056).
 
-**Decision status:** Open — recommendation only.
+## 9. Deferred Parameters and Controls
 
----
+The following are intentionally open, but none reopens the approved scope boundary:
 
-## DG-005 — Vendor Self-Delivery
+| Parameter | Decision location | Owning later specification |
+|---|---|---|
+| Exact no-rider auto-cancel timeout | D-033, D-049 | Delivery lifecycle |
+| Detailed Hisar geofence/out-of-service boundary | D-031 | Serviceability/location specification |
+| COD remittance evidence/verification | D-053 | COD reconciliation workflow |
+| Invoice ownership, GST treatment, and tax documents | D-048 | Tax and invoicing specification before release |
+| Basic modifier and grocery-variant data representation | D-038, D-056 | Enatega audit plus catalog specification |
+| Support SLA/escalation rules | D-056 | Support-ticket workflow |
+| Payment, maps/routing, auth, hosting, and backend implementation choices | D-056 | Technical architecture |
+| Exact Enatega reuse/modify/replace/discard classifications | D-004, D-009 | Formal Enatega audit |
 
-**Recommended MVP:** Platform-managed rider delivery is the primary model. Vendor self-delivery should be Optional / Growth unless a launch merchant category requires it.
+## 10. Resolved Foundation Gates
 
-Supporting both models from day one increases delivery-state and responsibility branching.
+The previous draft used DG-001 through DG-009 as recommendations awaiting acceptance. They are no longer open gates:
 
-**Decision status:** Open — recommendation only.
+| Former gate | Accepted resolution |
+|---|---|
+| DG-001 — cart/checkout | Single-store cart and checkout (D-012) |
+| DG-002 — grocery inventory | Availability-only, not exact stock/warehouse inventory (D-017) |
+| DG-003 — rider assignment | Automated-first, admin override, no advanced optimization (D-014, D-033, D-034) |
+| DG-004 — scheduled ordering | Excluded from MVP (D-016) |
+| DG-005 — vendor self-delivery | Excluded from MVP; Duggu riders deliver (D-013) |
+| DG-006 — COD | Required for launch (D-015) |
+| DG-007 — cancellation/refund | Accepted staged policy (D-021, D-050, D-051) |
+| DG-008 — commission/settlement | 1% launch commission; weekly calculated/manual vendor settlement (D-022, D-054) |
+| DG-009 — rider earnings/settlement | ₹10 + ₹2/km; weekly calculated/manual rider settlement (D-023, D-055) |
 
----
+## 11. Implementation Guardrail
 
-## DG-006 — Cash on Delivery
-
-**Recommended MVP:** Support COD only if it is commercially required for the launch market; otherwise launch online-payment-first.
-
-If COD is included, the MVP must also define:
-
-- who collects cash
-- rider cash liability
-- vendor/platform reconciliation
-- failed delivery handling
-- cash settlement workflow
-- admin discrepancy handling
-
-COD is not merely a checkout toggle; it creates an operational cash-control workflow.
-
-**Decision status:** Open — recommendation only.
-
----
-
-## DG-007 — Cancellation and Refunds
-
-**Recommended MVP principle:** Cancellation permissions depend on order stage and responsible actor.
-
-The detailed state matrix belongs in `docs/workflows/cancellation-refund.md`.
-
-MVP must support at least:
-
-- buyer cancellation before a defined fulfillment threshold
-- vendor rejection/cancellation under defined reasons
-- admin cancellation/intervention
-- payment refund state when prepaid
-- non-refundable or partially refundable states where later business rules require them
-- audit trail of actor, reason, timestamp, and financial result
-
-**Decision status:** Policy details open.
-
----
-
-## DG-008 — Vendor Commission and Settlement
-
-**Recommended MVP:** Percentage-based platform commission configurable at platform or vendor level, with settlement records calculated from completed orders.
-
-MVP does not need a sophisticated finance ERP.
-
-Minimum financial model should be able to represent:
-
-- gross order value
-- taxes/charges where applicable
-- discounts and funding responsibility where applicable
-- delivery fee
-- platform commission
-- vendor payable
-- refunds/adjustments
-- settlement status
-
-**Decision status:** Exact commercial model open.
-
----
-
-## DG-009 — Rider Earnings and Settlement
-
-**Recommended MVP:** Per-delivery earning calculation with configurable rules, visible earning records, and admin-controlled settlement status.
-
-Advanced incentive engines, surge systems, quests, and guaranteed earning schemes should not block MVP.
-
-**Decision status:** Exact earning model open.
-
----
-
-# 3. MVP — Buyer / Customer Scope
-
-## 3.1 Account and Identity
-
-MVP:
-
-- sign up / sign in
-- secure session handling
-- profile basics
-- phone/email identity according to final auth design
-- saved delivery addresses
-- logout
-- account status enforcement
-
-Optional / Growth:
-
-- social login
-- multiple profile personas
-- family/shared accounts
-
-Future / Scale:
-
-- enterprise identity federation
-
----
-
-## 3.2 Location and Serviceability
-
-MVP:
-
-- obtain or enter delivery location
-- determine whether the location is serviceable
-- display stores relevant to the selected location
-- save/select delivery addresses
-- validate delivery address during checkout
-
-Optional / Growth:
-
-- richer location labels and instructions
-- map pin refinement
-- saved places such as Home/Work
-
-Future / Scale:
-
-- complex multi-zone optimization
-- dynamic serviceability based on warehouse capacity
-
----
-
-## 3.3 Store Discovery
-
-MVP:
-
-- browse supported stores
-- store type/category visibility
-- basic search
-- store status: open/closed/unavailable
-- estimated operational information where defined later
-- basic sorting/filtering sufficient for launch
-
-Optional / Growth:
-
-- advanced filters
-- personalized ranking
-- curated collections
-- sponsored placements
-
-Future / Scale:
-
-- AI personalization
-- demand-aware merchandising
-
----
-
-## 3.4 Store Detail and Catalog/Menu
-
-MVP:
-
-- store identity and basic information
-- categories/menu sections
-- product/menu item list
-- item detail
-- price
-- availability
-- variants where required
-- restaurant modifiers/add-ons where required
-- grocery pack/size information where required
-- quantity selection
-
-Optional / Growth:
-
-- rich nutrition/allergen structures
-- advanced product comparison
-- video/product media
-- complex bundles
-
-Future / Scale:
-
-- AI-generated recommendations
-- highly dynamic merchandising engines
-
----
-
-## 3.5 Cart
-
-MVP:
-
-- add item
-- remove item
-- change quantity
-- preserve valid modifier/variant choices
-- calculate subtotal
-- apply defined charges
-- validate item/store availability before checkout
-- enforce the approved single-store or multi-store cart rule
-
-Recommended baseline: single-store cart.
-
-Optional / Growth:
-
-- saved carts
-- repeat cart templates
-
-Future / Scale:
-
-- complex multi-vendor cart orchestration
-
----
-
-## 3.6 Checkout
-
-MVP:
-
-- delivery address selection
-- order summary
-- price/charge breakdown
-- supported payment method selection
-- final availability validation
-- final payable amount
-- order placement
-- duplicate submission protection
-- clear success/failure result
-
-Optional / Growth:
-
-- scheduled delivery if later selected
-- delivery preferences
-- advanced tipping
-
----
-
-## 3.7 Payments
-
-MVP:
-
-- at least one production-appropriate online payment path
-- pending/success/failed payment states
-- payment-order linkage
-- payment retry/recovery rules
-- server-verifiable payment confirmation
-- refund tracking when applicable
-- admin payment visibility
-
-COD depends on DG-006.
-
-Optional / Growth:
-
-- wallet
-- multiple gateways
-- stored payment preferences where legally/provider-supported
-
-Future / Scale:
-
-- complex wallet ecosystems
-- credit products
-
----
-
-## 3.8 Order Tracking
-
-MVP:
-
-- order confirmation
-- meaningful order status timeline
-- vendor fulfillment states
-- rider assignment state where applicable
-- pickup state
-- out-for-delivery state
-- delivered/completed state
-- cancelled/failed states
-- near-real-time state refresh appropriate to implementation
-
-Optional / Growth:
-
-- richer live rider map tracking
-- predictive ETA
-
-Future / Scale:
-
-- advanced ETA prediction using historical/traffic models
-
----
-
-## 3.9 Order History and Support Basics
-
-MVP:
-
-- order history
-- order details
-- payment/refund status visibility
-- cancellation action where allowed
-- support/contact pathway
-
-Optional / Growth:
-
-- structured in-app support tickets
-- chat support
-- automated issue flows
-
-Future / Scale:
-
-- AI support automation
-
----
-
-## 3.10 Ratings and Reviews
-
-Recommended classification: **Optional / Growth** unless commercially required at launch.
-
-MVP can launch without a sophisticated review system if this avoids distracting from operational completeness.
-
-A minimal post-order store rating may be promoted into MVP later.
-
----
-
-# 4. MVP — Vendor / Store Scope
-
-## 4.1 Vendor Identity and Access
-
-MVP:
-
-- vendor/store account access
-- role/status enforcement
-- store selection if one vendor controls multiple stores, where supported
-- admin approval/activation state
-
-Optional / Growth:
-
-- granular staff roles beyond essential permissions
-- branch-level management hierarchy
-
----
-
-## 4.2 Store Operations
-
-MVP:
-
-- store profile basics
-- operating/open status
-- temporary unavailable/paused state
-- address/location
-- fulfillment readiness settings required by later workflows
-
-Optional / Growth:
-
-- holiday calendars
-- advanced shift schedules
-- multiple fulfillment channels
-
----
-
-## 4.3 Catalog/Menu Management
-
-MVP:
-
-- create/edit supported items
-- category assignment
-- item active/inactive state
-- pricing
-- restaurant modifiers/add-ons where required
-- grocery pack/variant details where required
-- basic stock/availability controls
-
-Optional / Growth:
-
-- bulk import
-- catalog cloning
-- advanced modifier logic
-- complex bundles
-
-Future / Scale:
-
-- ERP/POS synchronization
-- supplier catalogs
-
----
-
-## 4.4 Incoming Orders
-
-MVP:
-
-- new order visibility
-- notification of new order
-- accept/reject according to workflow
-- rejection reason
-- preparation/fulfillment state updates
-- mark ready for pickup
-- view buyer/order information necessary for fulfillment
-- clear payment method/status where operationally relevant
-
-Optional / Growth:
-
-- advanced kitchen display workflows
-- printer routing
-- item-level preparation stations
-
----
-
-## 4.5 Vendor Order History
-
-MVP:
-
-- active orders
-- completed orders
-- cancelled/rejected orders
-- order details
-- financial summary sufficient to reconcile sales and settlements
-
-Optional / Growth:
-
-- advanced exports
-- accounting integrations
-
----
-
-## 4.6 Vendor Earnings / Settlement Visibility
-
-MVP:
-
-- gross order value visibility
-- platform deductions/commission visibility
-- vendor payable amount
-- adjustment/refund visibility
-- settlement status/history sufficient for reconciliation
-
-Optional / Growth:
-
-- invoices/statements automation
-- tax document automation
-- advanced payout preferences
-
----
-
-# 5. MVP — Rider Scope
-
-## 5.1 Rider Identity and Eligibility
-
-MVP:
-
-- rider account access
-- active/inactive/blocked state
-- admin approval state
-- essential profile/contact details
-- availability/online state if required by assignment model
-
-Optional / Growth:
-
-- richer onboarding workflow
-- document expiry automation
-- training modules
-
----
-
-## 5.2 Delivery Assignment
-
-MVP:
-
-- receive assigned delivery
-- see pickup location
-- see drop-off location
-- see order information necessary for delivery
-- acceptance/acknowledgment if required
-- assignment/reassignment support
-- assignment history
-
-Optional / Growth:
-
-- automatic nearest-rider dispatch
-- offer timers
-- configurable assignment pools
-
-Future / Scale:
-
-- batch assignment
-- multi-order route optimization
-- predictive repositioning
-
----
-
-## 5.3 Pickup Workflow
-
-MVP:
-
-- navigate/access pickup location details
-- identify correct order
-- confirm pickup according to later delivery workflow
-- record pickup timestamp/state
-- exception path if order is not ready or unavailable
-
-Optional / Growth:
-
-- pickup verification code
-- richer vendor-rider communication
-
----
-
-## 5.4 Delivery Workflow
-
-MVP:
-
-- access delivery address
-- navigation handoff/map support
-- update delivery state
-- contact pathway consistent with privacy rules
-- mark delivered using defined proof method
-- record delivery timestamp
-- failure/undeliverable reason pathway
-
-Optional / Growth:
-
-- photo proof
-- OTP proof
-- configurable proof types by order category
-
-At least one reliable delivery confirmation method must be selected before implementation.
-
----
-
-## 5.5 Rider Earnings
-
-MVP:
-
-- per-delivery earning record
-- adjustment record where applicable
-- total payable/settled visibility sufficient for reconciliation
-
-Optional / Growth:
-
-- incentives
-- bonuses
-- quests
-- surge multipliers
-
----
-
-# 6. MVP — Admin / Operations Scope
-
-Admin capability is mandatory for operationally important MVP behavior.
-
-## 6.1 Dashboard / Operational Overview
-
-MVP:
-
-- basic marketplace operating summary
-- active order visibility
-- order state visibility
-- important exception visibility
-
-Optional / Growth:
-
-- rich KPI dashboards
-- configurable widgets
-- cohort analytics
-
----
-
-## 6.2 Customer Management
-
-MVP:
-
-- search/view customers
-- account status control
-- view relevant orders
-- support investigation visibility
-
-Optional / Growth:
-
-- customer segmentation
-- marketing profiles
-
----
-
-## 6.3 Vendor and Store Management
-
-MVP:
-
-- create/review/approve vendors as required
-- activate/deactivate vendors/stores
-- view store information
-- control important store status
-- review catalog information where required
-- configure commercial rules at the selected scope level
-
-Optional / Growth:
-
-- sophisticated onboarding pipelines
-- contract lifecycle management
-
----
-
-## 6.4 Rider Management
-
-MVP:
-
-- create/review/approve riders as required
-- activate/block rider
-- view rider state
-- assign/reassign delivery where allowed
-- inspect delivery history
-- inspect rider earning/settlement records
-
-Optional / Growth:
-
-- shift planning
-- performance scoring
-- workforce forecasting
-
----
-
-## 6.5 Order Management
-
-MVP:
-
-- search/filter orders
-- view complete order state
-- view buyer/vendor/rider linkage
-- view payment status
-- view delivery status
-- cancellation/intervention permissions according to workflow
-- reason capture
-- audit trail
-
-Optional / Growth:
-
-- bulk operational actions
-- advanced SLA alerts
-
----
-
-## 6.6 Payment and Refund Oversight
-
-MVP:
-
-- payment state visibility
-- gateway/reference identifiers where appropriate
-- refund state visibility
-- trigger/record administrative refund actions according to provider architecture and permissions
-- exception investigation
-
-Optional / Growth:
-
-- automated reconciliation dashboards
-- multiple gateway routing
-
----
-
-## 6.7 Commission and Settlement Administration
-
-MVP:
-
-- configure the approved basic commission rule
-- calculate/store vendor payable amounts
-- calculate/store rider payable amounts
-- inspect settlement records
-- mark/process settlement states according to later financial workflow
-- record adjustments with auditability
-
-Optional / Growth:
-
-- automated payout integration
-- complex commission slabs
-- category commissions
-- promotional commission holidays
-
----
-
-## 6.8 Configuration
-
-MVP should provide admin-controlled configuration for business rules that are expected to vary operationally instead of requiring code changes.
-
-Candidate MVP configuration includes:
-
-- supported store categories/types
-- serviceability controls
-- basic platform charges
-- commission values
-- cancellation reasons
-- rider/store status controls
-- notification templates/settings where practical
-
-The exact configuration catalog belongs in detailed specifications.
-
----
-
-# 7. MVP — Shared Platform Capabilities
-
-## 7.1 Authentication and Authorization
-
-MVP:
-
-- secure authentication
-- actor-aware authorization
-- account status checks
-- role/permission enforcement
-- protected admin functions
-
----
-
-## 7.2 Users / Actors
-
-MVP:
-
-- customer identity
-- vendor identity
-- store identity
-- rider identity
-- admin identity
-- relationships between actors and operational entities
-
----
-
-## 7.3 Catalog
-
-MVP:
-
-- shared product/menu primitive
-- store-specific catalog
-- categories
-- pricing
-- availability
-- variants/add-ons capability as appropriate to store type
-
----
-
-## 7.4 Inventory / Availability
-
-MVP recommended baseline:
-
-- item availability
-- stock quantity where enabled
-- order-time validation
-- stock decrement/reservation behavior to be specified later if quantity tracking is used
-
-No warehouse management.
-
----
-
-## 7.5 Search
-
-MVP:
-
-- store search
-- catalog/menu search at a useful launch level
-
-Optional / Growth:
-
-- typo tolerance improvements
-- ranking signals
-- advanced filters
-
-Future / Scale:
-
-- vector/semantic personalization
-
----
-
-## 7.6 Pricing and Charges
-
-MVP must be capable of consistently representing the approved pricing model, including applicable:
-
-- item subtotal
-- discounts if promotions are included
-- delivery fee
-- platform/service charge if used
-- taxes where required
-- final payable amount
-
-All four relevant surfaces must derive compatible totals from the same backend rules.
-
----
-
-## 7.7 Orders
-
-MVP:
-
-- authoritative order record
-- state machine
-- line items
-- pricing snapshot
-- buyer/store linkage
-- payment linkage
-- delivery linkage where required
-- cancellation/refund references
-- timestamps
-- state/event auditability
-
----
-
-## 7.8 Delivery
-
-MVP:
-
-- delivery record linked to order
-- assignment state
-- rider linkage
-- pickup state
-- delivery state
-- failure/exception state
-- proof/completion data as later specified
-
----
-
-## 7.9 Notifications
-
-MVP:
-
-- operational notifications for critical events
-- buyer order-state notifications
-- vendor new-order/state notifications
-- rider assignment/state notifications
-- admin alerts where operationally essential
-
-Channel selection will be specified later.
-
-Optional / Growth:
-
-- marketing notifications
-- complex segmentation
-- campaign automation
-
----
-
-## 7.10 Audit / Event History
-
-MVP:
-
-Important operational and financial actions should record enough history to answer:
-
-- what changed
-- when
-- from which state
-- to which state
-- by which actor/system process where applicable
-- reason where required
-
-This is particularly important for:
-
-- order status
-- cancellation
-- refund
-- rider assignment
-- settlement adjustment
-- account blocking/status changes
-
----
-
-## 7.11 Reporting
-
-MVP:
-
-Operationally useful basic reporting/visibility only.
-
-Examples:
-
-- order counts
-- sales totals
-- vendor payable totals
-- rider earning/payable totals
-- cancellation visibility
-
-Optional / Growth:
-
-- deep analytics
-- cohorts
-- attribution
-- profitability modeling
-- custom report builder
-
----
-
-# 8. Optional / Growth Capability Catalog
-
-The following capabilities are useful but should generally not block V1 unless later promoted through an accepted decision:
-
-- multi-store checkout
-- scheduled delivery
-- vendor self-delivery
-- ratings/reviews beyond a minimal implementation
-- coupons and promotions engine
-- referral program
-- loyalty points
-- customer wallet
-- rider incentives/quests
-- advanced automatic rider dispatch
-- live rider-map enhancements
-- advanced search/filtering
-- merchandising collections
-- sponsored store/product placements
-- advanced vendor analytics
-- advanced admin analytics
-- accounting exports/integrations
-- POS integration
-- chat/support ticket system
-- automated payout integration
-- richer proof-of-delivery methods
-- vendor staff roles
-- bulk catalog import
-- marketing automation
-
-Growth scope must still be specified before implementation; being listed here does not make it approved work.
-
----
-
-# 9. Future / Scale Capability Catalog
-
-The following should influence extensibility decisions but remain outside V1 unless explicitly promoted:
-
-- Duggu-operated dark stores
-- warehouse management
-- picker/packer applications
-- bin/shelf inventory locations
-- supplier/procurement management
-- automated replenishment
-- multi-warehouse inventory allocation
-- enterprise inventory orchestration
-- rider batching
-- advanced multi-stop route optimization
-- demand forecasting
-- predictive rider positioning
-- AI recommendations
-- sophisticated personalization
-- dynamic pricing engines
-- large-scale loyalty/subscription systems
-- enterprise ERP integration
-- complex franchise hierarchy
-- multi-country tax/compliance abstraction
-- advanced fraud/risk engine
-- data warehouse/business intelligence platform
-- event-driven microservice decomposition solely for scale
-
----
-
-# 10. Explicit MVP Exclusions
-
-Unless a later recorded decision changes the scope, MVP should not include:
-
-- warehouse ERP functionality
-- dark-store operations
-- picker/packer workforce management
-- supplier purchasing/procurement
-- advanced route optimization
-- rider batching
-- AI recommendation systems
-- advanced subscription memberships
-- sophisticated loyalty ecosystem
-- enterprise POS/ERP integrations
-- complex multi-store checkout
-- complex automated finance/payout infrastructure
-- nationwide multi-region operational complexity as a launch requirement
-
-A dedicated `docs/03-NON-GOALS.md` should turn the approved exclusions into a stronger implementation guardrail after the decision gates in this document are settled.
-
----
-
-# 11. Cross-Platform MVP Completion Rule
-
-A capability is not truly MVP-ready simply because one app has a screen for it.
-
-For every core capability, planning must account for all affected surfaces.
-
-Example: cancellation may affect:
-
-- buyer action
-- vendor state
-- rider delivery state
-- admin control
-- payment/refund
-- notification
-- settlement
-- audit log
-
-Therefore core features should be specified as workflows and domain rules before coding.
-
----
-
-# 12. Feature Dependency Map
-
-## Ordering dependency chain
-
-Authentication / Location
-→ Store serviceability
-→ Store/catalog availability
-→ Cart
-→ Pricing
-→ Checkout
-→ Payment or approved offline method
-→ Order creation
-→ Vendor fulfillment
-→ Delivery assignment
-→ Pickup
-→ Delivery completion
-→ Settlement eligibility
-
-## Cancellation dependency chain
-
-Order state
-→ actor permission
-→ cancellation reason
-→ vendor/rider consequence
-→ payment/refund consequence
-→ commission/earning consequence
-→ notification
-→ audit history
-
-## Grocery inventory dependency chain
-
-Catalog item
-→ availability/quantity rule
-→ cart validation
-→ checkout revalidation
-→ order commitment
-→ stock update/release behavior
-→ cancellation behavior
-
-These dependencies must be reflected in later workflow and module specifications.
-
----
-
-# 13. MVP Decision Gates Requiring Formal Acceptance
-
-Before this scope can be marked **Approved**, the following should be explicitly accepted or changed and then recorded in `docs/DECISION-LOG.md`:
-
-1. **DG-001:** Single-store cart/checkout recommended for MVP.
-2. **DG-002:** Basic store-level availability/stock, not warehouse inventory.
-3. **DG-003:** Simple rider assignment with guaranteed admin/manual fallback; no advanced dispatch requirement.
-4. **DG-004:** Scheduled delivery excluded from core MVP.
-5. **DG-005:** Vendor self-delivery classified Optional / Growth.
-6. **DG-006:** COD included only if launch-market requirements justify the additional cash workflow.
-7. **DG-007:** Stage-based cancellation/refund model; exact matrix deferred to workflow specification.
-8. **DG-008:** Basic configurable percentage commission and settlement ledger recommended.
-9. **DG-009:** Basic per-delivery rider earning and settlement ledger recommended.
-
-The detailed workflow documents may refine these rules without silently changing the approved product boundary.
-
----
-
-# 14. Planning Outputs Unlocked by Scope Approval
-
-Once this scope and the decision gates are accepted, the next foundation documents should be:
-
-1. `docs/03-NON-GOALS.md`
-2. `docs/04-ROADMAP.md`
-
-Then proceed into detailed platform specifications:
-
-- Buyer
-- Vendor
-- Rider
-- Admin
-- Shared modules
-
-After those are sufficiently clear, specify the cross-platform workflows before final technical architecture decisions.
-
----
-
-# 15. Implementation Guardrail
-
-This document is a product scope specification, not permission to implement every listed capability immediately.
-
-Before implementation of an important feature, confirm:
-
-1. it is approved for the target release layer
-2. business rules are sufficiently defined
-3. dependencies are understood
-4. workflow/state behavior is defined
-5. acceptance criteria exist
-6. relevant open decisions have been resolved
-7. if the work touches `/enatega`, its audit classification permits the modification
+Scope approval is not permission to code every item at once. Before implementation, confirm the feature is in the approved release layer; its workflow, dependencies, and acceptance criteria are defined; any open parameter is resolved in its owning specification; and an Enatega audit permits any change inside `/enatega`.

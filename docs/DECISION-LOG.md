@@ -460,6 +460,11 @@ Customers and riders should not expose or call each other's personal numbers dir
 
 Communication should occur through the app/support workflow. A masked-calling integration may be evaluated later as Optional / Growth.
 
+## D-057 — Product foundation scope is approved
+**Status:** Accepted
+
+`docs/02-SCOPE.md` is approved as the MVP boundary after reconciliation with the accepted foundation decisions. The former nine MVP decision gates are resolved by D-012 through D-023 and their subsequent operational refinements. Detailed actor, workflow, compliance, Enatega-audit, and technical specifications may add detail only without silently changing this approved boundary.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

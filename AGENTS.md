@@ -1,0 +1,73 @@
+# Duggu — Agent Entry Point
+
+All AI tools and contributors start here.
+
+## Mandatory Reading Order
+
+1. Read `docs/00-START-HERE.md`.
+2. Read `docs/PROGRESS.md`.
+3. Read only the domain/module documents relevant to the current task.
+4. Check `docs/DECISION-LOG.md` before changing an architectural or product decision.
+
+## Core Rule
+
+The repository is the source of truth. Chat history, temporary notes, and assumptions are not authoritative if they conflict with repository documentation.
+
+## Working Rules
+
+- Do not implement features that are not defined or approved in the project documentation.
+- Preserve requirement IDs once introduced.
+- Record important product or architecture decisions in `docs/DECISION-LOG.md` or a dedicated ADR.
+- Update `docs/PROGRESS.md` after meaningful planning or implementation work.
+- Prefer small, focused documents over one oversized specification.
+- Avoid duplicating the same rule in multiple places; link to the canonical document instead.
+- Distinguish clearly between `MVP`, `Optional/Growth`, and `Future/Scale` scope.
+- Do not silently expand V1 into dark-store, warehouse, or advanced quick-commerce operations.
+- Treat Enatega as a reference/reusable frontend foundation, not as the product specification.
+- Design backend contracts around Duggu requirements, not around a proprietary third-party backend.
+
+## Knowledge Map
+
+### Foundation
+- `docs/00-START-HERE.md` — project mental model and navigation
+- `docs/PROGRESS.md` — current project status and next work
+- `docs/DECISION-LOG.md` — accepted decisions and open reversals
+
+### Product
+Future detailed product specs will live under:
+- `docs/product/buyer/`
+- `docs/product/vendor/`
+- `docs/product/rider/`
+- `docs/product/admin/`
+
+### Technical Architecture
+Future architecture specs will live under:
+- `docs/architecture/`
+
+### Shared Modules
+Future module specs will live under:
+- `docs/modules/`
+
+### Workflows
+Future cross-platform workflows will live under:
+- `docs/workflows/`
+
+### Requirements
+Future requirement catalogs will live under:
+- `docs/requirements/`
+
+### Decisions
+Detailed architecture decision records may live under:
+- `docs/decisions/`
+
+## Before Coding
+
+Before implementing a feature, confirm:
+
+1. The feature is in scope.
+2. Its workflow and business rules are defined.
+3. Dependencies are understood.
+4. Acceptance criteria exist.
+5. Any required decision has been recorded.
+
+If any of these are missing, improve the specification before coding.

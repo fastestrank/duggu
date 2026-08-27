@@ -1,9 +1,9 @@
 # Duggu — Progress
 
 ## Current Stage
-Foundation planning.
+Foundation planning — MVP scope definition.
 
-The repository has been initialized as the persistent project brain for ChatGPT, Codex, and human contributors.
+The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
 ## Completed
 
@@ -13,6 +13,9 @@ The repository has been initialized as the persistent project brain for ChatGPT,
 - Master project planning map created in `docs/MASTER-PLAN.md`
 - Initial accepted decisions recorded in `docs/DECISION-LOG.md`
 - Product vision and V1 direction defined in `docs/01-PRODUCT-VISION.md`
+- Draft MVP / Growth / Future scope boundary created in `docs/02-SCOPE.md`
+- Buyer, vendor, rider, admin, and shared-platform MVP capability boundaries mapped at foundation level
+- Nine V1 decision gates isolated in `docs/02-SCOPE.md` so they can be accepted explicitly rather than assumed
 - Enatega selected as the current frontend/product reference, subject to a deeper reuse/gap audit
 - Decision recorded to build and own the backend rather than depend on Enatega's proprietary backend
 - Decision recorded to model food and grocery inside one shared platform
@@ -21,19 +24,37 @@ The repository has been initialized as the persistent project brain for ChatGPT,
 - Enatega directory frozen from product implementation changes until a formal reuse audit is completed
 - Rule established that any Enatega snapshot must be pinned to an explicit upstream commit and not auto-synced over Duggu changes
 
+## Current Scope Recommendations Awaiting Formal Acceptance
+
+`docs/02-SCOPE.md` recommends the following MVP baseline:
+
+1. Single-store cart and checkout
+2. Basic store-level availability/stock rather than warehouse inventory
+3. Simple rider assignment with guaranteed admin/manual fallback; no advanced dispatch requirement
+4. Scheduled delivery excluded from core MVP
+5. Vendor self-delivery classified Optional / Growth
+6. COD included only if launch-market requirements justify the full cash-control workflow
+7. Stage-based cancellation/refund behavior with exact matrix defined later
+8. Basic configurable percentage vendor commission plus settlement ledger
+9. Basic per-delivery rider earning plus settlement ledger
+
+These are recommendations, not yet accepted decisions. Once accepted or changed, record them in `docs/DECISION-LOG.md` and mark the scope Approved.
+
 ## Not Yet Done
 
+- Formal acceptance of the nine MVP decision gates
+- `docs/03-NON-GOALS.md`
+- `docs/04-ROADMAP.md`
 - Full pinned Enatega source snapshot import
-- Formal MVP scope boundary
-- Buyer responsibilities and workflows
-- Vendor responsibilities and workflows
-- Rider responsibilities and workflows
-- Admin responsibilities and workflows
-- Shared module map
+- Detailed Buyer responsibilities and workflows
+- Detailed Vendor responsibilities and workflows
+- Detailed Rider responsibilities and workflows
+- Detailed Admin responsibilities and workflows
+- Shared module specifications
 - Order lifecycle
 - Payment/refund lifecycle
 - Delivery lifecycle
-- Grocery inventory depth
+- Detailed grocery inventory behavior
 - Enatega code/reuse gap analysis
 - Backend domain model
 - Technical stack decision
@@ -43,34 +64,35 @@ The repository has been initialized as the persistent project brain for ChatGPT,
 - QA and acceptance criteria
 - Delivery phases and engineering estimate
 
-## Current Open Questions
+## Current Decision Gates
 
-The highest-priority product questions include:
+See `docs/02-SCOPE.md`, section **MVP Decision Gates Requiring Formal Acceptance**.
 
-1. Single-vendor cart only in MVP, or multi-vendor checkout?
-2. How deep should grocery stock/inventory management go in MVP?
-3. Manual vs automatic rider assignment for MVP?
-4. Who can cancel at each order stage, and what happens to payment?
-5. How should vendor commission and settlements work?
-6. What rider earning/settlement model is required?
-7. What role should scheduled delivery have in MVP?
-8. Which capabilities are mandatory for initial launch versus optional growth modules?
-9. Should vendor self-delivery be supported in MVP?
-10. Should cash on delivery be supported in MVP?
+The highest-priority gates are:
+
+- cart/checkout model
+- grocery inventory depth
+- rider assignment strategy
+- scheduled delivery
+- vendor self-delivery
+- COD
+- cancellation/refund policy structure
+- vendor commission/settlement baseline
+- rider earning/settlement baseline
 
 ## Next Recommended Planning Task
 
-Create and approve `docs/02-SCOPE.md`.
+Review and formally resolve the nine MVP decision gates in `docs/02-SCOPE.md`.
 
-That document should translate the product vision into explicit scope layers:
+After they are accepted:
 
-- MVP
-- Optional / Growth
-- Future / Scale
+1. update `docs/DECISION-LOG.md`
+2. mark `docs/02-SCOPE.md` Approved
+3. create `docs/03-NON-GOALS.md`
+4. create `docs/04-ROADMAP.md`
+5. proceed to detailed platform-area specifications
 
-It should define scope across buyer, vendor, rider, admin, and shared platform capabilities while surfacing the open decisions that materially affect V1.
-
-Do not dive into screen-level implementation or technical architecture before the MVP boundary is sufficiently clear.
+Do not dive into screen-level implementation or technical architecture before the MVP boundary is approved.
 
 The full Enatega snapshot can be imported as a separate pinned reference operation; it does not block product planning.
 

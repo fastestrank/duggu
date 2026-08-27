@@ -1,7 +1,7 @@
 # Duggu — Progress
 
 ## Current Stage
-Foundation planning — MVP scope validation through founder interview.
+Foundation planning — founder interview complete; MVP scope reconciliation is next.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -11,133 +11,131 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - AI/contributor routing defined in `AGENTS.md`
 - Project mental model documented in `docs/00-START-HERE.md`
 - Master project planning map created in `docs/MASTER-PLAN.md`
-- Initial accepted decisions recorded in `docs/DECISION-LOG.md`
 - Product vision and V1 direction defined in `docs/01-PRODUCT-VISION.md`
 - Draft MVP / Growth / Future scope boundary created in `docs/02-SCOPE.md`
-- Buyer, vendor, rider, admin, and shared-platform MVP capability boundaries mapped at foundation level
-- Founder interview rounds 1–3 completed for major MVP business and operating decisions
-- Hisar confirmed as the initial launch market
-- Small curated restaurant + basic grocery launch confirmed
-- Existing independent vendors only confirmed for MVP
-- Single-store cart/checkout confirmed
-- Duggu rider delivery confirmed as the MVP delivery model
-- Hybrid automatic rider assignment with admin override confirmed
-- Rider assignment starts five minutes after vendor acceptance
-- One-rider-at-a-time automatic offers with retry then admin fallback confirmed
-- COD confirmed for launch; rider collects and remits cash to Duggu
-- Scheduled ordering removed from MVP
-- Grocery inventory simplified to available/unavailable only
-- Out-of-stock item cancellation with partial automatic refund confirmed
-- Vendor acceptance required before fulfillment
-- Vendor acceptance escalation at 10 minutes and auto-cancel at 20 minutes confirmed
-- Online payment charged at checkout
-- Customer may cancel freely until vendor acceptance; post-acceptance cancellation normally has no refund
-- Vendor cancellation after acceptance allowed; automated penalty logic deferred
-- Vendor commercial model supports percentage commission and configurable fee components
-- One common commission rate is sufficient for MVP
-- Vendor settlements are weekly
-- Rider earning model confirmed as configurable base fee + per-kilometer amount, using store-to-customer route distance
-- Rider settlements are weekly
-- Customer delivery fee configurable but zero at initial launch
-- Minimum order configurable in admin
-- Customer-facing support centralized through Duggu
-- Built-in support tickets confirmed for MVP
-- Vendor and rider onboarding confirmed as admin/manual for launch
-- Mobile OTP confirmed as preferred buyer authentication baseline
-- Vendor manual open/close control confirmed; closing-time buffer handled through operating policy
-- Admin creates initial catalogs; vendors maintain allowed fields after onboarding
-- New product creation and product image management are admin-only in MVP
-- Vendor price changes allowed within a later-defined limit
-- Buyer order notes and basic restaurant modifiers confirmed
-- Customer OTP confirmed as primary proof of delivery
-- Customer-unavailable delivery escalates to support/admin; failed COD orders return goods where practical
-- Food-loss exceptions handled manually in MVP
-- Push, essential SMS/WhatsApp, and relevant email notifications confirmed
-- One super-admin plus multiple admins with basic roles confirmed
-- Mandatory admin order audit timeline confirmed
-- White-label configuration boundaries confirmed without requiring multi-tenant SaaS architecture
-- Launch platform targets confirmed: Android Buyer, Vendor, and Rider apps plus Admin web; iOS later
-- GST/tax/invoice compliance explicitly deferred to a dedicated specification before production release
-- Accepted outcomes recorded through D-048 in `docs/DECISION-LOG.md`
+- Founder interview rounds completed for foundation-level MVP business and operating decisions
+- Accepted decisions recorded through D-056 in `docs/DECISION-LOG.md`
 
-## Scope Reconciliation Still Required
+## Locked MVP Direction
 
-`docs/02-SCOPE.md` was written before the founder interview and now contains outdated recommendations in several places.
+The current accepted foundation includes:
 
-Before it can be marked Approved it must be reconciled with accepted decisions, especially:
+- Hisar, Haryana as the initial one-city launch market
+- small curated set of restaurants and basic grocery vendors
+- existing independent vendors only
+- Buyer Android app
+- Vendor Android app
+- Rider Android app
+- Admin web platform
+- iOS later
+- single-store cart/checkout
+- immediate/on-demand ordering only; no scheduled ordering in MVP
+- vendor acceptance required
+- vendor unanswered order: admin escalation at 10 minutes, auto-cancel at 20 minutes
+- COD + online payment
+- online payment charged at checkout
+- customer cancellation before vendor acceptance is refundable
+- customer cancellation after vendor acceptance has no refund by default
+- vendor cancellation triggers full automatic refund for prepaid orders
+- grocery availability-only inventory
+- out-of-stock item cancellation with partial refund while remaining order continues
+- Duggu rider delivery only
+- automatic-first rider assignment with admin override
+- rider assignment starts five minutes after vendor acceptance
+- one rider offer at a time
+- 60-second rider offer timeout
+- up to three automatic rider attempts before admin fallback
+- no-rider case eventually auto-cancels after notifications; exact final timeout remains workflow-configurable
+- rider cancellation after pickup is admin-managed
+- customer waits/availability failure path includes a 15-minute rider wait before support/admin escalation
+- customer OTP as delivery proof
+- COD failure returns goods to vendor where practical
+- food-loss exceptions handled manually in MVP
+- admin/manual vendor onboarding
+- admin/manual rider onboarding
+- admin creates initial catalogs
+- new product creation and product image management are admin-only in MVP
+- vendors may maintain permitted catalog fields
+- vendor price changes limited to ±10%
+- buyer order notes enabled
+- basic restaurant modifiers only
+- customer delivery fee configurable but zero at launch
+- minimum order configurable
+- vendor commission launch default: 1%
+- configurable vendor fee components retained, with non-percentage fees allowed to be zero/discounted at launch
+- vendor settlements weekly; system calculates, admin pays/marks manually
+- rider earning launch default: ₹10 base + ₹2/km using store-to-customer route distance
+- rider settlements weekly; system calculates, admin pays/marks manually
+- COD rider balance, contributing orders, and deposit history visible
+- COD remittance can be cash, UPI, or bank transfer; admin reconciles manually
+- customer-facing support centralized through Duggu
+- built-in support tickets
+- ticket categories: Order, Payment/Refund, Delivery, Product/Food, Account, Other
+- ticket priorities: Normal, Urgent
+- support handled by Support Admin + Super Admin
+- admin roles: Super Admin, Operations Admin, Support Admin, Catalog Admin, Finance Admin
+- mandatory chronological order audit trail
+- audit retention permanent unless later compliance rules require otherwise
+- customer/rider direct personal-number calling excluded from MVP; app/support communication instead
+- push notifications as core; essential SMS/WhatsApp and relevant email supported
+- white-label configuration boundaries preserved without multi-tenant SaaS architecture
+- GST/tax/invoice compliance mandatory but deferred to a dedicated pre-release specification
+
+## Scope Reconciliation Required
+
+`docs/02-SCOPE.md` was written before the founder interview and still contains outdated recommendations.
+
+It must now be reconciled against `docs/DECISION-LOG.md` and marked Approved.
+
+Key corrections include:
 
 1. Scheduled ordering is OUT of MVP.
 2. COD is required.
-3. Grocery stock is availability-only.
-4. Rider assignment is automatic-first with admin fallback and begins five minutes after vendor acceptance.
-5. Vendor timeout path is 10-minute admin escalation, then auto-cancel after another 10 minutes.
-6. Customer delivery fee is configurable but zero at launch.
-7. Rider earnings are base + per-km, not fixed-only.
-8. Support tickets are MVP.
-9. Ratings and coupons are outside MVP.
-10. Catalog creation/images are admin-owned in MVP; vendors maintain only permitted fields.
-11. Customer OTP is the primary delivery proof.
-12. Android apps + Admin web are the launch surfaces; iOS is Growth.
+3. Grocery inventory is availability-only.
+4. Rider assignment is automatic-first with admin fallback.
+5. Rider offer timeout is 60 seconds and up to three automatic attempts are allowed.
+6. Rider assignment starts five minutes after vendor acceptance.
+7. Vendor timeout path is 10-minute admin escalation, then auto-cancel after another 10 minutes.
+8. Customer delivery fee is zero at launch but configurable.
+9. Vendor launch commission is 1%.
+10. Rider earning launch default is ₹10 + ₹2/km.
+11. Vendor and rider settlements are weekly, system-calculated, manually paid/marked.
+12. Support tickets are MVP.
+13. Ratings and coupons are outside MVP.
+14. Catalog creation/images are admin-owned in MVP.
+15. Vendor price changes are limited to ±10%.
+16. Customer OTP is primary proof of delivery.
+17. Android apps + Admin web are launch surfaces; iOS is Growth.
+18. Direct customer-rider phone-number calling is outside MVP.
 
-## Not Yet Done
+## Remaining Open Parameters — Not Foundation Blockers
 
-- Reconcile `docs/02-SCOPE.md` with all accepted founder-interview decisions and mark it Approved
-- Define exact rider automatic-offer retry count and timeout
-- Define exact vendor price-change threshold
-- Define exact failed-delivery customer wait duration
-- Define exact COD deposit/remittance and reconciliation controls
-- Define exact vendor commission percentage and fee values
-- Define exact vendor weekly settlement process
-- Define exact rider base fee/per-km values and weekly settlement process
-- Define tax/GST/invoice ownership and implementation in a dedicated compliance specification
-- Define exact customer/rider calling or masked-number integration
-- Define exact support-ticket categories, priorities, and admin workflow
-- Define detailed Hisar geofence/service boundary
-- Define exact admin roles/permissions
-- `docs/03-NON-GOALS.md`
-- `docs/04-ROADMAP.md`
-- Full pinned Enatega source snapshot import
-- Detailed Buyer responsibilities and workflows
-- Detailed Vendor responsibilities and workflows
-- Detailed Rider responsibilities and workflows
-- Detailed Admin responsibilities and workflows
-- Shared module specifications
-- Order lifecycle
-- Payment/refund lifecycle
-- Delivery lifecycle
-- Enatega code/reuse gap analysis
-- Backend domain model
-- Technical stack decision
-- API contract strategy
-- Database architecture
-- Security model
-- QA and acceptance criteria
-- Delivery phases and engineering estimate
+These remain intentionally open and should be resolved in the appropriate detailed specification:
 
-## Current Planning Priority
+- exact no-rider auto-cancel timeout after admin/customer/vendor notification
+- exact Hisar geofence/service boundary
+- exact GST/tax/invoice ownership and document flows
+- exact COD deposit evidence/verification rules
+- exact modifier/variant representation after Enatega audit
+- detailed support SLA/escalation rules
+- payment provider
+- maps/routing provider
+- auth provider/technical implementation
+- hosting/cloud
+- backend/database/API technical architecture
+- exact Enatega reuse/modify/replace/discard decisions
 
-The core MVP direction is now sufficiently clear that the next interview should focus only on the remaining workflow-critical ambiguities rather than broad feature brainstorming.
+These do not justify continuing broad founder interviews at the foundation stage.
 
-Highest-value remaining questions include:
+## Next Recommended Planning Sequence
 
-- exact rider offer/retry timing
-- cancellation/refund edge cases
-- COD custody and reconciliation
-- vendor/rider settlement mechanics
-- support-ticket operation
-- admin permissions
-- vendor price-change controls
-- delivery failure timing
-- customer/rider communication privacy
-
-After these are resolved:
-
-1. reconcile and approve `docs/02-SCOPE.md`
-2. create `docs/03-NON-GOALS.md`
-3. create `docs/04-ROADMAP.md`
-4. proceed to detailed actor and workflow specifications
-
-Do not start technical architecture or implementation merely because most business decisions are now known. The detailed workflows still need to be authoritative before coding.
+1. Reconcile and approve `docs/02-SCOPE.md`.
+2. Create `docs/03-NON-GOALS.md`.
+3. Create `docs/04-ROADMAP.md`.
+4. Create detailed Buyer, Vendor, Rider, and Admin product-area specifications.
+5. Create authoritative order, delivery, payment, cancellation/refund, COD, settlement, and support workflows.
+6. Perform the formal Enatega reuse/gap audit.
+7. Proceed to technical architecture only after product workflows are authoritative.
 
 ## Session Handover Rule
 

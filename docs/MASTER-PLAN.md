@@ -58,6 +58,7 @@ If chat history conflicts with the repository, the repository wins.
 - Keep full dark-store, warehouse, picker/packer, rider-batching, and enterprise quick-commerce operations outside the initial MVP unless explicitly approved later.
 - Use a planning-first workflow before coding.
 - Keep scope modular so the future client proposal and interactive configurator can be derived from the same specifications.
+- Product vision and V1 operating principles are defined in `docs/01-PRODUCT-VISION.md`.
 
 ### Still open
 
@@ -72,6 +73,8 @@ If chat history conflicts with the repository, the repository wins.
 - rider earning/settlement model
 - scheduled delivery requirement
 - multi-vendor cart requirement
+- vendor self-delivery requirement
+- cash-on-delivery requirement
 - exact Enatega reuse/replace decisions
 
 ---
@@ -160,7 +163,7 @@ Likely non-goals for V1 include:
 - advanced subscription memberships
 - complex multi-vendor checkout unless explicitly selected
 
-The formal non-goals document will be finalized after the product vision and MVP scope are approved.
+The formal non-goals document will be finalized after the MVP scope is approved.
 
 ---
 
@@ -177,10 +180,8 @@ The formal non-goals document will be finalized after the product vision and MVP
 
 ### Product Foundation
 
-Planned:
-
-- `docs/01-PRODUCT-VISION.md`
-- `docs/02-SCOPE.md`
+- `docs/01-PRODUCT-VISION.md` — completed
+- `docs/02-SCOPE.md` — next
 - `docs/03-NON-GOALS.md`
 - `docs/04-ROADMAP.md`
 
@@ -261,12 +262,14 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 1 — Product Foundation
 
-1. Product vision
+1. Product vision — completed
 2. User/actor model
 3. Operating model
-4. MVP definition
+4. MVP definition — current priority
 5. Explicit non-goals
 6. Product roadmap
+
+The product vision already establishes the high-level actor model and operating model. The scope document should now make the MVP boundary explicit; deeper actor specifications will follow under platform scope.
 
 ### Stage 2 — Platform Scope
 
@@ -400,21 +403,27 @@ Do not distort the technical/product plan merely to make the client presentation
 
 The next canonical planning document to create is:
 
-`docs/01-PRODUCT-VISION.md`
+`docs/02-SCOPE.md`
 
-It should define:
+It should translate the approved product vision into a precise scope boundary and classify capabilities as:
 
-- product statement
-- problem being solved
-- primary users
-- marketplace model
-- operating model
-- launch assumptions
-- product principles
-- V1 success definition
-- boundaries between marketplace delivery and advanced quick commerce
+- MVP
+- Optional / Growth
+- Future / Scale
 
-After approval, proceed to the formal MVP scope document.
+It should cover buyer, vendor, rider, admin, and shared platform capabilities and explicitly resolve or flag the V1-defining choices around:
+
+- cart/checkout model
+- grocery inventory depth
+- rider assignment
+- scheduled delivery
+- cancellation/refund behavior
+- vendor commission/settlement
+- rider earnings/settlement
+- vendor self-delivery
+- cash on delivery
+
+After the MVP boundary is approved, create the explicit non-goals document and then the product roadmap before moving into detailed platform-area specifications.
 
 ---
 

@@ -1,7 +1,7 @@
 # Duggu — Progress
 
 ## Current Stage
-Foundation planning — MVP scope definition.
+Foundation planning — MVP scope validation through founder interview.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -15,7 +15,28 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Product vision and V1 direction defined in `docs/01-PRODUCT-VISION.md`
 - Draft MVP / Growth / Future scope boundary created in `docs/02-SCOPE.md`
 - Buyer, vendor, rider, admin, and shared-platform MVP capability boundaries mapped at foundation level
-- Nine V1 decision gates isolated in `docs/02-SCOPE.md` so they can be accepted explicitly rather than assumed
+- Founder interview completed for the major V1 business-model decisions
+- Hisar, Haryana confirmed as the initial one-city launch market
+- Small curated set of restaurants and basic grocery suppliers confirmed for launch
+- Existing independent vendors only confirmed for MVP
+- Single-store cart/checkout confirmed
+- Duggu rider delivery confirmed as the MVP delivery model
+- Hybrid automatic rider assignment with admin override confirmed
+- Cash on delivery confirmed for launch
+- Scheduled restaurant and grocery ordering confirmed for MVP
+- Grocery inventory simplified to available/unavailable only
+- Out-of-stock post-order items will be cancelled rather than substituted
+- Vendor acceptance required before fulfillment
+- Online payment charged at checkout
+- Customer may cancel freely until vendor acceptance
+- Vendor commercial model confirmed as percentage commission plus fixed fee at model level
+- Rider earning model confirmed as fixed amount per completed delivery at model level
+- Customer-facing support centralized through Duggu
+- Vendor and rider onboarding confirmed as admin/manual for initial launch
+- Mobile OTP confirmed as the preferred buyer authentication baseline
+- MVP objective confirmed as a production-ready one-city launch, not a disposable prototype
+- Duggu confirmed as the client's brand, while the underlying platform should remain cleanly reusable/white-labelable for future clients
+- Accepted outcomes recorded in `docs/DECISION-LOG.md`
 - Enatega selected as the current frontend/product reference, subject to a deeper reuse/gap audit
 - Decision recorded to build and own the backend rather than depend on Enatega's proprietary backend
 - Decision recorded to model food and grocery inside one shared platform
@@ -24,25 +45,37 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Enatega directory frozen from product implementation changes until a formal reuse audit is completed
 - Rule established that any Enatega snapshot must be pinned to an explicit upstream commit and not auto-synced over Duggu changes
 
-## Current Scope Recommendations Awaiting Formal Acceptance
+## Important Scope Corrections From Interview
 
-`docs/02-SCOPE.md` recommends the following MVP baseline:
+The original `docs/02-SCOPE.md` recommendations need to be reconciled with the newly accepted decisions before the scope is marked Approved.
 
-1. Single-store cart and checkout
-2. Basic store-level availability/stock rather than warehouse inventory
-3. Simple rider assignment with guaranteed admin/manual fallback; no advanced dispatch requirement
-4. Scheduled delivery excluded from core MVP
-5. Vendor self-delivery classified Optional / Growth
-6. COD included only if launch-market requirements justify the full cash-control workflow
-7. Stage-based cancellation/refund behavior with exact matrix defined later
-8. Basic configurable percentage vendor commission plus settlement ledger
-9. Basic per-delivery rider earning plus settlement ledger
+Important changes include:
 
-These are recommendations, not yet accepted decisions. Once accepted or changed, record them in `docs/DECISION-LOG.md` and mark the scope Approved.
+1. Scheduled delivery is MVP, not Optional / Growth.
+2. COD is MVP, not conditional.
+3. Grocery inventory is availability-only, not quantity-aware.
+4. Rider assignment should be automatic-first with admin override, not manual-first.
+5. Vendor and rider onboarding are explicitly manual/admin-created for MVP.
+6. Mobile OTP is the preferred customer identity baseline.
+7. Customer-facing support is centralized through Duggu.
+8. Initial launch is specifically Hisar with a small curated vendor set.
+9. Reusability/white-label readiness is a design constraint, but full multi-tenant SaaS architecture is not automatically required for MVP.
 
 ## Not Yet Done
 
-- Formal acceptance of the nine MVP decision gates
+- Reconcile `docs/02-SCOPE.md` with the accepted founder-interview decisions and mark it Approved
+- Define exact post-vendor-acceptance cancellation/refund behavior
+- Define COD cash custody and reconciliation workflow
+- Define scheduled-order timing/lead-time rules
+- Define delivery fee calculation
+- Define Hisar serviceability/radius/zone model
+- Define vendor commission percentage/fixed-fee basis and settlement cadence
+- Define exact rider fixed earning and settlement cadence
+- Define taxes/GST/invoice ownership
+- Define delivery confirmation/proof method
+- Define promotions/discount funding responsibility if promotions enter MVP
+- Define support escalation tooling/workflow
+- Define exact white-label strategy boundary
 - `docs/03-NON-GOALS.md`
 - `docs/04-ROADMAP.md`
 - Full pinned Enatega source snapshot import
@@ -54,7 +87,6 @@ These are recommendations, not yet accepted decisions. Once accepted or changed,
 - Order lifecycle
 - Payment/refund lifecycle
 - Delivery lifecycle
-- Detailed grocery inventory behavior
 - Enatega code/reuse gap analysis
 - Backend domain model
 - Technical stack decision
@@ -64,35 +96,31 @@ These are recommendations, not yet accepted decisions. Once accepted or changed,
 - QA and acceptance criteria
 - Delivery phases and engineering estimate
 
-## Current Decision Gates
+## Current Planning Priority
 
-See `docs/02-SCOPE.md`, section **MVP Decision Gates Requiring Formal Acceptance**.
+Continue the founder interview only on decisions that can materially change workflows, architecture, cost, or launch readiness.
 
-The highest-priority gates are:
+The next interview round should focus on:
 
-- cart/checkout model
-- grocery inventory depth
-- rider assignment strategy
-- scheduled delivery
-- vendor self-delivery
-- COD
-- cancellation/refund policy structure
-- vendor commission/settlement baseline
-- rider earning/settlement baseline
+- delivery pricing and serviceability
+- COD operations
+- scheduled-order rules
+- post-acceptance cancellation/refunds
+- commissions and settlements
+- rider settlement
+- taxes/invoicing
+- delivery proof
+- vendor/store operating rules
+- support/escalation
 
-## Next Recommended Planning Task
+After these are resolved:
 
-Review and formally resolve the nine MVP decision gates in `docs/02-SCOPE.md`.
+1. reconcile and approve `docs/02-SCOPE.md`
+2. create `docs/03-NON-GOALS.md`
+3. create `docs/04-ROADMAP.md`
+4. proceed to detailed platform-area specifications
 
-After they are accepted:
-
-1. update `docs/DECISION-LOG.md`
-2. mark `docs/02-SCOPE.md` Approved
-3. create `docs/03-NON-GOALS.md`
-4. create `docs/04-ROADMAP.md`
-5. proceed to detailed platform-area specifications
-
-Do not dive into screen-level implementation or technical architecture before the MVP boundary is approved.
+Do not dive into screen-level implementation or technical architecture before the MVP business rules are sufficiently clear.
 
 The full Enatega snapshot can be imported as a separate pinned reference operation; it does not block product planning.
 

@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Detailed product and workflow specification — product foundation is complete and approved; actor and workflow drafts are ready for validation and requirement definition.
+Requirements and acceptance planning — product foundation is complete and approved; actor and workflow drafts have passed foundation-policy validation and now need stable requirements, edge cases, and acceptance criteria.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -17,6 +17,8 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Draft Buyer, Vendor, Rider, and Admin product-area specifications created.
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
+- Actor and workflow drafts validated against D-012 through D-057: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
+- Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 
 ## Locked MVP Direction
 
@@ -37,9 +39,9 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - mandatory future GST/invoice compliance specification before production release; and
 - no `/enatega` product changes until the formal audit approves the affected area.
 
-## Active Drafts Requiring Validation
+## Validated Drafts Requiring Requirements and Acceptance Definition
 
-The following documents operationalize accepted policy but remain drafts until requirements, edge cases, and acceptance criteria validate them:
+The following documents operationalize accepted policy and have passed foundation-policy validation. They remain drafts until stable requirements, edge cases, acceptance criteria, and QA coverage are defined:
 
 - `docs/product/buyer/01-BUYER-SPEC.md`
 - `docs/product/vendor/01-VENDOR-SPEC.md`
@@ -67,7 +69,7 @@ The following documents operationalize accepted policy but remain drafts until r
 
 ## Next Recommended Planning Sequence
 
-1. Validate the draft actor specifications and workflows against D-012 through D-057; turn them into stable requirement IDs, business rules, edge cases, acceptance criteria, and QA coverage.
+1. Turn the validated actor specifications and workflows into stable requirement IDs, business rules, edge cases, acceptance criteria, and QA coverage.
 2. Resolve only the named deferred parameters in their owning focused specifications, beginning with delivery timeout, COD evidence, support escalation, and tax/invoicing boundaries where they become implementation-critical.
 3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
 4. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.

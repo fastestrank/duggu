@@ -138,7 +138,9 @@ Store types may include:
 
 Restaurant-specific capabilities may include preparation time, add-ons, customization, and availability.
 
-Grocery-specific capabilities may include SKU, pack size, quantity, MRP, selling price, stock, and substitution rules.
+MVP grocery capabilities are limited to SKU/product representation where needed, pack size, MRP/selling price, and vendor-managed availability.
+
+Exact stock quantities and grocery substitution rules/workflows are Future / Scale capabilities, not MVP capabilities. In MVP, a post-order unavailable item is cancelled and the applicable prepaid amount is refunded while eligible remaining items continue.
 
 The shared model must support different capabilities without building separate food and grocery backends.
 
@@ -163,7 +165,7 @@ V1 should prioritize:
 
 V1 should avoid building complex systems before they are needed.
 
-Likely non-goals for V1 include:
+Approved MVP non-goals include:
 
 - dark-store warehouse management
 - picker/packer workforce management
@@ -174,6 +176,8 @@ Likely non-goals for V1 include:
 - sophisticated loyalty engine
 - advanced subscription memberships
 - multi-store checkout
+- exact grocery stock quantity tracking
+- grocery substitution rules/workflows
 
 The formal approved list is in `docs/03-NON-GOALS.md`.
 
@@ -285,69 +289,69 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 2 — Platform Scope
 
-7. Buyer scope — draft created
-8. Vendor scope — draft created
-9. Rider scope — draft created
-10. Admin scope — draft created
+7. Buyer scope — draft created; foundation-policy validation complete
+8. Vendor scope — draft created; foundation-policy validation complete
+9. Rider scope — draft created; foundation-policy validation complete
+10. Admin scope — draft created; foundation-policy validation complete
 11. Shared module inventory
 
 `docs/02-SCOPE.md` already establishes foundation-level boundaries across all four actors and shared modules. Stage 2 will deepen those into authoritative product-area specifications rather than repeat the same lists.
 
 ### Stage 3 — Core Workflows
 
-12. Order lifecycle — draft created
-13. Vendor fulfillment lifecycle — represented in order lifecycle draft
-14. Rider delivery lifecycle — draft created
-15. Payment lifecycle — draft created
-16. Cancellation/refund lifecycle — draft created
-17. Commission/settlement lifecycle — draft created
-18. COD reconciliation — draft created
-19. Support tickets — draft created
+12. Order lifecycle — draft created; foundation-policy validation complete
+13. Vendor fulfillment lifecycle — represented in order lifecycle draft; validation complete
+14. Rider delivery lifecycle — draft created; foundation-policy validation complete
+15. Payment lifecycle — draft created; foundation-policy validation complete
+16. Cancellation/refund lifecycle — draft created; foundation-policy validation complete
+17. Commission/settlement lifecycle — draft created; foundation-policy validation complete
+18. COD reconciliation — draft created; foundation-policy validation complete
+19. Support tickets — draft created; foundation-policy validation complete
 
 ### Stage 4 — Enatega Audit
 
-18. Repository architecture audit
-19. Buyer app gap analysis
-20. Vendor app gap analysis
-21. Rider app gap analysis
-22. Admin gap analysis
-23. Reuse/modify/replace/discard classification
-24. License and dependency audit
+20. Repository architecture audit
+21. Buyer app gap analysis
+22. Vendor app gap analysis
+23. Rider app gap analysis
+24. Admin gap analysis
+25. Reuse/modify/replace/discard classification
+26. License and dependency audit
 
 ### Stage 5 — Technical Architecture
 
-25. Domain model
-26. Backend architecture
-27. Database design
-28. API contract strategy
-29. real-time architecture
-30. authentication/RBAC
-31. maps/location
-32. payments
-33. notifications
-34. storage/jobs/cache
-35. security/observability
-36. deployment/backup
+27. Domain model
+28. Backend architecture
+29. Database design
+30. API contract strategy
+31. real-time architecture
+32. authentication/RBAC
+33. maps/location
+34. payments
+35. notifications
+36. storage/jobs/cache
+37. security/observability
+38. deployment/backup
 
 ### Stage 6 — Requirements and Acceptance
 
-37. Stable requirement IDs
-38. business rules
-39. edge cases
-40. acceptance criteria
-41. QA strategy
+39. Stable requirement IDs
+40. business rules
+41. edge cases
+42. acceptance criteria
+43. QA strategy
 
 ### Stage 7 — Estimation and Commercial Packaging
 
-42. engineering effort
-43. dependencies
-44. implementation phases
-45. MVP / Growth / Scale packages
-46. pricing model
-47. interactive feature configurator
-48. client scope document
-49. presentation
-50. final SOW/contract scope
+44. engineering effort
+45. dependencies
+46. implementation phases
+47. MVP / Growth / Scale packages
+48. pricing model
+49. interactive feature configurator
+50. client scope document
+51. presentation
+52. final SOW/contract scope
 
 ### Stage 8 — Implementation
 
@@ -417,7 +421,7 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-Validate the draft actor and workflow specifications against the approved scope and decision log, then convert their behavior into stable requirements, business rules, edge cases, and acceptance criteria. Resolve only the named deferred parameters in their owning focused specifications.
+Translate the validated actor and workflow drafts into stable requirement IDs, business rules, edge cases, acceptance criteria, and QA coverage. Resolve only the named deferred parameters in their owning focused specifications.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

@@ -12,6 +12,7 @@ The repository has been initialized as the persistent project brain for ChatGPT,
 - Project mental model documented in `docs/00-START-HERE.md`
 - Master project planning map created in `docs/MASTER-PLAN.md`
 - Initial accepted decisions recorded in `docs/DECISION-LOG.md`
+- Product vision and V1 direction defined in `docs/01-PRODUCT-VISION.md`
 - Enatega selected as the current frontend/product reference, subject to a deeper reuse/gap audit
 - Decision recorded to build and own the backend rather than depend on Enatega's proprietary backend
 - Decision recorded to model food and grocery inside one shared platform
@@ -23,8 +24,7 @@ The repository has been initialized as the persistent project brain for ChatGPT,
 ## Not Yet Done
 
 - Full pinned Enatega source snapshot import
-- Product vision document
-- MVP scope boundary
+- Formal MVP scope boundary
 - Buyer responsibilities and workflows
 - Vendor responsibilities and workflows
 - Rider responsibilities and workflows
@@ -55,22 +55,22 @@ The highest-priority product questions include:
 6. What rider earning/settlement model is required?
 7. What role should scheduled delivery have in MVP?
 8. Which capabilities are mandatory for initial launch versus optional growth modules?
+9. Should vendor self-delivery be supported in MVP?
+10. Should cash on delivery be supported in MVP?
 
 ## Next Recommended Planning Task
 
-Create and approve `docs/01-PRODUCT-VISION.md`.
+Create and approve `docs/02-SCOPE.md`.
 
-That document should establish:
+That document should translate the product vision into explicit scope layers:
 
-- what the platform is
-- who it serves
-- core value proposition
-- operating model
-- product principles
-- V1 success definition
-- what Duggu is intentionally not trying to become in the first release
+- MVP
+- Optional / Growth
+- Future / Scale
 
-After that, create the formal MVP scope boundary before diving into individual app screens or technical implementation.
+It should define scope across buyer, vendor, rider, admin, and shared platform capabilities while surfacing the open decisions that materially affect V1.
+
+Do not dive into screen-level implementation or technical architecture before the MVP boundary is sufficiently clear.
 
 The full Enatega snapshot can be imported as a separate pinned reference operation; it does not block product planning.
 

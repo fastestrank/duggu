@@ -59,22 +59,31 @@ If chat history conflicts with the repository, the repository wins.
 - Use a planning-first workflow before coding.
 - Keep scope modular so the future client proposal and interactive configurator can be derived from the same specifications.
 - Product vision and V1 operating principles are defined in `docs/01-PRODUCT-VISION.md`.
+- Draft MVP / Growth / Future scope classification is defined in `docs/02-SCOPE.md`.
 
 ### Still open
+
+The scope document now isolates the highest-priority open product choices as formal decision gates:
+
+- single-store vs multi-store cart/checkout
+- grocery inventory depth
+- rider assignment strategy
+- scheduled delivery requirement
+- vendor self-delivery requirement
+- cash-on-delivery requirement
+- cancellation/refund policy structure
+- vendor commission/settlement baseline
+- rider earning/settlement baseline
+
+Technical decisions remain open until later architecture stages, including:
 
 - final backend technology stack
 - final database/ORM choice
 - final API style
-- exact MVP boundary
-- grocery inventory depth in MVP
-- rider assignment strategy
-- cancellation/refund rules
-- vendor commission/settlement model
-- rider earning/settlement model
-- scheduled delivery requirement
-- multi-vendor cart requirement
-- vendor self-delivery requirement
-- cash-on-delivery requirement
+- payment provider(s)
+- maps/geolocation provider(s)
+- authentication implementation
+- hosting/cloud provider
 - exact Enatega reuse/replace decisions
 
 ---
@@ -163,7 +172,7 @@ Likely non-goals for V1 include:
 - advanced subscription memberships
 - complex multi-vendor checkout unless explicitly selected
 
-The formal non-goals document will be finalized after the MVP scope is approved.
+The formal non-goals document will be finalized after the MVP scope decision gates are approved.
 
 ---
 
@@ -181,8 +190,8 @@ The formal non-goals document will be finalized after the MVP scope is approved.
 ### Product Foundation
 
 - `docs/01-PRODUCT-VISION.md` — completed
-- `docs/02-SCOPE.md` — next
-- `docs/03-NON-GOALS.md`
+- `docs/02-SCOPE.md` — draft baseline created; decision gates pending acceptance
+- `docs/03-NON-GOALS.md` — next after scope approval
 - `docs/04-ROADMAP.md`
 
 ### Product Areas
@@ -263,13 +272,11 @@ Work should proceed in this order unless a recorded decision changes it.
 ### Stage 1 — Product Foundation
 
 1. Product vision — completed
-2. User/actor model
-3. Operating model
-4. MVP definition — current priority
-5. Explicit non-goals
+2. User/actor model — high-level foundation completed in product vision
+3. Operating model — high-level foundation completed in product vision
+4. MVP definition — draft completed; nine decision gates pending formal acceptance
+5. Explicit non-goals — next after scope approval
 6. Product roadmap
-
-The product vision already establishes the high-level actor model and operating model. The scope document should now make the MVP boundary explicit; deeper actor specifications will follow under platform scope.
 
 ### Stage 2 — Platform Scope
 
@@ -278,6 +285,8 @@ The product vision already establishes the high-level actor model and operating 
 9. Rider scope
 10. Admin scope
 11. Shared module inventory
+
+`docs/02-SCOPE.md` already establishes foundation-level boundaries across all four actors and shared modules. Stage 2 will deepen those into authoritative product-area specifications rather than repeat the same lists.
 
 ### Stage 3 — Core Workflows
 
@@ -401,29 +410,26 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The next canonical planning document to create is:
+The current immediate task is to resolve and formally accept or change the nine MVP decision gates defined in `docs/02-SCOPE.md`:
 
-`docs/02-SCOPE.md`
+1. single-store cart/checkout
+2. basic store-level grocery stock/availability
+3. simple rider assignment with manual/admin fallback
+4. scheduled delivery excluded from core MVP
+5. vendor self-delivery as Optional / Growth
+6. COD only if justified by launch-market requirements
+7. stage-based cancellation/refund model
+8. basic configurable percentage vendor commission plus settlement ledger
+9. basic per-delivery rider earning plus settlement ledger
 
-It should translate the approved product vision into a precise scope boundary and classify capabilities as:
+Once resolved:
 
-- MVP
-- Optional / Growth
-- Future / Scale
+- record accepted decisions in `docs/DECISION-LOG.md`
+- mark `docs/02-SCOPE.md` Approved
+- create `docs/03-NON-GOALS.md`
+- create `docs/04-ROADMAP.md`
 
-It should cover buyer, vendor, rider, admin, and shared platform capabilities and explicitly resolve or flag the V1-defining choices around:
-
-- cart/checkout model
-- grocery inventory depth
-- rider assignment
-- scheduled delivery
-- cancellation/refund behavior
-- vendor commission/settlement
-- rider earnings/settlement
-- vendor self-delivery
-- cash on delivery
-
-After the MVP boundary is approved, create the explicit non-goals document and then the product roadmap before moving into detailed platform-area specifications.
+Do not begin screen-level implementation or technical architecture merely because a capability appears in the scope document.
 
 ---
 
@@ -431,6 +437,6 @@ After the MVP boundary is approved, create the explicit non-goals document and t
 
 A new ChatGPT or Codex session should be able to continue with this instruction:
 
-> Read `AGENTS.md`, `docs/MASTER-PLAN.md`, `docs/00-START-HERE.md`, `docs/PROGRESS.md`, and `docs/DECISION-LOG.md` in `fastestrank/duggu`. Treat them as authoritative. Then work only on the requested planning area and update the relevant canonical docs before ending the session.
+> Read `AGENTS.md`, `docs/MASTER-PLAN.md`, `docs/00-START-HERE.md`, `docs/PROGRESS.md`, `docs/DECISION-LOG.md`, `docs/01-PRODUCT-VISION.md`, and `docs/02-SCOPE.md` in `fastestrank/duggu`. Treat them as authoritative. Then work only on the requested planning area and update the relevant canonical docs before ending the session.
 
 This process is mandatory for continuity.

@@ -10,14 +10,19 @@ The repository has been initialized as the persistent project brain for ChatGPT,
 - Repository role defined in `README.md`
 - AI/contributor routing defined in `AGENTS.md`
 - Project mental model documented in `docs/00-START-HERE.md`
+- Master project planning map created in `docs/MASTER-PLAN.md`
 - Initial accepted decisions recorded in `docs/DECISION-LOG.md`
 - Enatega selected as the current frontend/product reference, subject to a deeper reuse/gap audit
 - Decision recorded to build and own the backend rather than depend on Enatega's proprietary backend
 - Decision recorded to model food and grocery inside one shared platform
 - Decision recorded to keep full dark-store/quick-commerce operations outside V1 unless explicitly added
+- Automatic Enatega overwrite/import workflow removed
+- Enatega directory frozen from product implementation changes until a formal reuse audit is completed
+- Rule established that any Enatega snapshot must be pinned to an explicit upstream commit and not auto-synced over Duggu changes
 
 ## Not Yet Done
 
+- Full pinned Enatega source snapshot import
 - Product vision document
 - MVP scope boundary
 - Buyer responsibilities and workflows
@@ -67,6 +72,8 @@ That document should establish:
 
 After that, create the formal MVP scope boundary before diving into individual app screens or technical implementation.
 
+The full Enatega snapshot can be imported as a separate pinned reference operation; it does not block product planning.
+
 ## Session Handover Rule
 
 At the end of every meaningful planning or implementation session:
@@ -74,5 +81,6 @@ At the end of every meaningful planning or implementation session:
 1. Update the canonical document(s) affected.
 2. Record newly accepted decisions.
 3. Update this file with completed work, unresolved questions, and the next recommended task.
+4. Update `docs/MASTER-PLAN.md` if the overall project direction or planning sequence changes.
 
-A new ChatGPT or Codex session should be able to continue by reading `AGENTS.md`, `docs/00-START-HERE.md`, and this file.
+A new ChatGPT or Codex session should continue by reading `AGENTS.md`, `docs/MASTER-PLAN.md`, `docs/00-START-HERE.md`, `docs/PROGRESS.md`, and `docs/DECISION-LOG.md`.

@@ -10,7 +10,7 @@ This is the only requirement catalog being advanced in this pass. It makes the a
 
 This catalog translates the logical lifecycle in [`docs/workflows/order-lifecycle.md`](../workflows/order-lifecycle.md) into stable, traceable MVP requirements.
 
-It is governed by the approved scope in [`docs/02-SCOPE.md`](../02-SCOPE.md), the approved exclusions in [`docs/03-NON-GOALS.md`](../03-NON-GOALS.md), and D-012, D-015 through D-021, D-030 through D-034, D-040 through D-045, D-049 through D-051, and D-054 through D-057 in [`docs/DECISION-LOG.md`](../DECISION-LOG.md). If a later document conflicts with an accepted decision, the decision log controls.
+It is governed by the approved scope in [`docs/02-SCOPE.md`](../02-SCOPE.md), the approved exclusions in [`docs/03-NON-GOALS.md`](../03-NON-GOALS.md), and D-012, D-015 through D-021, D-023, D-024, D-030 through D-034, D-039 through D-045, and D-049 through D-057 in [`docs/DECISION-LOG.md`](../DECISION-LOG.md). If a later document conflicts with an accepted decision, the decision log controls.
 
 ## 2. Scope Boundary
 

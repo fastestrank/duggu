@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Requirements and acceptance planning — product foundation is complete and approved; actor and workflow drafts have passed foundation-policy validation and now need stable requirements, edge cases, and acceptance criteria.
+Order-lifecycle requirements — product foundation is complete and approved; actor and workflow drafts have passed foundation-policy validation, and only the order-lifecycle requirement catalog is now drafted for review.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -19,6 +19,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
 - Actor and workflow drafts validated against D-012 through D-057: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
+- Draft order-lifecycle requirement catalog created in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-017, business rules, negative constraints, traceability, and testable acceptance criteria.
 
 ## Locked MVP Direction
 
@@ -55,6 +56,10 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/workflows/settlements.md`
 - `docs/workflows/support-tickets.md`
 
+## Active Requirement Catalog — Order Lifecycle Only
+
+- `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Draft. This is the only workflow requirement catalog currently in scope for refinement or approval.
+
 ## Remaining Open Parameters — Not Foundation Blockers
 
 - Exact no-rider auto-cancel timeout after notification/escalation.
@@ -69,8 +74,8 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Turn the validated actor specifications and workflows into stable requirement IDs, business rules, edge cases, acceptance criteria, and QA coverage.
-2. Resolve only the named deferred parameters in their owning focused specifications, beginning with delivery timeout, COD evidence, support escalation, and tax/invoicing boundaries where they become implementation-critical.
+1. Review and validate `docs/requirements/ORD-ORDER-LIFECYCLE.md`, then link ORD-001 through ORD-017 to implementation issues and QA cases.
+2. Do not begin requirements for payment, delivery, cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
 3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
 4. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.
 

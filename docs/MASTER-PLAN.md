@@ -272,6 +272,8 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
+The first draft catalog is `docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-017. No other workflow requirement catalog has started.
+
 ---
 
 ## 8. Planning Sequence
@@ -335,11 +337,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs
-40. business rules
-41. edge cases
-42. acceptance criteria
-43. QA strategy
+39. Stable requirement IDs — order lifecycle catalog drafted (ORD-001 through ORD-017)
+40. business rules — order lifecycle only, drafted
+41. edge cases — order lifecycle only, drafted
+42. acceptance criteria — order lifecycle only, drafted
+43. QA strategy — not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -421,7 +423,7 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-Translate the validated actor and workflow drafts into stable requirement IDs, business rules, edge cases, acceptance criteria, and QA coverage. Resolve only the named deferred parameters in their owning focused specifications.
+Review and validate the draft order-lifecycle requirement catalog, then link its ORD requirements to implementation issues and QA cases. Do not begin requirement catalogs for payment, delivery, cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

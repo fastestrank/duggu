@@ -68,7 +68,7 @@ The launch should prioritize operational reliability in one city before geograph
 ## D-011 — Initial merchant mix is small and curated
 **Status:** Accepted
 
-The first launch will start with a limited number of restaurants and basic grocery supplies rather than a broad marketplace catalog.
+The first launch will start with a limited number of restaurants and basic grocery suppliers rather than a broad marketplace catalog.
 
 Vendors are existing independent local businesses. Duggu does not need to operate its own stores in MVP.
 
@@ -84,7 +84,7 @@ Multi-store checkout is outside MVP.
 
 MVP delivery is performed through Duggu riders using a dedicated rider app.
 
-Vendor self-delivery is outside the initial MVP unless later added deliberately.
+Vendor self-delivery is outside MVP.
 
 ## D-014 — Hybrid rider assignment
 **Status:** Accepted
@@ -98,14 +98,14 @@ Advanced dispatch optimization is outside MVP.
 
 MVP must support COD in addition to online payment.
 
-For COD orders, the assigned Duggu rider collects the customer payment. Cash is then settled/deposited with Duggu through the defined operational process.
+The rider collects COD cash from the customer and remits/deposits it to Duggu. Automated offsetting of COD against rider earnings is not required for MVP.
 
 ## D-016 — Scheduled ordering is excluded from MVP
-**Status:** Accepted — supersedes the earlier scheduled-order decision
+**Status:** Accepted
 
-Scheduled restaurant and grocery orders are not required for the first launch.
+Customer-selected scheduled restaurant and grocery orders are not required for MVP.
 
-MVP should support on-demand ordering only. Architecture should not prevent scheduled ordering from being added later.
+MVP should focus on immediate/on-demand ordering. Scheduling may be added after launch.
 
 ## D-017 — Grocery inventory is availability-only in MVP
 **Status:** Accepted
@@ -114,12 +114,12 @@ MVP grocery inventory should remain simple. Vendors mark products available or u
 
 Warehouse inventory, purchase history, supplier management, replenishment, and exact quantity tracking are outside the initial MVP.
 
-## D-018 — Post-order out-of-stock item is cancelled individually
+## D-018 — Post-order out-of-stock item is cancelled
 **Status:** Accepted
 
-If a grocery item becomes unavailable after order placement, that item is cancelled rather than substituted.
+If a grocery item becomes unavailable after order placement, the unavailable item is cancelled, the corresponding prepaid amount is automatically refunded, and the remainder of the order continues.
 
-For prepaid orders, only the cancelled item's amount is refunded; the remaining order continues.
+Substitution workflows are outside MVP.
 
 ## D-019 — Vendor acceptance is required
 **Status:** Accepted
@@ -133,39 +133,40 @@ Auto-accept is not required for MVP.
 
 For prepaid orders, the customer is charged during checkout rather than waiting for vendor acceptance.
 
-Refunds arising from vendor rejection, item cancellation, or system cancellation should be processed automatically where the workflow permits.
+Refunds caused by vendor rejection, item cancellation, or platform cancellation should be processed automatically where technically possible, with admin visibility and fallback.
 
-## D-021 — Customer cancellation rules
+## D-021 — Cancellation before and after vendor acceptance
 **Status:** Accepted at policy level
 
-- Before vendor acceptance: customer may cancel and receive the applicable full refund for prepaid amounts.
-- After vendor acceptance: customer may still cancel, but no refund is due under the MVP policy.
+A customer may cancel freely until vendor acceptance and should receive the applicable refund for prepaid payment.
 
-The detailed state transitions and exceptional admin overrides belong in the cancellation/refund workflow.
+After vendor acceptance, the customer may still cancel, but no refund is due by default. Detailed exceptions can be handled by Duggu support/admin.
+
+Vendors may also cancel an accepted order. Penalties may be introduced later; they are not part of MVP automation.
 
 ## D-022 — Vendor commercial model
 **Status:** Accepted at model level
 
-Duggu's initial vendor charging model supports configurable commercial components including:
+The platform should support configurable vendor commercial charges such as:
 
-- percentage commission
-- per-order fixed fee
+- percentage commission on orders
+- fixed per-order fee
 - monthly vendor fee
 - onboarding fee
 
-For launch, these fee values may be configured to zero as commercially desired. One common commission rate will apply to all vendors initially rather than per-vendor rates.
+For the initial launch, these fixed fees may be configured to zero or fully discounted. One common commission rate is sufficient for MVP.
 
-Exact rupee/percentage values and GST treatment remain to be configured later.
-
-## D-023 — Rider earnings are base plus distance
-**Status:** Accepted — supersedes the earlier fixed-only earning model
+## D-023 — Rider earnings model
+**Status:** Accepted
 
 MVP rider earnings should use:
 
-- one fixed base amount per completed delivery; plus
-- one fixed amount per kilometer traveled according to the approved distance calculation rule.
+- a configurable fixed base amount per completed delivery; plus
+- a configurable amount per kilometer.
 
-Surge, quests, incentives, and advanced earning models are outside MVP.
+For MVP, the auditable distance basis is store-to-customer route distance rather than rider-to-store travel or actual GPS path traveled.
+
+Rider settlements are weekly.
 
 ## D-024 — Customer-facing support is centralized through Duggu
 **Status:** Accepted
@@ -209,122 +210,173 @@ Duggu is the client's brand/product. The underlying system should be documented 
 
 This does not automatically require full multi-tenant SaaS architecture in MVP. Reusability should come first through clean branding/configuration boundaries, modular business rules, owned backend contracts, and documented deployment/configuration practices.
 
-## D-030 — Delivery fee is admin-configurable
+## D-030 — Delivery fee and minimum order are admin-configurable
 **Status:** Accepted
 
-Delivery pricing must be configurable from admin rather than hard-coded.
+Delivery pricing rules and minimum-order thresholds should be configurable from the admin platform rather than hard-coded.
 
-Initial launch direction is a simple fixed delivery fee model, with configurable order-value behavior where required. More advanced distance/zone pricing can be added later without changing the core order model.
+For the initial MVP launch, customer delivery fee will be zero, even though the platform should retain configurable delivery-fee capability for later activation.
 
 ## D-031 — Hisar serviceability is broad city coverage
-**Status:** Accepted
-
-The launch should aim to serve Hisar broadly where Duggu riders can operationally reach.
-
-The final technical serviceability rule still needs to translate this into a deterministic map/radius/zone check.
-
-## D-032 — Minimum order is admin-configurable
-**Status:** Accepted
-
-Minimum order value should be configurable through admin rather than fixed in code.
-
-The detailed scope level (platform-wide vs store-level override) remains to be chosen during configuration design.
-
-## D-033 — COD cash is deposited with Duggu
-**Status:** Accepted at operational model level
-
-For COD deliveries, the rider collects cash and remains accountable for handing/depositing that cash to Duggu.
-
-MVP should keep this workflow simple rather than introducing rider-wallet netting or sophisticated cash ledgers beyond what reconciliation requires.
-
-## D-034 — Vendor acceptance timeout is ten minutes
-**Status:** Accepted
-
-A vendor has up to 10 minutes to accept a new order.
-
-If the order is not accepted within the allowed period, the later order workflow should define automatic cancellation and corresponding prepaid refund behavior.
-
-## D-035 — Vendor may cancel accepted orders
-**Status:** Accepted
-
-A vendor may cancel an order after acceptance.
-
-A cancellation reason is required. Vendor penalties may be introduced later but are not part of the initial MVP implementation.
-
-Where the customer prepaid, applicable refunds should be automatic.
-
-## D-036 — Refunds should be automatic where rule-based
-**Status:** Accepted
-
-When an approved cancellation/refund rule clearly determines money owed back to the customer, the system should initiate the refund automatically rather than requiring routine manual admin action.
-
-Admin must retain visibility and recovery/intervention capability for failed or exceptional refunds.
-
-## D-037 — Vendor settlement is weekly
-**Status:** Accepted
-
-MVP vendor settlement cadence is weekly.
-
-The settlement workflow must calculate vendor payable amounts after commission, fees, refunds, adjustments, and relevant taxes.
-
-## D-038 — Rider settlement is weekly
-**Status:** Accepted
-
-MVP rider earnings are settled weekly.
-
-COD cash accountability remains a separate reconciliation concern and should not be silently mixed into rider earnings unless a later decision changes this.
-
-## D-039 — GST and invoice treatment require dedicated compliance design
-**Status:** Accepted as planning constraint
-
-The platform will require correct GST-compliant invoicing and may involve more than one invoice type because vendor-supplied goods/food and Duggu platform/delivery charges have different commercial roles.
-
-Exact invoice ownership, GST rates, place-of-supply treatment, tax collection, and accounting flows must be verified before implementation. They are not to be guessed during product planning.
-
-Duggu should be able to issue the invoice/receipt required for its own platform and delivery charges.
-
-## D-040 — Customer OTP is primary proof of delivery
-**Status:** Accepted
-
-The primary MVP proof of successful delivery is a customer-provided OTP verified by the rider app.
-
-Fallback handling for unavailable OTP/customer should be defined in the delivery workflow.
-
-## D-041 — Customer-rider contact should use a privacy-preserving service
 **Status:** Accepted at product level
 
-During an active delivery, customer and rider should be able to contact each other through an appropriate communication service without making permanent direct-number sharing a product requirement.
+The launch target is the whole practical Hisar service area that Duggu riders can reach rather than a rigid per-store radius model.
 
-The exact provider and whether number masking, relay calling, or another mechanism is used remains a technical/integration decision.
+Detailed geofencing and out-of-service boundary logic remain to be specified.
 
-## D-042 — Ratings and reviews are excluded from MVP
+## D-032 — Vendor acceptance escalation and timeout
 **Status:** Accepted
 
-Store, food, and rider ratings/reviews are not required for the initial launch.
+If a vendor has not accepted or rejected an order within 10 minutes, admin should be alerted for intervention.
 
-They may be added as a Growth feature after core operations are stable.
+If no resolution occurs during the following 10 minutes, the order should auto-cancel. Prepaid orders should then be automatically refunded.
 
-## D-043 — Coupons and promotional codes are excluded from MVP
+## D-033 — Rider assignment retry policy
+**Status:** Accepted at product level
+
+Rider assignment should offer an order to one rider at a time for MVP.
+
+If a rider rejects or does not accept, the system should automatically retry with another eligible rider. After a bounded number of failed automatic attempts, admin/manual assignment becomes the fallback.
+
+The exact attempt count and timeout per offer will be defined in the delivery workflow.
+
+## D-034 — Rider assignment starts five minutes after vendor acceptance
 **Status:** Accepted
 
-Coupons and promotional-code systems are not required for the initial launch.
+For MVP, automated rider assignment should begin approximately five minutes after vendor acceptance rather than immediately.
 
-Basic fee configuration is not considered a promotion engine.
+The intent is to reduce premature rider arrival while still allowing time to secure a rider before food/order readiness.
 
-## D-044 — Vendor availability control operates at store and item level
+## D-035 — Store availability uses manual open/close control
 **Status:** Accepted
 
-Vendor users must be able to:
+Vendors manually control whether the store is open or closed in the app.
 
-- pause/unpause the whole store; and
-- mark individual catalog/menu items available or unavailable.
+Duggu will communicate a business policy that vendors should stop accepting orders roughly 15 minutes before their actual closing time by setting their in-app close time/status accordingly.
 
-## D-045 — Restaurant preparation time uses a fixed default in MVP
+The same basic operating model applies to restaurants and grocery vendors.
+
+## D-036 — Catalog ownership in MVP
 **Status:** Accepted
 
-MVP should use an admin-configured/default preparation-time rule rather than requiring restaurants to enter a preparation estimate for every order.
+Admin creates the initial vendor catalog/menu.
 
-More dynamic preparation-time behavior can be added later.
+After onboarding, vendors may maintain approved catalog data such as availability and permitted price changes.
+
+New product/item creation remains admin-only in MVP.
+
+Product images are uploaded/administered by admin in MVP.
+
+## D-037 — Vendor price changes are allowed within controlled limits
+**Status:** Accepted at product level
+
+Vendors may change product/menu prices directly, but only within platform-defined limits.
+
+The exact allowed percentage/absolute change threshold and whether changes require audit flags remain to be specified.
+
+## D-038 — Basic order notes and simple modifiers are in MVP
+**Status:** Accepted
+
+Buyer order/item notes are supported in MVP for instructions such as spice preference or gate/call notes.
+
+Restaurant add-ons/modifiers should remain basic rather than introducing complex modifier trees.
+
+For grocery, use product variants when the reused frontend/data model handles them cleanly; otherwise separate SKUs/products are acceptable for MVP.
+
+## D-039 — Customer delivery fee is independent from rider earnings
+**Status:** Accepted
+
+Customer delivery fee and rider earning calculations are separate configurable concerns.
+
+At launch, customer delivery fee is zero while rider earnings still include base + per-kilometer compensation.
+
+## D-040 — Failed delivery handling
+**Status:** Accepted at policy level
+
+If the customer is unavailable, the rider should attempt contact, wait according to the later workflow, and escalate to Duggu support/admin rather than directly marking the order failed without oversight.
+
+For COD refusal/unavailable delivery, the order becomes failed and goods should be returned to the vendor where practical.
+
+Food-loss and similar post-pickup exceptions will be handled manually by Duggu support/admin in MVP rather than through automated penalty logic.
+
+## D-041 — Delivery proof is customer OTP
+**Status:** Accepted
+
+Customer OTP is the primary proof-of-delivery method in MVP.
+
+Photo/signature proof may be added later if required.
+
+## D-042 — Notifications in MVP
+**Status:** Accepted
+
+Push notifications are the core operational notification channel.
+
+SMS may be used where essential, especially for OTP or critical fallback. WhatsApp may be used only where essential and supported by the chosen provider/integration.
+
+Email notifications are also required for relevant account/order/admin events where useful.
+
+## D-043 — Admin account model
+**Status:** Accepted
+
+MVP requires:
+
+- one super-admin account; and
+- multiple admin users with a small set of basic roles.
+
+A highly granular enterprise permission engine is not required for launch.
+
+## D-044 — Built-in support tickets are in MVP
+**Status:** Accepted
+
+Duggu should include a basic built-in support/ticket capability for customer issues from the beginning.
+
+Support remains centralized through Duggu; external phone/WhatsApp may supplement but should not be the only system of record.
+
+## D-045 — Order audit timeline is mandatory
+**Status:** Accepted
+
+Admin must be able to inspect a chronological order timeline including important state changes and the actor/system responsible, such as:
+
+placed → paid/COD selected → vendor accepted/rejected → rider assignment → pickup → out for delivery → delivered/failed/cancelled/refunded.
+
+Auditability is a core MVP operational requirement.
+
+## D-046 — White-label configuration boundary
+**Status:** Accepted
+
+The following should be configuration-driven where practical rather than hard-coded:
+
+- app/company name
+- logo
+- brand colors
+- support phone/email
+- currency
+- city/service configuration
+- fees
+- commission
+- rider rates
+- tax settings
+
+MVP remains one deployment/client at a time. Full multi-tenant SaaS tenancy is not required.
+
+## D-047 — Launch platforms are Android apps plus admin web
+**Status:** Accepted
+
+Initial launch targets:
+
+- Buyer app — Android
+- Vendor app — Android
+- Rider app — Android
+- Admin platform — web
+
+Native iOS support is Optional / Growth after launch.
+
+## D-048 — GST/invoice compliance is mandatory but deferred to a dedicated specification
+**Status:** Accepted
+
+The platform will need to support proper GST-compliant invoicing and likely separate invoice responsibilities for vendor goods/services versus Duggu platform/delivery charges.
+
+Exact invoice ownership, GST treatment, tax calculation, document numbering, and compliance flows must be resolved in a dedicated later tax/invoicing specification before production release. They must not be guessed during current scope planning.
 
 ## Open Decisions
 
@@ -338,17 +390,20 @@ The following are deliberately not frozen yet:
 - Maps/geolocation provider(s)
 - Authentication implementation/provider details
 - Hosting/cloud provider
-- Exact delivery-fee formula and threshold values
-- Deterministic Hisar serviceability implementation (radius, polygon, zone, or hybrid)
-- Minimum-order configuration scope: platform-wide, store-level, or both
-- Exact percentage commission, per-order fee, monthly fee, onboarding fee values
-- Exact rider base amount, per-kilometer rate, and distance measurement rule
-- COD deposit mechanism, timing, evidence, reconciliation, shortage/overage handling
-- Detailed GST/tax/invoice structure after compliance review
-- Customer-rider calling provider/integration
-- OTP delivery fallback and failed-delivery proof rules
-- Payment/refund gateway behavior and refund SLA
-- Support tooling and escalation workflow
-- White-label depth: configuration-based reuse vs later multi-tenant productization
+- Exact commission percentage and fee values
+- Exact vendor weekly settlement process and payout mechanism
+- Exact rider base fee and per-kilometer amount
+- Exact COD remittance/deposit mechanism and reconciliation controls
+- Exact automatic rider-offer timeout and number of retry attempts before admin fallback
+- Exact vendor price-change limit
+- Exact store-to-customer routing/distance provider and calculation rules
+- Exact failed-delivery wait duration and support escalation sequence
+- Exact support-ticket categories, priorities, SLA, and escalation permissions
+- Exact GST/tax/invoice ownership and compliance implementation
+- Exact customer/rider masked-calling provider or fallback model
+- Exact basic restaurant modifier model and grocery variant representation after Enatega audit
+- Exact admin role catalog and permissions
+- Exact Hisar service boundary/geofence
+- White-label deployment/config packaging beyond the single-client MVP
 
 These should be resolved through focused planning, not assumed from earlier discussion.

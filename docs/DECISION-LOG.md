@@ -136,16 +136,16 @@ For prepaid orders, the customer is charged during checkout rather than waiting 
 Refunds caused by vendor rejection, item cancellation, or platform cancellation should be processed automatically where technically possible, with admin visibility and fallback.
 
 ## D-021 — Cancellation before and after vendor acceptance
-**Status:** Accepted at policy level
+**Status:** Accepted
 
 A customer may cancel freely until vendor acceptance and should receive the applicable refund for prepaid payment.
 
-After vendor acceptance, the customer may still cancel, but no refund is due by default. Detailed exceptions can be handled by Duggu support/admin.
+After vendor acceptance, the customer may still cancel, but no refund is due by default.
 
-Vendors may also cancel an accepted order. Penalties may be introduced later; they are not part of MVP automation.
+Vendors may cancel accepted orders. A vendor-triggered cancellation of a prepaid order results in a full automatic refund to the customer. Vendor penalties may be introduced later but are not part of MVP automation.
 
 ## D-022 — Vendor commercial model
-**Status:** Accepted at model level
+**Status:** Accepted
 
 The platform should support configurable vendor commercial charges such as:
 
@@ -154,17 +154,19 @@ The platform should support configurable vendor commercial charges such as:
 - monthly vendor fee
 - onboarding fee
 
-For the initial launch, these fixed fees may be configured to zero or fully discounted. One common commission rate is sufficient for MVP.
+For the initial launch, the percentage commission is **1%**. Other fixed fee components may be configured to zero or fully discounted. One common commission rate is sufficient for MVP.
 
 ## D-023 — Rider earnings model
 **Status:** Accepted
 
-MVP rider earnings should use:
+MVP rider earnings use:
 
-- a configurable fixed base amount per completed delivery; plus
-- a configurable amount per kilometer.
+- **₹10 base amount per completed delivery**; plus
+- **₹2 per kilometer**.
 
 For MVP, the auditable distance basis is store-to-customer route distance rather than rider-to-store travel or actual GPS path traveled.
+
+The values should remain admin-configurable even though these are the launch defaults.
 
 Rider settlements are weekly.
 
@@ -232,13 +234,13 @@ If a vendor has not accepted or rejected an order within 10 minutes, admin shoul
 If no resolution occurs during the following 10 minutes, the order should auto-cancel. Prepaid orders should then be automatically refunded.
 
 ## D-033 — Rider assignment retry policy
-**Status:** Accepted at product level
+**Status:** Accepted
 
 Rider assignment should offer an order to one rider at a time for MVP.
 
-If a rider rejects or does not accept, the system should automatically retry with another eligible rider. After a bounded number of failed automatic attempts, admin/manual assignment becomes the fallback.
+Each rider gets **60 seconds** to accept or reject the offer. The system may attempt up to **3 riders automatically** before escalating to admin/manual assignment.
 
-The exact attempt count and timeout per offer will be defined in the delivery workflow.
+If no rider is available after the configured operational timeout, the order should auto-cancel after notifying admin, vendor, and customer. The exact final no-rider timeout remains configurable and will be fixed in the delivery workflow.
 
 ## D-034 — Rider assignment starts five minutes after vendor acceptance
 **Status:** Accepted
@@ -267,12 +269,12 @@ New product/item creation remains admin-only in MVP.
 
 Product images are uploaded/administered by admin in MVP.
 
-## D-037 — Vendor price changes are allowed within controlled limits
-**Status:** Accepted at product level
+## D-037 — Vendor price changes are limited to 10%
+**Status:** Accepted
 
-Vendors may change product/menu prices directly, but only within platform-defined limits.
+Vendors may change product/menu prices directly within a **±10%** limit from the current approved price.
 
-The exact allowed percentage/absolute change threshold and whether changes require audit flags remain to be specified.
+Changes should be auditable. Larger changes require admin intervention or approval.
 
 ## D-038 — Basic order notes and simple modifiers are in MVP
 **Status:** Accepted
@@ -291,9 +293,9 @@ Customer delivery fee and rider earning calculations are separate configurable c
 At launch, customer delivery fee is zero while rider earnings still include base + per-kilometer compensation.
 
 ## D-040 — Failed delivery handling
-**Status:** Accepted at policy level
+**Status:** Accepted
 
-If the customer is unavailable, the rider should attempt contact, wait according to the later workflow, and escalate to Duggu support/admin rather than directly marking the order failed without oversight.
+If the customer is unavailable, the rider should attempt contact and wait **15 minutes**, then escalate to Duggu support/admin rather than directly marking the order failed without oversight.
 
 For COD refusal/unavailable delivery, the order becomes failed and goods should be returned to the vendor where practical.
 
@@ -320,8 +322,12 @@ Email notifications are also required for relevant account/order/admin events wh
 
 MVP requires:
 
-- one super-admin account; and
-- multiple admin users with a small set of basic roles.
+- one Super Admin account; and
+- multiple admin users with these basic roles:
+  - Operations Admin
+  - Support Admin
+  - Catalog Admin
+  - Finance Admin
 
 A highly granular enterprise permission engine is not required for launch.
 
@@ -330,7 +336,21 @@ A highly granular enterprise permission engine is not required for launch.
 
 Duggu should include a basic built-in support/ticket capability for customer issues from the beginning.
 
-Support remains centralized through Duggu; external phone/WhatsApp may supplement but should not be the only system of record.
+Initial ticket categories are:
+
+- Order
+- Payment / Refund
+- Delivery
+- Product / Food
+- Account
+- Other
+
+Ticket priority is intentionally simple:
+
+- Normal
+- Urgent
+
+Support Admin and Super Admin can manage support tickets in MVP.
 
 ## D-045 — Order audit timeline is mandatory
 **Status:** Accepted
@@ -339,7 +359,7 @@ Admin must be able to inspect a chronological order timeline including important
 
 placed → paid/COD selected → vendor accepted/rejected → rider assignment → pickup → out for delivery → delivered/failed/cancelled/refunded.
 
-Auditability is a core MVP operational requirement.
+Order, payment, delivery, and admin-action audit records should be retained permanently unless a later legal/compliance policy requires otherwise.
 
 ## D-046 — White-label configuration boundary
 **Status:** Accepted
@@ -378,32 +398,86 @@ The platform will need to support proper GST-compliant invoicing and likely sepa
 
 Exact invoice ownership, GST treatment, tax calculation, document numbering, and compliance flows must be resolved in a dedicated later tax/invoicing specification before production release. They must not be guessed during current scope planning.
 
+## D-049 — No-rider failure policy
+**Status:** Accepted at policy level
+
+If automatic rider assignment and admin intervention still cannot secure a rider, the order should not remain active indefinitely.
+
+Admin, vendor, and customer must be notified, and the order should auto-cancel after a configurable operational timeout. Prepaid orders should be refunded automatically.
+
+The exact timeout value is deliberately deferred to the delivery workflow.
+
+## D-050 — Post-acceptance customer cancellation receives no refund
+**Status:** Accepted
+
+Once the vendor has accepted the order, a customer-initiated cancellation receives no refund in the default MVP policy.
+
+Support/admin may still intervene operationally where legally or exceptionally required, but there is no automatic customer refund after acceptance.
+
+## D-051 — Vendor cancellation triggers full refund
+**Status:** Accepted
+
+If the vendor cancels an accepted prepaid order, the customer receives a full automatic refund.
+
+Vendor cancellation reasons should be recorded. Automated vendor penalties are deferred beyond MVP.
+
+## D-052 — Rider cancellation after pickup is admin-managed
+**Status:** Accepted
+
+If a rider cannot continue after pickup, the rider must escalate the case to admin.
+
+Admin manages reassignment/recovery rather than letting the rider independently abandon or fail the delivery.
+
+## D-053 — COD reconciliation visibility
+**Status:** Accepted
+
+The rider/admin COD workflow must show:
+
+- total COD cash currently owed to Duggu
+- individual COD orders contributing to that balance
+- rider deposit/remittance history
+
+COD can be remitted by cash, UPI, or bank transfer in MVP. Admin records and reconciles the deposit.
+
+## D-054 — Weekly vendor settlements are calculated automatically and paid manually
+**Status:** Accepted
+
+Vendor settlement amounts should be calculated by the system on a weekly basis.
+
+Actual payout remains an admin-controlled/manual operation for MVP, with settlement status such as Pending → Paid and an auditable payment reference where applicable.
+
+## D-055 — Weekly rider settlements are calculated automatically and paid manually
+**Status:** Accepted
+
+Rider earnings should be calculated by the system for the weekly period using the approved base + distance formula.
+
+Actual payout is manual/admin-controlled in MVP and should be recorded with settlement status and payment reference where applicable.
+
+## D-056 — Customer-rider direct calling is excluded from MVP
+**Status:** Accepted
+
+Customers and riders should not expose or call each other's personal numbers directly in MVP.
+
+Communication should occur through the app/support workflow. A masked-calling integration may be evaluated later as Optional / Growth.
+
 ## Open Decisions
 
-The following are deliberately not frozen yet:
+The following remain deliberately open for later focused specifications:
 
 - Final backend framework and detailed stack
 - PostgreSQL/ORM choice
 - REST vs GraphQL boundaries
 - Exact Enatega code reuse strategy
 - Payment provider(s)
-- Maps/geolocation provider(s)
+- Maps/geolocation/routing provider(s)
 - Authentication implementation/provider details
 - Hosting/cloud provider
-- Exact commission percentage and fee values
-- Exact vendor weekly settlement process and payout mechanism
-- Exact rider base fee and per-kilometer amount
-- Exact COD remittance/deposit mechanism and reconciliation controls
-- Exact automatic rider-offer timeout and number of retry attempts before admin fallback
-- Exact vendor price-change limit
-- Exact store-to-customer routing/distance provider and calculation rules
-- Exact failed-delivery wait duration and support escalation sequence
-- Exact support-ticket categories, priorities, SLA, and escalation permissions
+- Exact no-rider auto-cancel timeout after notifications/escalation
+- Exact COD remittance verification/evidence rules
 - Exact GST/tax/invoice ownership and compliance implementation
-- Exact customer/rider masked-calling provider or fallback model
 - Exact basic restaurant modifier model and grocery variant representation after Enatega audit
-- Exact admin role catalog and permissions
-- Exact Hisar service boundary/geofence
+- Detailed Hisar geofence/service boundary
+- Detailed support-ticket SLA/escalation rules
 - White-label deployment/config packaging beyond the single-client MVP
 
-These should be resolved through focused planning, not assumed from earlier discussion.
+These should be resolved in the appropriate workflow, compliance, Enatega-audit, or architecture stage rather than through more foundation-level feature expansion.

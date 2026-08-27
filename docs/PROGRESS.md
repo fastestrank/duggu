@@ -19,7 +19,9 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
 - Actor and workflow drafts validated against D-012 through D-057: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
-- Draft order-lifecycle requirement catalog created in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-017, business rules, negative constraints, traceability, and testable acceptance criteria.
+- Draft order-lifecycle requirement catalog created in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
+- D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
+- Order-lifecycle requirements now distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
 
@@ -74,7 +76,7 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Review and validate `docs/requirements/ORD-ORDER-LIFECYCLE.md`, then link ORD-001 through ORD-017 to implementation issues and QA cases.
+1. Review and validate `docs/requirements/ORD-ORDER-LIFECYCLE.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
 2. Do not begin requirements for payment, delivery, cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
 3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
 4. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.

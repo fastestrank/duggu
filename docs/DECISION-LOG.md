@@ -465,6 +465,11 @@ Communication should occur through the app/support workflow. A masked-calling in
 
 `docs/02-SCOPE.md` is approved as the MVP boundary after reconciliation with the accepted foundation decisions. The former nine MVP decision gates are resolved by D-012 through D-023 and their subsequent operational refinements. Detailed actor, workflow, compliance, Enatega-audit, and technical specifications may add detail only without silently changing this approved boundary.
 
+## D-058 — Zero fulfillable items cancels the whole order
+**Status:** Accepted
+
+If post-order item unavailability leaves an order with zero fulfillable items, the order must transition to `Cancelled`. For a prepaid order, the full applicable prepaid amount must receive an automatic refund outcome. The item-level cancellation and the resulting whole-order cancellation must both be auditable. COD has no collection/refund in this route. This clarifies the terminal case of D-018; it does not introduce substitutions or exact-stock inventory into MVP.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

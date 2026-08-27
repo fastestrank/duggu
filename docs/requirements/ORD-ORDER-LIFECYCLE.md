@@ -10,7 +10,7 @@ This is the only requirement catalog being advanced in this pass. It makes the a
 
 This catalog translates the logical lifecycle in [`docs/workflows/order-lifecycle.md`](../workflows/order-lifecycle.md) into stable, traceable MVP requirements.
 
-It is governed by the approved scope in [`docs/02-SCOPE.md`](../02-SCOPE.md), the approved exclusions in [`docs/03-NON-GOALS.md`](../03-NON-GOALS.md), and D-012, D-015 through D-021, D-023, D-024, D-030 through D-034, D-039 through D-045, and D-049 through D-057 in [`docs/DECISION-LOG.md`](../DECISION-LOG.md). If a later document conflicts with an accepted decision, the decision log controls.
+It is governed by the approved scope in [`docs/02-SCOPE.md`](../02-SCOPE.md), the approved exclusions in [`docs/03-NON-GOALS.md`](../03-NON-GOALS.md), and D-012, D-015 through D-021, D-023, D-024, D-030 through D-034, D-039 through D-045, and D-049 through D-058 in [`docs/DECISION-LOG.md`](../DECISION-LOG.md). If a later document conflicts with an accepted decision, the decision log controls.
 
 ## 2. Scope Boundary
 
@@ -34,9 +34,10 @@ The following are product-level states and outcomes. Implementation may use diff
 ```text
 Checkout validated
 → Placed / awaiting vendor response
-→ Accepted / vendor fulfillment
-→ Delivery-assignment handoff
-→ Picked up
+→ Accepted
+→ Vendor preparation
+→ Ready for Pickup
+→ Picked Up
 → Out for delivery
 → Delivered
 
@@ -44,7 +45,9 @@ Terminal outcomes: Rejected | Cancelled | Failed
 Item-level outcome: Unavailable item cancelled/refunded; eligible remainder continues
 ```
 
-An order must not progress to a non-terminal state after it reaches Rejected, Cancelled, Failed, or Delivered. An item-level cancellation must not cancel the remaining order unless another approved lifecycle rule requires the whole order to end.
+After Vendor acceptance, Vendor preparation/readiness and Rider assignment are distinct tracks. Delivery assignment begins from the accepted order at the approved approximate time; `Rider assigned` must not imply `Ready for Pickup` or `Picked Up`. `Ready for Pickup` records Vendor readiness, while `Picked Up` records actual Rider collection after readiness. Readiness and Rider assignment may occur in either order.
+
+An order must not progress to a non-terminal fulfillment state after it reaches Rejected, Cancelled, Failed, or Delivered. An item-level cancellation must not cancel the remaining order unless another approved lifecycle rule requires the whole order to end. A terminal fulfillment outcome does not force payment/refund or support sub-processes to be terminal at the same time: each retains its own pending and terminal outcomes without reactivating fulfillment.
 
 ## 4. MVP Requirements
 
@@ -57,18 +60,19 @@ All requirements in this catalog are **P0 / MVP** unless an accepted decision ch
 | ORD-003 | After a valid checkout path, the system shall create an order awaiting Vendor response and record the order, customer/store context, payment/COD basis, pricing outcome, initiating actor/system, and creation time in the audit timeline. | D-019, D-020, D-045 | A newly placed order is visible to the Buyer and Vendor with an auditable creation event and has no implied auto-acceptance. |
 | ORD-004 | The Vendor shall explicitly accept or reject every new order before vendor fulfillment progresses. | D-019 | An order cannot move into vendor fulfillment without a Vendor acceptance event; a Vendor rejection ends the order and exposes the applicable payment consequence to the payment lifecycle. |
 | ORD-005 | If a Vendor has not accepted or rejected an order within 10 minutes, the system shall alert Admin. If no resolution is recorded during the following 10 minutes, the system shall auto-cancel the order and initiate the applicable prepaid refund outcome. | D-032 | Test time may be controlled. At 10 minutes, an Admin alert exists; at 20 minutes with no resolution, the order is cancelled, a prepaid refund outcome is recorded, and relevant actors are notified. |
-| ORD-006 | On Vendor acceptance, the system shall record the accepted state, enable Vendor fulfillment/ready progression, and preserve the accepted time as the basis for the delivery-assignment handoff. | D-019, D-034, D-045 | Acceptance creates a traceable event, enables fulfillment progression, and does not immediately change the order to picked up or delivered. |
-| ORD-007 | If a grocery item becomes unavailable after order placement, the system shall cancel only that unavailable item, initiate the corresponding prepaid refund outcome where applicable, and continue eligible remaining items without a substitution workflow. | D-017, D-018 | An unavailable item has a distinct item-level cancellation/audit result; remaining available items retain the order; the Buyer is not offered a substitution-selection flow. |
-| ORD-008 | The system shall hand an accepted order into delivery assignment approximately five minutes after Vendor acceptance. Order lifecycle behavior shall expose the assignment handoff and subsequent result without specifying rider-offer mechanics in this catalog. | D-014, D-033, D-034 | The order audit records the handoff at the configured approximate five-minute point; Rider/Operations assignment detail remains owned by the delivery lifecycle. |
-| ORD-009 | The system shall reflect the approved delivery milestones—rider assigned, picked up, out for delivery, delivered, failed, or cancelled—on the order timeline when supplied by the delivery lifecycle. A delivery is complete only with the approved customer-OTP proof outcome. | D-040, D-041, D-045 | The Buyer and Admin can distinguish each material delivery outcome in the order history; a delivered outcome includes the required delivery-proof result or reference. |
+| ORD-006 | On Vendor acceptance, the system shall record the accepted state, enable distinct Vendor preparation and `Ready for Pickup` progression, and preserve the accepted time as the basis for the delivery-assignment handoff. | D-019, D-034, D-045 | Acceptance creates a traceable event and enables Vendor preparation; `Ready for Pickup` is separately recorded and acceptance does not immediately mark the order ready, picked up, or delivered. |
+| ORD-007 | If a grocery item becomes unavailable after order placement, the system shall cancel that unavailable item, initiate the corresponding prepaid refund outcome where applicable, and continue eligible remaining items without a substitution workflow. If no fulfillable items remain, it shall cancel the entire order and initiate a full prepaid refund outcome where applicable. | D-017, D-018, D-058 | An unavailable item has a distinct item-level cancellation/audit result; remaining available items retain the order; the Buyer is not offered a substitution-selection flow. When no fulfillable item remains, the order is terminally cancelled and the full applicable prepaid amount has a refund outcome. |
+| ORD-008 | The system shall hand an accepted order into delivery assignment approximately five minutes after Vendor acceptance. Order lifecycle behavior shall expose the assignment handoff and `Rider assigned` result without specifying rider-offer mechanics in this catalog. | D-014, D-033, D-034 | The order audit records the handoff at the configured approximate five-minute point. `Rider assigned` is distinct from Vendor readiness and does not mark the order `Ready for Pickup` or `Picked Up`; Rider/Operations assignment detail remains owned by the delivery lifecycle. |
+| ORD-009 | The system shall reflect distinct fulfillment and delivery milestones—Vendor preparation, `Ready for Pickup`, `Rider assigned`, `Picked Up`, out for delivery, delivered, failed, or cancelled—on the order timeline when supplied by the relevant owner. A delivery is complete only with the approved customer-OTP proof outcome. | D-040, D-041, D-045 | The Buyer and Admin can distinguish readiness, assignment, and actual pickup in the order history; a delivered outcome includes the required delivery-proof result or reference. |
 | ORD-010 | The Buyer shall be able to cancel freely until Vendor acceptance. For a prepaid order, the system shall initiate the applicable refund outcome and end the order. | D-021 | A Buyer cancellation before acceptance ends the order, does not require Vendor approval, records the actor/time/reason where captured, and records the applicable prepaid refund outcome. |
-| ORD-011 | After Vendor acceptance, a Buyer cancellation request shall receive no refund by default. The system shall retain the request/outcome and allow only the approved support/admin exception path to intervene. | D-021, D-050 | The default post-acceptance cancellation result does not create an automatic refund; the timeline makes clear that any exception was an accountable support/admin action. |
+| ORD-011 | After Vendor acceptance, the Buyer may directly cancel the order under the accepted MVP policy. The order shall terminate as `Cancelled` and receive no refund by default; Support/Admin retains the approved exceptional-intervention capability. | D-021, D-050 | A Buyer can directly complete a post-acceptance cancellation; the fulfillment state becomes `Cancelled` without an automatic refund; the timeline makes clear that any exceptional Support/Admin intervention was accountable. |
 | ORD-012 | If a Vendor cancels an accepted order, the system shall require a cancellation reason, end the order, and initiate a full automatic prepaid refund outcome. | D-051 | An accepted-order Vendor cancellation cannot complete without a recorded reason; a prepaid order has a full refund outcome; no automated Vendor penalty is inferred. |
 | ORD-013 | If automated rider assignment and Admin intervention cannot secure a rider, the order shall not remain active indefinitely. The system shall notify Admin, Vendor, and Buyer, then auto-cancel at the configured no-rider timeout and initiate the applicable prepaid refund outcome. | D-033, D-049 | A no-rider case exposes the configured timeout without hard-coding an unapproved value; on expiry, the terminal outcome, notifications, and prepaid refund outcome are all auditable. |
 | ORD-014 | A failed delivery outcome shall be represented on the order timeline only through the approved delivery-exception workflow, with the responsible actor/system, reason/outcome, and any support/admin intervention retained. | D-040, D-045, D-052 | An order cannot be silently marked failed; the audit timeline identifies the failure path and responsible actor/system. This requirement does not define delivery-recovery mechanics. |
 | ORD-015 | The system shall notify the relevant Buyer, Vendor, Rider, and/or Admin for each material order lifecycle event, using the approved channel policy and avoiding direct exposure of Buyer/Rider personal phone numbers. | D-024, D-042, D-056 | Placement, response, timeout, acceptance, assignment result, terminal outcome, and applicable refund outcome have defined intended recipients; notification records do not reveal personal phone numbers between Buyer and Rider. |
 | ORD-016 | The system shall retain a chronological, permanently retained audit timeline for each order, including material order, payment/COD, refund, delivery, and Admin events, with actor/system attribution. | D-045 | An Admin can inspect each required lifecycle event in chronological order and identify whether Buyer, Vendor, Rider, Admin, or the system performed it. |
 | ORD-017 | On a confirmed delivered outcome, the order shall expose the completion event required by the settlement lifecycle without calculating vendor/rider settlement or COD reconciliation inside the order lifecycle. | D-023, D-054, D-055 | A completed delivery has an auditable completion event available to the relevant downstream calculation; no payout, COD offset, or settlement formula is implemented by this requirement. |
+| ORD-018 | The system shall treat fulfillment, payment/refund, and support as related but independently terminal sub-processes. A terminal fulfillment outcome shall not be reopened because its prepaid refund is pending/completed or its support case remains open. | D-020, D-021, D-024, D-045, D-050, D-051, D-058 | A terminally cancelled prepaid order can show a pending or completed refund outcome and an open or resolved support record while its fulfillment state remains `Cancelled`; the audit timeline links the outcomes without reactivating fulfillment. |
 
 ## 5. Business Rules and Negative Constraints
 
@@ -77,22 +81,38 @@ All requirements in this catalog are **P0 / MVP** unless an accepted decision ch
 3. Vendor acceptance is mandatory. Auto-accept is not a fallback (D-019).
 4. A 10-minute Vendor alert and a further 10-minute unresolved auto-cancel are fixed MVP policy; the no-rider timeout is configurable and deliberately not fixed here (D-032, D-049).
 5. Customer cancellation changes at Vendor acceptance: before acceptance, it is refundable as applicable; after acceptance, it has no refund by default (D-021, D-050).
-6. Vendor cancellation of an accepted prepaid order has a full automatic refund outcome. Automated penalty logic is not part of this catalog (D-051).
-7. Customer delivery fee, Rider earnings, COD liability, Vendor settlement, and Rider settlement are distinct concerns. This catalog only creates the lifecycle events required by their owning workflows (D-039, D-053 through D-055).
-8. Exact database state names, API contracts, providers, tax/invoice treatment, detailed service boundaries, and delivery/COD/support mechanics remain outside this catalog.
+6. Where post-order item unavailability leaves no fulfillable item, the entire order is cancelled and the applicable prepaid amount receives a full refund outcome (D-058).
+7. Vendor cancellation of an accepted prepaid order has a full automatic refund outcome. Automated penalty logic is not part of this catalog (D-051).
+8. Customer delivery fee, Rider earnings, COD liability, Vendor settlement, and Rider settlement are distinct concerns. This catalog only creates the lifecycle events required by their owning workflows (D-039, D-053 through D-055).
+9. Exact database state names, API contracts, providers, tax/invoice treatment, detailed service boundaries, and delivery/COD/support mechanics remain outside this catalog.
 
 ## 6. Traceability and Dependencies
 
 | Requirement group | Depends on / hands off to | Out of scope here |
 |---|---|---|
 | ORD-001–003 | Identity, serviceability, catalog/cart, checkout, payment | Auth provider, map provider, UI/API design |
-| ORD-004–008 | Vendor operations and delivery lifecycle | Vendor screen behavior, rider-offer algorithm, routing |
+| ORD-004–009 | Vendor operations and delivery lifecycle | Vendor screen behavior, rider-offer algorithm, routing |
 | ORD-007 | Catalog/inventory and payment lifecycle | Exact inventory or substitution rules |
 | ORD-009, ORD-013–014 | Delivery lifecycle | Failure recovery, OTP implementation, no-rider timeout value |
 | ORD-010–012 | Cancellation/refund and payment lifecycle | Refund-provider execution, support policy detail |
-| ORD-015–016 | Notifications, support, audit/observability | Channel provider, ticket SLA, storage design |
+| ORD-015–016, ORD-018 | Notifications, support, audit/observability | Channel provider, ticket SLA, storage design |
 | ORD-017 | COD and settlements workflows | COD evidence, formula/ledger/tax/payout detail |
 
-## 7. Requirement-Catalog Acceptance Gate
+## 7. QA Coverage Baseline
 
-This catalog is ready to move from Draft only when each ORD requirement has a linked implementation issue, QA case, and evidence of review against its cited decision(s). Approval of this catalog does not approve any other workflow requirement catalog or permit implementation before all applicable AGENTS.md preconditions are met.
+QA coverage for this catalog must verify the following order-level scenarios. The listed downstream systems are observed only through their order-level outcome; this does not start their own requirement catalogs.
+
+| Coverage area | Required scenarios |
+|---|---|
+| Checkout and creation | Valid immediate single-store COD/prepaid order; rejection before order creation for multi-store, scheduled, unavailable, closed, non-serviceable, or failed configured checkout conditions. |
+| Vendor response | Vendor acceptance, rejection, 10-minute Admin alert, and 20-minute unresolved terminal cancellation/refund outcome. |
+| Fulfillment-state separation | Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up` are individually visible and auditable; Rider assignment alone cannot mark readiness or pickup. |
+| Post-order availability | One unavailable item with a continuing remainder; zero fulfillable items with whole-order cancellation and full applicable prepaid refund outcome; no substitution-selection path. |
+| Cancellation | Buyer direct cancellation before acceptance; Buyer direct cancellation after acceptance with no refund by default; Vendor accepted-order cancellation with reason and full prepaid refund outcome. |
+| Delivery handoff and terminal outcomes | Assignment handoff timing, configurable no-rider terminal cancellation, delivered proof outcome, and failed-delivery audit outcome. |
+| Independent sub-process terminality | A terminal order with pending/completed refund and/or open/resolved support record remains terminal in fulfillment while every linked outcome is auditable. |
+| Notifications and audit | Required recipient coverage and chronological actor/system attribution for material order, payment/COD, refund, delivery, and Admin events. |
+
+## 8. Requirement-Catalog Acceptance Gate
+
+This catalog is ready to move from Draft only when every ORD requirement has source traceability, completed business-rule review, documented edge cases, testable acceptance criteria, and defined QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning; it is not a prerequisite for catalog approval. Approval of this catalog does not approve any other workflow requirement catalog or permit implementation before all applicable AGENTS.md preconditions are met.

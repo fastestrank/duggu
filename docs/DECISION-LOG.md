@@ -48,6 +48,16 @@ V1 should target marketplace-based restaurant and local store fulfillment. Dark-
 
 No production implementation should begin until relevant product behavior, workflows, dependencies, and acceptance criteria are sufficiently specified.
 
+## D-008 — Master Plan is the planning map
+**Status:** Accepted
+
+`docs/MASTER-PLAN.md` is the canonical project-wide planning map. New ChatGPT, Codex, and contributor sessions must read it before making project-wide decisions. Detailed domain specifications remain authoritative for their own areas once created.
+
+## D-009 — Enatega snapshot must be pinned, not auto-synced
+**Status:** Accepted
+
+Any copied Enatega source inside Duggu must be tied to a known upstream commit. Automatic synchronization or overwrite of the local Enatega area is prohibited. Before product implementation changes are made inside `/enatega`, a formal audit must classify the relevant area as `REUSE`, `MODIFY`, `REPLACE`, or `DISCARD`.
+
 ## Open Decisions
 
 The following are deliberately not frozen yet:

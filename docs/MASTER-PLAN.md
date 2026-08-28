@@ -264,6 +264,7 @@ Requirement catalogs will use stable IDs such as:
 - CART-xxx
 - ORD-xxx
 - PAY-xxx
+- CAN-xxx
 - DEL-xxx
 - RID-xxx
 - VEN-xxx
@@ -271,7 +272,7 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
-`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, and `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`, containing DEL-001 through DEL-015, are approved. The active draft catalog is `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` and uses PAY-xxx IDs.
+`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`, containing DEL-001 through DEL-015, and `docs/requirements/PAY-PAYMENT-LIFECYCLE.md`, containing PAY-001 through PAY-019, are approved. The expressly authorized active draft is `docs/requirements/CAN-CANCELLATION-REFUND.md` and uses CAN-xxx IDs.
 
 ---
 
@@ -336,11 +337,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle draft started (PAY-001 onward)
-40. business rules — order and delivery lifecycles approved; payment lifecycle in progress
-41. edge cases — order and delivery lifecycles approved; payment lifecycle in progress
-42. acceptance criteria — order and delivery lifecycles approved; payment lifecycle in progress
-43. QA strategy — order and delivery QA coverage approved; payment-lifecycle QA coverage defined in its draft; broader QA strategy not yet started
+39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle approved (PAY-001 through PAY-019); cancellation/refund lifecycle draft started (CAN-001 through CAN-015)
+40. business rules — order, delivery, and payment lifecycles approved; cancellation/refund lifecycle in progress
+41. edge cases — order, delivery, and payment lifecycles approved; cancellation/refund lifecycle in progress
+42. acceptance criteria — order, delivery, and payment lifecycles approved; cancellation/refund lifecycle in progress
+43. QA strategy — order, delivery, and payment QA coverage approved; cancellation/refund QA coverage defined in its draft; broader QA strategy not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -422,7 +423,7 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The Order, Delivery, and Payment lifecycle requirement catalogs are approved. Payment remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
+The Order, Delivery, and Payment lifecycle requirement catalogs are approved. The Cancellation and Refund catalog is the expressly authorized active draft. Payment/refund behavior remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for COD, settlements, support, or any other workflow until expressly directed.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

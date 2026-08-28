@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Requirements-catalog checkpoint — the Order, Delivery, and Payment requirement catalogs are approved. No further requirement catalog is authorized until expressly directed.
+Requirements-catalog checkpoint — the Order, Delivery, and Payment requirement catalogs are approved. The Cancellation and Refund catalog is the expressly authorized active draft; no other requirement catalog is authorized.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -27,6 +27,8 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - D-060 fixes prepaid payment-attempt safety: payment attempts are pending/succeeded/failed, failed attempts may retry safely, pending attempts must reconcile before a further charge, and one order amount cannot receive duplicate successful payment.
 - D-061 fixes successful-payment/order-confirmation recovery: a succeeded prepaid payment that cannot create or confirm its operational order remains linked, recoverable, and auditable; it is reconciled to exactly one valid order where safe or enters a controlled exception/refund path, without another Buyer charge.
 - Approved payment-lifecycle requirement catalog in `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` with stable IDs PAY-001 through PAY-019, including the explicit 20-minute Vendor non-response full-refund route and successful-payment/order-confirmation failure recovery.
+- D-062 establishes cancellation/refund accountability evidence: human-initiated cancellations, rejections, and item-unavailability declarations plus Admin exceptional interventions retain a reason, while system cancellations retain their rule-based trigger.
+- Draft cancellation/refund requirement catalog created in `docs/requirements/CAN-CANCELLATION-REFUND.md` with stable IDs CAN-001 through CAN-015, derived from the approved Order, Delivery, and Payment catalogs without selecting payment/refund execution mechanics.
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
@@ -69,8 +71,9 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Approved.
 - `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Approved.
 - `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` — Approved.
+- `docs/requirements/CAN-CANCELLATION-REFUND.md` — Draft; source-review and approval validation are the only authorized requirements work.
 
-Do not begin another requirement catalog until expressly directed.
+Do not begin COD, settlement, support, or any other requirement catalog until expressly directed.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 
@@ -85,8 +88,8 @@ Do not begin another requirement catalog until expressly directed.
 
 ## Next Recommended Planning Sequence
 
-1. Review and validate `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
-2. Do not begin requirements for cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
+1. Review and validate `docs/requirements/CAN-CANCELLATION-REFUND.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
+2. Do not begin requirements for COD, settlements, support, or other workflows until expressly directed.
 3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
 4. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.
 

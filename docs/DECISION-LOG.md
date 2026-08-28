@@ -491,6 +491,11 @@ Each prepaid payment attempt must be linked to one checkout/order context and ha
 
 If a prepaid payment succeeds but the corresponding operational order cannot be created or confirmed, the successful payment must remain linked, recoverable, and auditable. The system must reconcile it to exactly one valid order where safely possible; otherwise it must enter a controlled exception/refund path. The Buyer must not be charged again merely because order confirmation failed. Exact provider reconciliation, idempotency, and recovery mechanics remain implementation decisions.
 
+## D-062 — Cancellation and refund accountability evidence
+**Status:** Accepted
+
+Each human-initiated cancellation, rejection, or item-unavailability declaration, and each Admin exceptional intervention, must retain the applicable reason. A system-initiated cancellation must retain its rule-based trigger. The resulting terminal order, payment/COD consequence, notification, and actor/system attribution must be auditable in the order timeline. This does not prescribe a reason taxonomy, user-interface flow, support SLA, payment provider, or refund-execution mechanism.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

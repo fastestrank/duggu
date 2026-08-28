@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Order-lifecycle requirements — product foundation is complete and approved; actor and workflow drafts have passed foundation-policy validation, and only the order-lifecycle requirement catalog is now drafted for review.
+Delivery-lifecycle requirements — the order-lifecycle requirement catalog is approved; actor and workflow drafts have passed foundation-policy validation, and the delivery-lifecycle requirement catalog is now the active draft.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -19,9 +19,10 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
 - Actor and workflow drafts validated against D-012 through D-057: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
-- Draft order-lifecycle requirement catalog created in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
+- Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
-- Order-lifecycle requirements now distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
+- D-059 clarifies that `Ready for Pickup` is Vendor-declared readiness and `Picked Up` is the authoritative physical handover; a missed readiness event cannot block actual pickup and must use an auditable exception path.
+- Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
 
@@ -58,9 +59,10 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/workflows/settlements.md`
 - `docs/workflows/support-tickets.md`
 
-## Active Requirement Catalog — Order Lifecycle Only
+## Active Requirement Catalog — Delivery Lifecycle Only
 
-- `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Draft. This is the only workflow requirement catalog currently in scope for refinement or approval.
+- `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Approved.
+- `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Draft. This is the only workflow requirement catalog currently in scope for refinement or approval.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 
@@ -76,8 +78,8 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Review and validate `docs/requirements/ORD-ORDER-LIFECYCLE.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
-2. Do not begin requirements for payment, delivery, cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
+1. Review and validate `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
+2. Do not begin requirements for payment, cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
 3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
 4. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.
 

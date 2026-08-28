@@ -470,6 +470,11 @@ Communication should occur through the app/support workflow. A masked-calling in
 
 If post-order item unavailability leaves an order with zero fulfillable items, the order must transition to `Cancelled`. For a prepaid order, the full applicable prepaid amount must receive an automatic refund outcome. The item-level cancellation and the resulting whole-order cancellation must both be auditable. COD has no collection/refund in this route. This clarifies the terminal case of D-018; it does not introduce substitutions or exact-stock inventory into MVP.
 
+## D-059 — Pickup remains recordable if Vendor readiness is missing
+**Status:** Accepted
+
+`Ready for Pickup` records Vendor-declared readiness. `Picked Up` records actual Rider collection and is the authoritative physical handover event. Normally readiness precedes pickup. If Vendor readiness was not previously recorded, actual pickup must remain recordable through an auditable exception path rather than being blocked or silently inferred. This clarification does not make Rider assignment equivalent to readiness or pickup, and it does not make a skipped readiness event the normal workflow.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

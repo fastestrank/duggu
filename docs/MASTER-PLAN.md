@@ -272,7 +272,7 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
-The first draft catalog is `docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018. No other workflow requirement catalog has started.
+`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, is approved. The active draft catalog is `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` and uses DEL-xxx IDs.
 
 ---
 
@@ -337,11 +337,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs — order lifecycle catalog drafted (ORD-001 through ORD-018)
-40. business rules — order lifecycle only, drafted
-41. edge cases — order lifecycle only, drafted
-42. acceptance criteria — order lifecycle only, drafted
-43. QA strategy — order-lifecycle QA coverage defined in the draft catalog; broader QA strategy not yet started
+39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle draft started (DEL-001 onward)
+40. business rules — order lifecycle approved; delivery lifecycle in progress
+41. edge cases — order lifecycle approved; delivery lifecycle in progress
+42. acceptance criteria — order lifecycle approved; delivery lifecycle in progress
+43. QA strategy — order-lifecycle QA coverage approved; delivery-lifecycle QA coverage defined in its draft; broader QA strategy not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -423,7 +423,7 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-Review and validate the draft order-lifecycle requirement catalog against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for payment, delivery, cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
+Define and validate the draft delivery-lifecycle requirement catalog against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Delivery follows the approved order catalog because it is its next operational dependency. Implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for payment, cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

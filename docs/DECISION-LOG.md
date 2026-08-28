@@ -511,6 +511,22 @@ Once an order reaches `Picked Up` or `Out for delivery` status (actual Rider phy
 
 `docs/requirements/COD-COD-RECONCILIATION.md` is formally authorized as a lifecycle requirement catalog. It translates the COD workflow into stable MVP requirements (COD-001 through COD-011) and strictly enforces the separation of COD cash liability from Rider earnings and weekly settlements (no automatic offset per D-015 and D-053).
 
+## D-066 — COD threshold remittance, verification, and recovery from rider earnings
+**Status:** Accepted
+
+1. A COD order becomes Rider COD liability only after successful delivery and COD collection verified by customer OTP.
+2. COD cash collected by a Rider accumulates as a running `COD Cash Owed to Duggu` balance; the Rider is not required to remit after every individual order.
+3. The default COD remittance threshold is **₹1,000**. When outstanding COD liability reaches ₹1,000, remittance becomes due. A Rider may remit any amount before reaching ₹1,000. Reaching ₹1,000 makes remittance due but does not automatically suspend the Rider. Any future hard COD exposure limit that restricts new COD orders remains admin-configurable and is not approved in this decision.
+4. The primary remittance method is UPI to the Duggu-designated account/QR exposed through the Rider app. Bank transfer may also be supported.
+5. A remittance does not need to equal the total liability; partial remittances are permitted. Verified remittances reduce the Rider's COD liability by the verified amount; any remaining difference continues as outstanding COD liability.
+6. Outstanding COD liability may be recovered from eligible Rider earnings/wallet during settlement. Rider earnings and COD liability remain separate accounting concepts even when earnings are used to settle COD liability. Any deduction from Rider earnings for COD must generate a separate auditable ledger entry such as `COD Recovery from Rider Earnings`.
+7. Each remittance must retain transaction evidence (amount, timestamp, Rider, transaction/UTR reference, and verification status). Remittance statuses are:
+   - `Pending Verification`
+   - `Verified`
+   - `Rejected`
+   - `Corrected`
+8. Finance Admin may verify, reject, correct, or reconcile a remittance entry. Corrections must never silently overwrite financial history: original entry, correction, actor, reason, timestamp, and resulting balance must remain permanently auditable.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:
@@ -523,11 +539,11 @@ The following remain deliberately open for later focused specifications:
 - Maps/geolocation/routing provider(s)
 - Authentication implementation/provider details
 - Hosting/cloud provider
-- Exact COD remittance verification/evidence rules
-- Exact GST/tax/invoice ownership and compliance implementation
-- Exact basic restaurant modifier model and grocery variant representation after Enatega audit
-- Detailed Hisar geofence/service boundary
-- Detailed support-ticket SLA/escalation rules
-- White-label deployment/config packaging beyond the single-client MVP
+- Exact GST/tax/invoice ownership and compliance implementation (D-048)
+- Exact basic restaurant modifier model and grocery variant representation after Enatega audit (D-038)
+- Detailed Hisar geofence/service boundary (D-031)
+- Detailed support-ticket SLA/escalation rules (D-044)
+- Weekly settlement cutoff timing, dispute governance, and offline payout proof formats (D-054, D-055)
+- White-label deployment/config packaging beyond the single-client MVP (D-029, D-046)
 
 These should be resolved in the appropriate workflow, compliance, Enatega-audit, or architecture stage rather than through more foundation-level feature expansion.

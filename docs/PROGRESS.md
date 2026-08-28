@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Requirements-catalog checkpoint — the Order, Delivery, Payment, and Cancellation/Refund requirement catalogs are approved. The COD Reconciliation, Settlements, and Support Tickets catalogs are Drafts produced by a directed integration pass; none is approved while its stated material policy blockers remain open.
+Requirements-catalog checkpoint — the Order, Delivery, Payment, Cancellation/Refund, and COD Reconciliation requirement catalogs are approved (5 approved catalogs). The Settlements and Support Tickets catalogs are Draft proposals pending resolution of their respective domain policy blockers.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -11,13 +11,13 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Repository role and contributor routing established in `README.md` and `AGENTS.md`.
 - Project mental model and master planning map established.
 - Product vision approved in `docs/01-PRODUCT-VISION.md`.
-- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-065.
+- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-066.
 - MVP scope reconciled and approved in `docs/02-SCOPE.md`.
 - Explicit MVP non-goals approved in `docs/03-NON-GOALS.md`.
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Draft Buyer, Vendor, Rider, and Admin product-area specifications created.
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
-- Actor and workflow drafts validated against D-012 through D-065: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
+- Actor and workflow drafts validated against D-012 through D-066: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
@@ -31,8 +31,10 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - D-063 fixes permitted Admin action during Vendor non-response: Admin investigates and may trigger manual cancellation with full refund during T+10 to T+20, but cannot accept on the vendor's behalf.
 - D-064 fixes the post-pickup Buyer cancellation route: in-app direct cancellation is disabled after Rider pickup; cancellations require Support contact, receive no refund by default, and follow supervised return-to-Vendor where practical.
 - Approved cancellation and refund requirement catalog in `docs/requirements/CAN-CANCELLATION-REFUND.md` with stable IDs CAN-001 through CAN-015, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage.
-- D-065 formally authorizes the COD reconciliation requirement catalog in `docs/requirements/COD-COD-RECONCILIATION.md` with stable IDs COD-001 through COD-011; it remains a Draft blocked by cash-control, remittance-evidence, and compliance policy.
-- Draft settlements requirement catalog created in `docs/requirements/SET-SETTLEMENTS.md` with stable IDs SET-001 through SET-012, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by settlement calculation, payout-control, and compliance policy.
+- D-065 formally authorizes the COD reconciliation requirement catalog.
+- D-066 establishes the founder-approved COD threshold remittance, verification, non-overwriting correction audit, and settlement recovery policy: ₹1,000 default threshold, running liability accumulation, in-app UPI QR/bank transfer, partial remittance, verification states (`Pending Verification`, `Verified`, `Rejected`, `Corrected`), non-overwriting corrections, and recovery from eligible earnings during weekly settlement via distinct `COD Recovery from Rider Earnings` ledger entries.
+- Approved COD reconciliation requirement catalog in `docs/requirements/COD-COD-RECONCILIATION.md` with stable IDs COD-001 through COD-011, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage.
+- Draft settlements requirement catalog created in `docs/requirements/SET-SETTLEMENTS.md` with stable IDs SET-001 through SET-012, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by settlement calculation cutoff/dispute, payout-proof, and compliance policy.
 - Draft support-ticket requirement catalog created in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by SLA/escalation, ticket-lifecycle, coordination-authority, and exceptional-remedy policy.
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
@@ -49,7 +51,7 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - Duggu rider delivery, automated-first assignment, manual admin fallback, one 60-second offer at a time, and at most three automatic offers;
 - assignment beginning about five minutes after vendor acceptance, up to three 60-second Rider offers, Admin intervention through a T+15 no-rider auto-cancel cutoff, customer OTP delivery proof, and admin-managed delivery recovery;
 - central Duggu support with built-in Normal/Urgent tickets and protected customer/rider personal numbers;
-- 1% vendor commission, ₹10 + ₹2/km rider earnings, zero launch customer delivery fee, weekly system-calculated/manual vendor and rider settlements, and manual COD reconciliation visibility;
+- 1% vendor commission, ₹10 + ₹2/km rider earnings, zero launch customer delivery fee, weekly system-calculated/manual vendor and rider settlements, and running COD liability with ₹1,000 threshold, UPI remittance, Admin verification, and settlement recovery ledgers;
 - admin-owned initial catalogs/product images, vendor availability controls, and ±10% auditable vendor price changes;
 - permanent order audit history, configuration boundaries for later white-label reuse, and no multi-tenant SaaS requirement;
 - mandatory future GST/invoice compliance specification before production release; and
@@ -77,18 +79,17 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Approved.
 - `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` — Approved.
 - `docs/requirements/CAN-CANCELLATION-REFUND.md` — Approved.
-- `docs/requirements/COD-COD-RECONCILIATION.md` — Draft; approval blocked by COD cash-control/remittance-evidence and compliance policy.
+- `docs/requirements/COD-COD-RECONCILIATION.md` — Approved.
 - `docs/requirements/SET-SETTLEMENTS.md` — Draft; approval blocked by settlement calculation/payout-control and compliance policy.
 - `docs/requirements/SUP-SUPPORT-TICKETS.md` — Draft; approval blocked by SLA/escalation, ticket-lifecycle, coordination-authority, and exceptional-remedy policy.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 
 - Detailed Hisar geofence/service boundary.
-- Exact COD remittance evidence/verification rules.
-- Exact GST/tax/invoice ownership and document flows.
+- Exact GST/tax/invoice ownership and document flows (D-048).
 - Exceptional refund/remedy eligibility, authority, and amount for post-acceptance/post-pickup cases.
 - Route-specific cancellation/refund notification recipients and timing outside the approved no-rider route.
-- Weekly settlement cutoff/recalculation, qualifying outcomes/refund treatment, rate-effective-date, payout evidence/status, and any COD-liability interaction.
+- Weekly settlement cutoff timing, dispute governance, and offline payout proof formats.
 - Ticket lifecycle/closure, priority governance, internal coordination authority, and account-support rules.
 - Exact modifier/variant representation after Enatega audit.
 - Detailed support SLA/escalation rules.
@@ -98,11 +99,10 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Resolve COD remittance verification/evidence and cash-control policy before attempting COD catalog approval.
-2. Resolve settlement calculation/payout-control policy before attempting SET catalog approval, and resolve support SLA/escalation, lifecycle, and coordination authority before attempting SUP catalog approval.
-3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
-4. Draft the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
-5. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.
+1. Resolve settlement calculation cutoff/dispute and support SLA/escalation policies before attempting SET and SUP catalog approvals.
+2. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas before any `/enatega` product change.
+3. Draft the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+4. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
 
 ## Session Handover Rule
 
@@ -114,4 +114,3 @@ At the end of every meaningful planning or implementation session:
 4. Update `docs/MASTER-PLAN.md` if the overall project direction or planning sequence changes.
 
 A new session should begin with `AGENTS.md`, `docs/MASTER-PLAN.md`, `docs/00-START-HERE.md`, this file, `docs/DECISION-LOG.md`, and the documents relevant to its bounded task.
-

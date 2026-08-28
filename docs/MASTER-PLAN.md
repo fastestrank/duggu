@@ -66,16 +66,16 @@ If chat history conflicts with the repository, the repository wins.
 
 ### Still open
 
-The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-065. They must not be reopened by a later specification without a recorded decision.
+The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-066. They must not be reopened by a later specification without a recorded decision.
 
 The remaining product parameters are deliberately deferred to their owning focused specifications:
 
 - detailed Hisar service boundary/geofence
-- COD deposit evidence and verification rules
-- GST, tax, invoice ownership, and compliance flow
-- detailed support SLA/escalation rules
-- exact basic modifier/variant representation after the Enatega audit
-- white-label deployment/configuration packaging beyond the single-client MVP
+- GST, tax, invoice ownership, and compliance flow (D-048)
+- weekly settlement cutoff timing and calculation disputes (D-054, D-055)
+- detailed support SLA/escalation rules (D-044)
+- exact basic modifier/variant representation after the Enatega audit (D-038)
+- white-label deployment/configuration packaging beyond the single-client MVP (D-029, D-046)
 
 Technical decisions remain open until later architecture stages, including:
 
@@ -272,7 +272,7 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
-`docs/requirements/ORD-ORDER-LIFECYCLE.md` (ORD-001 through ORD-018), `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` (DEL-001 through DEL-015), `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` (PAY-001 through PAY-019), and `docs/requirements/CAN-CANCELLATION-REFUND.md` (CAN-001 through CAN-015) are approved. The current Draft catalogs are `docs/requirements/COD-COD-RECONCILIATION.md` (COD-001 through COD-011), `docs/requirements/SET-SETTLEMENTS.md` (SET-001 through SET-012), and `docs/requirements/SUP-SUPPORT-TICKETS.md` (SUP-001 through SUP-014). They remain Draft until material policy blockers are resolved and the acceptance gate is passed.
+`docs/requirements/ORD-ORDER-LIFECYCLE.md` (ORD-001 through ORD-018), `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` (DEL-001 through DEL-015), `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` (PAY-001 through PAY-019), `docs/requirements/CAN-CANCELLATION-REFUND.md` (CAN-001 through CAN-015), and `docs/requirements/COD-COD-RECONCILIATION.md` (COD-001 through COD-011) are approved. The current Draft catalogs are `docs/requirements/SET-SETTLEMENTS.md` (SET-001 through SET-012) and `docs/requirements/SUP-SUPPORT-TICKETS.md` (SUP-001 through SUP-014). They remain Draft until material policy blockers are resolved and the acceptance gate is passed.
 
 ---
 
@@ -337,11 +337,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle approved (PAY-001 through PAY-019); cancellation/refund approved (CAN-001 through CAN-015); Draft catalogs defined for COD reconciliation (COD-001 through COD-011), settlements (SET-001 through SET-012), and support tickets (SUP-001 through SUP-014)
-40. business rules — order, delivery, payment, and cancellation/refund lifecycles approved; the three newer Draft catalogs have rules defined but retain explicit material policy blockers
-41. edge cases — order, delivery, payment, and cancellation/refund lifecycles approved; the three newer Draft catalogs have edge coverage defined but retain explicit material policy blockers
-42. acceptance criteria — order, delivery, payment, and cancellation/refund lifecycles approved; the three newer Draft catalogs have testable criteria but remain unapproved
-43. QA strategy — order, delivery, payment, and cancellation/refund QA coverage approved; Draft QA coverage is defined for COD, SET, and SUP; broader QA strategy not yet started
+39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle approved (PAY-001 through PAY-019); cancellation/refund approved (CAN-001 through CAN-015); COD reconciliation approved (COD-001 through COD-011); Draft catalogs defined for settlements (SET-001 through SET-012) and support tickets (SUP-001 through SUP-014)
+40. business rules — order, delivery, payment, cancellation/refund, and COD reconciliation lifecycles approved; settlements and support Draft catalogs have rules defined but retain explicit material policy blockers
+41. edge cases — order, delivery, payment, cancellation/refund, and COD reconciliation lifecycles approved; settlements and support Draft catalogs have edge coverage defined but retain explicit material policy blockers
+42. acceptance criteria — order, delivery, payment, cancellation/refund, and COD reconciliation lifecycles approved; settlements and support Draft catalogs have testable criteria but remain unapproved
+43. QA strategy — order, delivery, payment, cancellation/refund, and COD reconciliation QA coverage approved; Draft QA coverage is defined for SET and SUP; broader QA strategy not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -423,13 +423,13 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The Order, Delivery, Payment, and Cancellation/Refund lifecycle requirement catalogs are approved. The COD Reconciliation, Settlements, and Support Tickets catalogs are Drafts; none may be marked Approved while their stated policy blockers remain open. Payment/refund behavior remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning.
+The Order, Delivery, Payment, Cancellation/Refund, and COD Reconciliation lifecycle requirement catalogs are approved (5 approved catalogs). The Settlements and Support Tickets catalogs are Draft proposals; neither may be marked Approved while their stated domain policy blockers remain open. Payment/refund behavior remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning.
 
 The exact next canonical tasks are:
-1. Resolve COD remittance verification/evidence and cash-control policy before attempting COD catalog approval.
-2. Resolve settlement calculation/payout-control policy before attempting SET catalog approval, and resolve support SLA/escalation, lifecycle, and coordination authority before attempting SUP catalog approval.
-3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
-4. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+1. Resolve settlement calculation cutoff/dispute and support SLA/escalation policies before attempting SET and SUP catalog approvals.
+2. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
+3. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+4. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

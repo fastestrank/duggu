@@ -37,7 +37,7 @@ Exact tax, invoice, payment-rail, adjustment, and dispute details must come from
 3. Admin pays manually and records payment reference where applicable (D-055).
 4. The calculation, status, payout action, and reference are auditable.
 
-COD cash owed to Duggu is a separate reconciliation balance, not an automatic deduction from rider earnings (D-015, D-053).
+COD cash owed to Duggu is a separate reconciliation balance. Per D-066, outstanding COD liability may be recovered from eligible Rider earnings during weekly settlement, generating a distinct auditable ledger entry `COD Recovery from Rider Earnings` while preserving separate earnings and liability accounting concepts (D-015, D-053, D-066).
 
 ## 5. Boundaries
 

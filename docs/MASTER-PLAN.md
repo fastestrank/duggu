@@ -66,7 +66,7 @@ If chat history conflicts with the repository, the repository wins.
 
 ### Still open
 
-The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-061. They must not be reopened by a later specification without a recorded decision.
+The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-062. They must not be reopened by a later specification without a recorded decision.
 
 The remaining product parameters are deliberately deferred to their owning focused specifications:
 
@@ -272,7 +272,7 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
-`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`, containing DEL-001 through DEL-015, and `docs/requirements/PAY-PAYMENT-LIFECYCLE.md`, containing PAY-001 through PAY-019, are approved. The expressly authorized active draft is `docs/requirements/CAN-CANCELLATION-REFUND.md` and uses CAN-xxx IDs.
+`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`, containing DEL-001 through DEL-015, and `docs/requirements/PAY-PAYMENT-LIFECYCLE.md`, containing PAY-001 through PAY-019, are approved. The current Draft catalogs are `docs/requirements/CAN-CANCELLATION-REFUND.md` (CAN-001 through CAN-015), `docs/requirements/COD-COD-RECONCILIATION.md` (COD-001 through COD-011), `docs/requirements/SET-SETTLEMENTS.md` (SET-001 through SET-012), and `docs/requirements/SUP-SUPPORT-TICKETS.md` (SUP-001 through SUP-014). They remain Draft until material policy blockers are resolved and the acceptance gate is passed.
 
 ---
 
@@ -337,11 +337,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle approved (PAY-001 through PAY-019); cancellation/refund lifecycle draft started (CAN-001 through CAN-015)
-40. business rules — order, delivery, and payment lifecycles approved; cancellation/refund lifecycle in progress
-41. edge cases — order, delivery, and payment lifecycles approved; cancellation/refund lifecycle in progress
-42. acceptance criteria — order, delivery, and payment lifecycles approved; cancellation/refund lifecycle in progress
-43. QA strategy — order, delivery, and payment QA coverage approved; cancellation/refund QA coverage defined in its draft; broader QA strategy not yet started
+39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle approved (PAY-001 through PAY-019); Draft catalogs defined for cancellation/refund (CAN-001 through CAN-015), COD reconciliation (COD-001 through COD-011), settlements (SET-001 through SET-012), and support tickets (SUP-001 through SUP-014)
+40. business rules — order, delivery, and payment lifecycles approved; the four newer Draft catalogs have rules defined but retain explicit material policy blockers
+41. edge cases — order, delivery, and payment lifecycles approved; the four newer Draft catalogs have edge coverage defined but retain explicit material policy blockers
+42. acceptance criteria — order, delivery, and payment lifecycles approved; the four newer Draft catalogs have testable criteria but remain unapproved
+43. QA strategy — order, delivery, and payment QA coverage approved; Draft QA coverage is defined for CAN, COD, SET, and SUP; broader QA strategy not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -423,7 +423,9 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The Order, Delivery, and Payment lifecycle requirement catalogs are approved. The Cancellation and Refund catalog is the expressly authorized active draft. Payment/refund behavior remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for COD, settlements, support, or any other workflow until expressly directed.
+The Order, Delivery, and Payment lifecycle requirement catalogs are approved. A directed requirements pass has produced Draft catalogs for Cancellation and Refund, COD Reconciliation, Settlements, and Support Tickets; none may be marked Approved while their stated policy blockers remain open. Payment/refund behavior remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning.
+
+The exact next canonical task is a focused founder decision on cancellation operational authority: permitted Admin action during the Vendor non-response window and the Buyer-cancellation path after Rider pickup. Record only accepted clarifications, then re-run the CAN approval gate before advancing the later finance/support catalogs.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

@@ -496,6 +496,21 @@ If a prepaid payment succeeds but the corresponding operational order cannot be 
 
 Each human-initiated cancellation, rejection, or item-unavailability declaration, and each Admin exceptional intervention, must retain the applicable reason. A system-initiated cancellation must retain its rule-based trigger. The resulting terminal order, payment/COD consequence, notification, and actor/system attribution must be auditable in the order timeline. This does not prescribe a reason taxonomy, user-interface flow, support SLA, payment provider, or refund-execution mechanism.
 
+## D-063 — Permitted Admin action during Vendor non-response window
+**Status:** Accepted
+
+During the 10-minute alert to 20-minute auto-cancel window (D-032), Operations Admin investigates the unanswered order (e.g., contacting the merchant off-platform). If the vendor cannot fulfill or remains unreachable, Admin may trigger an immediate manual cancellation of the order, which initiates the full applicable automatic prepaid refund outcome and records the accountable Admin reason. Admin must not accept an order on the vendor's behalf (acceptance is exclusively a Vendor action). If neither Vendor response nor Admin cancellation occurs by the 20-minute cutoff, the system auto-cancels the order with a full automatic prepaid refund.
+
+## D-064 — Buyer cancellation path after Rider pickup
+**Status:** Accepted
+
+Once an order reaches `Picked Up` or `Out for delivery` status (actual Rider physical handover completed), the Buyer cannot perform a direct self-service cancellation in the app. The in-app direct cancellation action is disabled/hidden after pickup. If the Buyer requests cancellation post-pickup, the Buyer must contact Duggu Support. A post-pickup cancellation managed by Support receives no automatic refund by default (D-050), and the delivery follows the supervised exception path (return goods to vendor where practical per D-040, or mark delivery failed). Any exceptional refund granted by Admin/Support is an attributable exceptional intervention (D-062).
+
+## D-065 — Formal authorization of COD reconciliation requirement catalog
+**Status:** Accepted
+
+`docs/requirements/COD-COD-RECONCILIATION.md` is formally authorized as a lifecycle requirement catalog. It translates the COD workflow into stable MVP requirements (COD-001 through COD-011) and strictly enforces the separation of COD cash liability from Rider earnings and weekly settlements (no automatic offset per D-015 and D-053).
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

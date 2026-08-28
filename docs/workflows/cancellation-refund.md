@@ -13,7 +13,7 @@ Make cancellation rights, terminal order effects, prepaid refunds, COD consequen
 | Trigger / timing | Actor or system | Order result | Prepaid result | COD result |
 |---|---|---|---|---|
 | Before vendor acceptance | Buyer | Cancel | Applicable automatic refund | No collection |
-| Vendor rejects | Vendor | Cancel | Automatic refund | No collection |
+| Vendor rejects | Vendor | `Rejected` | Automatic refund | No collection |
 | Vendor unanswered: 10 min alert + 10 min unresolved | System/Admin | Auto-cancel | Automatic refund | No collection |
 | After vendor acceptance | Buyer | Cancellation request; no refund by default | No automatic refund | No collection by default |
 | Accepted order cancellation | Vendor | Cancel and record reason | Full automatic refund | No collection |

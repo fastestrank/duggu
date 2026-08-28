@@ -240,7 +240,7 @@ Rider assignment should offer an order to one rider at a time for MVP.
 
 Each rider gets **60 seconds** to accept or reject the offer. The system may attempt up to **3 riders automatically** before escalating to admin/manual assignment.
 
-If no rider is available after the configured operational timeout, the order should auto-cancel after notifying admin, vendor, and customer. The exact final no-rider timeout remains configurable and will be fixed in the delivery workflow.
+If no rider is secured by **T+15 minutes after Vendor acceptance**, the order must auto-cancel after notifying Admin, Vendor, and Buyer. The exact terminal cutoff is governed by D-049.
 
 ## D-034 — Rider assignment starts five minutes after vendor acceptance
 **Status:** Accepted
@@ -398,14 +398,20 @@ The platform will need to support proper GST-compliant invoicing and likely sepa
 
 Exact invoice ownership, GST treatment, tax calculation, document numbering, and compliance flows must be resolved in a dedicated later tax/invoicing specification before production release. They must not be guessed during current scope planning.
 
-## D-049 — No-rider failure policy
-**Status:** Accepted at policy level
+## D-049 — No-rider failure policy and terminal window
+**Status:** Accepted
 
 If automatic rider assignment and admin intervention still cannot secure a rider, the order should not remain active indefinitely.
 
-Admin, vendor, and customer must be notified, and the order should auto-cancel after a configurable operational timeout. Prepaid orders should be refunded automatically.
+The terminal cutoff is **T+15 minutes after Vendor acceptance**. The normal operating sequence is:
 
-The exact timeout value is deliberately deferred to the delivery workflow.
+- Vendor accepts — T+0
+- Automatic assignment begins — approximately T+5
+- Up to three sequential 60-second Rider offers — approximately T+5 to T+8
+- Operations Admin intervention/recovery after automatic offers — approximately T+8 to T+15
+- No Rider secured by T+15 — auto-cancel
+
+Operations Admin retains the approved ability to assign, override, or reassign at any appropriate point; the T+8 to T+15 window describes the normal path after automatic offers are exhausted. At T+15, Admin, Vendor, and Buyer must be notified, and a prepaid order must receive the applicable automatic refund outcome. COD has no collection/refund in this route.
 
 ## D-050 — Post-acceptance customer cancellation receives no refund
 **Status:** Accepted
@@ -475,6 +481,11 @@ If post-order item unavailability leaves an order with zero fulfillable items, t
 
 `Ready for Pickup` records Vendor-declared readiness. `Picked Up` records actual Rider collection and is the authoritative physical handover event. Normally readiness precedes pickup. If Vendor readiness was not previously recorded, actual pickup must remain recordable through an auditable exception path rather than being blocked or silently inferred. This clarification does not make Rider assignment equivalent to readiness or pickup, and it does not make a skipped readiness event the normal workflow.
 
+## D-060 — Prepaid payment attempt safety and recovery
+**Status:** Accepted
+
+Each prepaid payment attempt must be linked to one checkout/order context and have the product-level outcome `Pending`, `Succeeded`, or `Failed`. Only one successful prepaid payment may be applied to the amount due for that order; duplicate charges or duplicate operational orders must not result from retry/recovery. A failed attempt may be safely retried. A pending attempt must be reconciled to a terminal payment outcome before another charge attempt can be initiated for the same amount, and neither a pending nor failed attempt makes the order eligible for Vendor response or fulfillment. Exact provider idempotency mechanisms, retry limits, payment-intent architecture, and user-interface recovery are implementation decisions.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:
@@ -487,7 +498,6 @@ The following remain deliberately open for later focused specifications:
 - Maps/geolocation/routing provider(s)
 - Authentication implementation/provider details
 - Hosting/cloud provider
-- Exact no-rider auto-cancel timeout after notifications/escalation
 - Exact COD remittance verification/evidence rules
 - Exact GST/tax/invoice ownership and compliance implementation
 - Exact basic restaurant modifier model and grocery variant representation after Enatega audit

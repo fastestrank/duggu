@@ -53,7 +53,7 @@ These documents must refer to shared lifecycle rules instead of recreating their
 6. Settlements — weekly calculation and manual vendor/rider payout.
 7. Support tickets — customer intake, ownership, operational escalation, closure.
 
-The exact no-rider timeout, support SLA, COD evidence, tax/invoice rules, and service boundary remain controlled deferred parameters. Workflows may define their owner and configuration behavior but must not invent a value or provider without a decision.
+Support SLA, COD evidence, tax/invoice rules, and service boundary remain controlled deferred parameters. Workflows may define their owner and configuration behavior but must not invent a value or provider without a decision. The no-rider auto-cancel cutoff is already fixed by D-049 at T+15 minutes after Vendor acceptance.
 
 ## 6. Non-Negotiable Gates Before Coding
 

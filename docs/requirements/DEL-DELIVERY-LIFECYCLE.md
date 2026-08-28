@@ -2,15 +2,15 @@
 
 ## Status
 
-**Planning status:** Draft requirement catalog derived from accepted product decisions.
+**Planning status:** Approved requirement catalog derived from accepted product decisions.
 
-This is the only workflow requirement catalog being advanced in this pass. It makes the approved delivery lifecycle testable without approving implementation, selecting providers, or defining the detailed requirements of payment, COD reconciliation, settlement, cancellation/refund, support, or other workflows.
+This catalog makes the approved delivery lifecycle testable without approving implementation, selecting providers, or defining the detailed requirements of payment, COD reconciliation, settlement, cancellation/refund, support, or other workflows.
 
 ## 1. Purpose and Authority
 
 This catalog translates [`docs/workflows/delivery-lifecycle.md`](../workflows/delivery-lifecycle.md) into stable, traceable MVP requirements for the handoff from an accepted order through delivery or a delivery-related terminal outcome.
 
-It is governed by the approved scope in [`docs/02-SCOPE.md`](../02-SCOPE.md), the approved exclusions in [`docs/03-NON-GOALS.md`](../03-NON-GOALS.md), the approved order lifecycle in [`ORD-ORDER-LIFECYCLE.md`](ORD-ORDER-LIFECYCLE.md), and D-013 through D-016, D-023, D-033, D-034, D-040 through D-042, D-045, D-049, D-052, D-056, and D-059 in [`docs/DECISION-LOG.md`](../DECISION-LOG.md). If a later document conflicts with an accepted decision, the decision log controls.
+It is governed by the approved scope in [`docs/02-SCOPE.md`](../02-SCOPE.md), the approved exclusions in [`docs/03-NON-GOALS.md`](../03-NON-GOALS.md), the approved order lifecycle in [`ORD-ORDER-LIFECYCLE.md`](ORD-ORDER-LIFECYCLE.md), and D-013 through D-016, D-019, D-023, D-033, D-034, D-040 through D-042, D-045, D-049, D-052, D-056, and D-059 in [`docs/DECISION-LOG.md`](../DECISION-LOG.md). If a later document conflicts with an accepted decision, the decision log controls.
 
 ## 2. Scope Boundary
 
@@ -40,7 +40,7 @@ Vendor accepted
 → Delivered (customer OTP proof)
 
 Exception / terminal routes:
-No rider secured → order cancelled after configured timeout
+No Rider secured at T+15 → order cancelled and applicable prepaid refund outcome
 Approved delivery exception → recovery/reassignment or Failed
 ```
 
@@ -63,7 +63,7 @@ All requirements in this catalog are **P0 / MVP** unless an accepted decision ch
 | DEL-007 | The assigned Rider shall confirm actual collection from the Vendor before the order is marked `Picked Up`; the system shall allow `Out for delivery` only after that pickup event. | D-013, D-045, D-059 | A Rider without a recorded assignment cannot record pickup; out-for-delivery cannot be recorded before pickup; pickup is retained as the physical-handover event rather than as a readiness inference. |
 | DEL-008 | The system shall record delivery progress after pickup and require a customer OTP proof outcome before the order can be marked `Delivered`. | D-041, D-045 | An order can progress to out-for-delivery after pickup; an attempt to mark it delivered without a valid customer-OTP proof outcome is rejected; a delivered event retains its proof result or reference. |
 | DEL-009 | The system shall provide the Buyer with delivery progress and material delivery notifications without exposing the Buyer’s or Rider’s personal telephone number for direct calling. | D-042, D-056 | The Buyer can see assignment/delivery progress and receives relevant notifications; no delivery view or notification exposes either party’s personal phone number for direct calling. |
-| DEL-010 | If automatic assignment and Operations Admin intervention cannot secure a Rider, the system shall notify Admin, Vendor, and Buyer, then auto-cancel at the configured no-rider timeout and expose the applicable prepaid refund outcome to the owning process. | D-033, D-042, D-049 | A no-rider case uses a configurable, not hard-coded, timeout; the required recipients are notified; on expiry the order-level cancellation and applicable prepaid refund outcome are auditable without this catalog defining refund execution. |
+| DEL-010 | If automatic assignment and Operations Admin intervention cannot secure a Rider, the system shall notify Admin, Vendor, and Buyer, then auto-cancel at T+15 minutes after Vendor acceptance and expose the applicable prepaid refund outcome to the owning process. | D-033, D-042, D-049 | With controlled time, the no-rider route remains available for the approved recovery window and, at T+15 after Vendor acceptance, records the terminal order cancellation, required notifications, and applicable prepaid refund handoff without defining refund execution. |
 | DEL-011 | For a customer-unavailable delivery, the Rider shall attempt approved contact, wait 15 minutes, and escalate to Duggu Support/Admin rather than independently marking the delivery failed. For COD refusal or customer-unavailable failure, the approved failure route shall preserve the return-to-Vendor-where-practical outcome. | D-040, D-056 | Before escalation, the timeline records the contact/wait path or its controlled test equivalent; the Rider cannot silently fail the delivery; the supervised failure route records the outcome and return-to-Vendor instruction where practical without defining COD reconciliation. |
 | DEL-012 | If a Rider cannot continue after pickup, the Rider shall escalate to Admin. The system shall preserve the delivery for Admin-managed recovery or reassignment; the Rider shall not independently abandon or fail the picked-up delivery. | D-052, D-045 | A post-pickup Rider escalation creates an auditable event; the assigned Rider cannot unilaterally close the delivery as failed; an Admin recovery/reassignment, if made, retains the history. |
 | DEL-013 | Food loss and comparable post-pickup exceptions shall be handled manually by Duggu Support/Admin. The system shall record the exception and must not impose automated Rider, Vendor, or Buyer penalties in MVP. | D-040, D-045 | A food-loss exception is visible to the responsible operational actors with an audit event; no automatic penalty, deduction, or liability calculation is generated by this delivery requirement. |
@@ -73,10 +73,10 @@ All requirements in this catalog are **P0 / MVP** unless an accepted decision ch
 ## 5. Business Rules and Negative Constraints
 
 1. Delivery is an immediate Duggu-rider fulfillment path after Vendor acceptance. It must not be substituted with Vendor self-delivery or customer-selected scheduling (D-013, D-016, D-019).
-2. The automatic assignment sequence is one Rider at a time, 60 seconds per offer, and no more than three automatic offers. Operations Admin retains manual control and the no-rider timeout remains configurable until separately decided (D-014, D-033, D-049).
+2. The automatic assignment sequence is one Rider at a time, 60 seconds per offer, and no more than three automatic offers. Operations Admin retains manual control; the normal automatic-offer window is approximately T+5 to T+8 and the no-rider terminal cutoff is T+15 minutes after Vendor acceptance (D-014, D-033, D-049).
 3. Vendor readiness, Rider assignment, and actual pickup are separate facts. Assignment may occur before or after readiness. Readiness normally precedes pickup, but a missed readiness event cannot prevent recording actual pickup through the required auditable exception (D-059).
 4. `Out for delivery` requires actual pickup, and `Delivered` requires the customer-OTP proof outcome. A Rider cannot manufacture a delivered outcome by assignment, readiness, or pickup alone (D-041, D-045).
-5. A no-rider case ends through the order-level configurable cancellation route, not an indefinitely pending delivery. Applicable prepaid-refund execution remains the payment/refund owner’s concern (D-049).
+5. A no-rider case ends through the order-level cancellation route at T+15 minutes after Vendor acceptance, not an indefinitely pending delivery. Applicable prepaid-refund execution remains the payment/refund owner’s concern (D-049).
 6. Customer-unavailable, COD-refusal, Rider post-pickup inability, and food-loss paths require oversight or manual handling as defined by the accepted decisions. Automated penalties are not an MVP fallback (D-040, D-052).
 7. Personal Buyer/Rider numbers must not be exposed for direct calling. Supported contact follows approved app/support channels (D-056).
 8. Exact routing, batching, live tracking, maps, OTP delivery mechanism, payment/COD providers, support SLA, schema, APIs, and user-interface designs are not defined by this catalog.
@@ -103,7 +103,7 @@ QA coverage for this catalog must verify the following delivery-level scenarios.
 | Manual operations | Admin assignment, override, and reassignment preserve all prior history and do not imply Vendor readiness or Rider pickup. |
 | Readiness and pickup | Normal Vendor-declared readiness followed by pickup; assignment before readiness; assignment after readiness; missed readiness with an explicit auditable pickup exception; no synthetic readiness event. |
 | Physical delivery progress | Pickup precedes out-for-delivery; delivered status is blocked without customer OTP and succeeds with the required proof result/reference. |
-| No-rider route | Required Admin/Vendor/Buyer notifications, configurable no-rider timeout, auditable order cancellation, and observed prepaid-refund handoff without refund mechanics. |
+| No-rider route | T+0 Vendor acceptance; automatic assignment about T+5; up to three sequential 60-second offers about T+5 to T+8; Admin recovery through T+15; required Admin/Vendor/Buyer notifications; T+15 auditable order cancellation and observed prepaid-refund handoff without refund mechanics. |
 | Delivery exceptions | Customer-unavailable 15-minute contact/wait/escalation path; COD refusal/customer-unavailable supervised failure and return-to-Vendor-where-practical outcome; post-pickup Rider escalation/recovery; manual food-loss handling with no automatic penalties. |
 | Privacy, notification, and audit | Material notification recipients and channels follow policy; no direct personal-number exposure; chronology and actor/system attribution exist for all listed delivery events and outcomes. |
 | Downstream handoffs | Delivered, failed, and no-rider outcomes remain auditable while linked payment/refund, COD, settlement, or support processes continue independently. |

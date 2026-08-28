@@ -66,11 +66,10 @@ If chat history conflicts with the repository, the repository wins.
 
 ### Still open
 
-The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-056. They must not be reopened by a later specification without a recorded decision.
+The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-060. They must not be reopened by a later specification without a recorded decision.
 
 The remaining product parameters are deliberately deferred to their owning focused specifications:
 
-- exact no-rider auto-cancel timeout after notification/escalation
 - detailed Hisar service boundary/geofence
 - COD deposit evidence and verification rules
 - GST, tax, invoice ownership, and compliance flow
@@ -272,7 +271,7 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
-`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, is approved. The active draft catalog is `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` and uses DEL-xxx IDs.
+`docs/requirements/ORD-ORDER-LIFECYCLE.md`, containing ORD-001 through ORD-018, and `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`, containing DEL-001 through DEL-015, are approved. The active draft catalog is `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` and uses PAY-xxx IDs.
 
 ---
 
@@ -337,11 +336,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle draft started (DEL-001 onward)
-40. business rules — order lifecycle approved; delivery lifecycle in progress
-41. edge cases — order lifecycle approved; delivery lifecycle in progress
-42. acceptance criteria — order lifecycle approved; delivery lifecycle in progress
-43. QA strategy — order-lifecycle QA coverage approved; delivery-lifecycle QA coverage defined in its draft; broader QA strategy not yet started
+39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle draft started (PAY-001 onward)
+40. business rules — order and delivery lifecycles approved; payment lifecycle in progress
+41. edge cases — order and delivery lifecycles approved; payment lifecycle in progress
+42. acceptance criteria — order and delivery lifecycles approved; payment lifecycle in progress
+43. QA strategy — order and delivery QA coverage approved; payment-lifecycle QA coverage defined in its draft; broader QA strategy not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -423,7 +422,7 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-Define and validate the draft delivery-lifecycle requirement catalog against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Delivery follows the approved order catalog because it is its next operational dependency. Implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for payment, cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
+Define and validate the draft payment-lifecycle requirement catalog against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Payment follows the approved Order and Delivery catalogs and must remain provider-agnostic. Implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

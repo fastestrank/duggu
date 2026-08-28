@@ -17,7 +17,7 @@ Make cancellation rights, terminal order effects, prepaid refunds, COD consequen
 | Vendor unanswered: 10 min alert + 10 min unresolved | System/Admin | Auto-cancel | Automatic refund | No collection |
 | After vendor acceptance | Buyer | Cancellation request; no refund by default | No automatic refund | No collection by default |
 | Accepted order cancellation | Vendor | Cancel and record reason | Full automatic refund | No collection |
-| No rider after defined failure timeout | System/Admin | Auto-cancel | Automatic refund | No collection |
+| No Rider secured at T+15 after Vendor acceptance | System/Admin | Auto-cancel | Automatic refund | No collection |
 | Customer unavailable / COD refusal after pickup | Rider escalates; Admin controls outcome | Failed/recovery outcome | Manual operational handling as needed; no invented automatic penalty rule | Goods return to Vendor where practical |
 | Grocery item unavailable | Vendor/System | Affected item cancelled; order continues | Refund affected item amount | Reduce amount due |
 

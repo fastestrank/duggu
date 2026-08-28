@@ -118,7 +118,7 @@ Finance scope is deliberately limited to system calculation plus admin-controlle
 
 ### 8.2 Delivery and proof
 
-- Duggu rider delivery only; automated-first dispatch with manual admin control (D-013, D-014).
+- Duggu rider delivery only; automated-first dispatch with manual admin control, and no-rider auto-cancel at T+15 minutes after Vendor acceptance (D-013, D-014, D-049).
 - Advanced route optimization, batching, and fleet optimization are excluded (D-006, D-014).
 - Delivery proof is customer OTP. Photo/signature proof is not required for launch (D-041).
 
@@ -144,7 +144,6 @@ The following are intentionally open, but none reopens the approved scope bounda
 
 | Parameter | Decision location | Owning later specification |
 |---|---|---|
-| Exact no-rider auto-cancel timeout | D-033, D-049 | Delivery lifecycle |
 | Detailed Hisar geofence/out-of-service boundary | D-031 | Serviceability/location specification |
 | COD remittance evidence/verification | D-053 | COD reconciliation workflow |
 | Invoice ownership, GST treatment, and tax documents | D-048 | Tax and invoicing specification before release |

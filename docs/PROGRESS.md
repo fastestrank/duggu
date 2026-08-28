@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Delivery-lifecycle requirements — the order-lifecycle requirement catalog is approved; actor and workflow drafts have passed foundation-policy validation, and the delivery-lifecycle requirement catalog is now the active draft.
+Payment-lifecycle requirements — the Order and Delivery requirement catalogs are approved; actor and workflow drafts have passed foundation-policy validation, and the Payment requirement catalog is now the active draft.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -17,11 +17,14 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Draft Buyer, Vendor, Rider, and Admin product-area specifications created.
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
-- Actor and workflow drafts validated against D-012 through D-057: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
+- Actor and workflow drafts validated against D-012 through D-060: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
 - D-059 clarifies that `Ready for Pickup` is Vendor-declared readiness and `Picked Up` is the authoritative physical handover; a missed readiness event cannot block actual pickup and must use an auditable exception path.
+- D-049 now fixes the no-rider terminal route: after Vendor acceptance, automatic assignment begins about T+5, up to three 60-second offers occupy about T+5 to T+8, Operations Admin intervenes through T+15, and an order with no secured Rider auto-cancels at T+15 with the applicable prepaid refund outcome.
+- Approved delivery-lifecycle requirement catalog in `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` with stable IDs DEL-001 through DEL-015, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
+- D-060 fixes prepaid payment-attempt safety: payment attempts are pending/succeeded/failed, failed attempts may retry safely, pending attempts must reconcile before a further charge, and one order amount cannot receive duplicate successful payment.
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
@@ -35,7 +38,7 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - required vendor acceptance, including 10-minute admin alert and 20-minute unresolved auto-cancel/refund;
 - availability-only grocery inventory and item-level out-of-stock cancellation/refund;
 - Duggu rider delivery, automated-first assignment, manual admin fallback, one 60-second offer at a time, and at most three automatic offers;
-- assignment beginning about five minutes after vendor acceptance, customer OTP delivery proof, and admin-managed delivery recovery;
+- assignment beginning about five minutes after vendor acceptance, up to three 60-second Rider offers, Admin intervention through a T+15 no-rider auto-cancel cutoff, customer OTP delivery proof, and admin-managed delivery recovery;
 - central Duggu support with built-in Normal/Urgent tickets and protected customer/rider personal numbers;
 - 1% vendor commission, ₹10 + ₹2/km rider earnings, zero launch customer delivery fee, weekly system-calculated/manual vendor and rider settlements, and manual COD reconciliation visibility;
 - admin-owned initial catalogs/product images, vendor availability controls, and ±10% auditable vendor price changes;
@@ -59,14 +62,14 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/workflows/settlements.md`
 - `docs/workflows/support-tickets.md`
 
-## Active Requirement Catalog — Delivery Lifecycle Only
+## Active Requirement Catalog — Payment Lifecycle Only
 
 - `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Approved.
-- `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Draft. This is the only workflow requirement catalog currently in scope for refinement or approval.
+- `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Approved.
+- `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` — Draft. This is the only workflow requirement catalog currently in scope for refinement or approval.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 
-- Exact no-rider auto-cancel timeout after notification/escalation.
 - Detailed Hisar geofence/service boundary.
 - Exact COD remittance evidence/verification rules.
 - Exact GST/tax/invoice ownership and document flows.
@@ -78,8 +81,8 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Review and validate `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
-2. Do not begin requirements for payment, cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
+1. Review and validate `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Implementation-issue linkage occurs later during architecture and implementation planning.
+2. Do not begin requirements for cancellation/refund, COD, settlements, support, or other workflows until expressly directed.
 3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
 4. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.
 

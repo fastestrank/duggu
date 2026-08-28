@@ -6,7 +6,7 @@
 
 ## 1. Purpose and Authority
 
-This workflow establishes business treatment for online payment, COD selection, refunds, and payment visibility. It is governed by D-015, D-020, D-021, D-050, D-051, and D-053. COD operations are detailed in `cod-reconciliation.md`.
+This workflow establishes business treatment for online payment, COD selection, refunds, and payment visibility. It is governed by D-015, D-020, D-021, D-050, D-051, D-053, and D-060. COD operations are detailed in `cod-reconciliation.md`.
 
 ## 2. Payment Paths
 
@@ -15,7 +15,7 @@ This workflow establishes business treatment for online payment, COD selection, 
 | Online/prepaid | Charge the customer at checkout (D-020) | Payment remains linked to the order and is eligible for the applicable automatic refund routes |
 | COD | Record COD as the payment method at checkout (D-015) | Rider collects cash at successful delivery; liability/remittance is handled in the COD workflow |
 
-Payment-provider choice, payment-intent architecture, failure/retry implementation, and tax calculation are intentionally deferred technical/compliance work.
+At product level, a prepaid attempt is `Pending`, `Succeeded`, or `Failed`; only a successful attempt makes the order eligible for Vendor response. A failed attempt may be retried safely, while a pending attempt must be reconciled before another charge attempt for the same amount. Payment-provider choice, payment-intent architecture, exact idempotency mechanism, retry limit, recovery UI, and tax calculation are intentionally deferred technical/compliance work (D-060).
 
 ## 3. Required Refund Routes
 
@@ -26,7 +26,7 @@ Payment-provider choice, payment-intent architecture, failure/retry implementati
 | Vendor does not respond and order auto-cancels | Automatic refund | No collection/refund needed |
 | Vendor cancels accepted order | Full automatic refund | No collection/refund needed |
 | Post-order grocery item unavailable | Refund the corresponding item amount; remaining order continues | Reduce the amount due according to the resulting order total |
-| No-rider auto-cancel | Automatic refund after the configured failure route | No collection/refund needed |
+| No Rider secured at T+15 after Vendor acceptance | Automatic refund after the no-rider terminal route | No collection/refund needed |
 | Buyer cancels after vendor acceptance | No refund by default; exceptional support/admin intervention remains possible | No collection/refund by default |
 
 Automatic refund means the system should process it where technically possible, expose status to admin, and provide a controlled manual fallback (D-020).
@@ -51,3 +51,4 @@ The Buyer receives material payment/refund outcome updates. Admin receives visib
 2. Each required refund trigger creates a visible, auditable refund result or manual-fallback task.
 3. An unavailable grocery item refunds only its affected prepaid amount while keeping the rest of the order active.
 4. Post-acceptance Buyer cancellation does not automatically refund.
+5. A failed prepaid attempt can be retried without duplicate charge/order creation; a pending attempt cannot progress the order or start a second charge until reconciled.

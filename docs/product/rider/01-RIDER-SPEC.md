@@ -18,7 +18,7 @@ Enable an admin-managed delivery partner to accept an appropriate offer, collect
 - The system attempts rider assignment first; admin can assign, override, or reassign (D-014).
 - Automated assignment begins about five minutes after vendor acceptance (D-034).
 - One rider receives each offer at a time, with 60 seconds to accept/reject. The system may try up to three riders before admin/manual fallback (D-033).
-- The exact no-rider auto-cancel timeout is configurable and remains a delivery-workflow parameter (D-033, D-049).
+- If no Rider is secured, the order auto-cancels at T+15 minutes after Vendor acceptance; the normal Admin intervention window after automatic offers is approximately T+8 to T+15 (D-033, D-049).
 
 ### Delivery execution
 

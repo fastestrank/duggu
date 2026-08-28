@@ -58,7 +58,7 @@ These are logical business states. Final database/API names are later architectu
 | Buyer requests cancellation after acceptance | No refund by default; support/admin handles justified exception | D-050; cancellation/refund workflow |
 | Vendor cancels accepted order | Order ends; full automatic prepaid refund and reason record | D-051 |
 | Grocery item unavailable after placement | That item is cancelled/refunded; other items continue; no substitution | D-018 |
-| No rider after automatic/admin process | Notify admin, Vendor, Buyer; auto-cancel after configured timeout and refund prepaid amount | D-033, D-049; delivery workflow |
+| No rider after automatic/admin process | Notify Admin, Vendor, Buyer; auto-cancel at T+15 minutes after Vendor acceptance and expose the applicable prepaid refund outcome | D-033, D-049; delivery workflow |
 | Delivery fails | Follow the delivery exception policy and retain the outcome/audit | D-040; delivery workflow |
 
 ## 6. Notification and Audit Minimum
@@ -67,7 +67,7 @@ The system must notify the relevant Buyer, Vendor, Rider, and/or Admin of materi
 
 ## 7. Open Parameters
 
-This workflow does not decide provider implementation, the exact no-rider timeout, detailed service geofence, final tax calculation, or final state-code names. Each must be defined by its owning later specification without changing this order policy.
+This workflow does not decide provider implementation, detailed service geofence, final tax calculation, or final state-code names. Each must be defined by its owning later specification without changing this order policy. The no-rider terminal cutoff is fixed by D-049 at T+15 minutes after Vendor acceptance.
 
 ## 8. Workflow Acceptance Checks
 

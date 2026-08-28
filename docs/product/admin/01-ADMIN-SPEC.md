@@ -52,7 +52,7 @@ These are basic functional roles, not a granular enterprise permission engine (D
 
 ## 4. Admin Boundaries
 
-Admin control is intentionally operational, not a substitute for undefined policy. The Admin surface must not silently decide tax/invoice ownership, payment provider behavior, no-rider timeout value, exact geofence, or automated penalty rules. Those remain in their named later specifications.
+Admin control is intentionally operational, not a substitute for undefined policy. The Admin surface must not silently decide tax/invoice ownership, payment provider behavior, exact geofence, or automated penalty rules. Those remain in their named later specifications; the no-rider terminal cutoff is already fixed by D-049 at T+15 minutes after Vendor acceptance.
 
 ## 5. Cross-Platform Dependencies
 

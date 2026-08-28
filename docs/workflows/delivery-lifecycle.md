@@ -11,16 +11,12 @@ This workflow controls Duggu-rider delivery from vendor acceptance through assig
 ## 2. Delivery Flow
 
 ```text
-Vendor accepted
-→ wait approximately 5 minutes
-→ offer to one rider (60 seconds)
-→ rider accepts OR next automatic offer
-→ up to 3 offers
-→ admin/manual assignment if needed
-→ pickup
-→ out for delivery
-→ customer OTP verification
-→ delivered
+Vendor accepted (T+0)
+→ automatic assignment begins approximately T+5
+→ up to 3 sequential Rider offers (60 seconds each; approximately T+5 to T+8)
+→ Admin/manual assignment or recovery if needed (approximately T+8 to T+15)
+→ Rider secured → pickup → out for delivery → customer OTP verification → delivered
+→ no Rider secured at T+15 → order auto-cancel and applicable prepaid refund outcome
 ```
 
 ## 3. Assignment Rules
@@ -30,7 +26,7 @@ Vendor accepted
 - Automatic assignment begins approximately five minutes after vendor acceptance (D-034).
 - Only one rider receives an offer at a time. Each offer expires after 60 seconds if not accepted/rejected (D-033).
 - The system may make up to three automatic offers, then escalates to admin/manual assignment (D-033).
-- If no rider can be secured after automatic and admin intervention, the order auto-cancels after a configurable operational timeout. The exact duration must be decided here or in the requirements stage before launch, not guessed now (D-049).
+- If no Rider is secured after automatic and Admin intervention, the order auto-cancels at T+15 minutes after Vendor acceptance. In the normal path, automatic offers occupy approximately T+5 to T+8 and Admin recovery occupies approximately T+8 to T+15 (D-049).
 
 ## 4. Pickup and Delivery Rules
 
@@ -50,7 +46,7 @@ Customer/rider personal numbers are not exposed for direct calling (D-056). Any 
 | Customer unavailable | Rider attempts contact, waits 15 minutes, then escalates to support/admin (D-040). |
 | COD refusal or customer-unavailable failure | Mark the operational failure only with required oversight; return goods to Vendor where practical (D-040). |
 | Rider cannot continue after pickup | Rider escalates; Admin manages recovery/reassignment. Rider cannot independently abandon the delivery (D-052). |
-| No rider available | Notify Admin, Vendor, and Buyer; auto-cancel/refund prepaid order after the configurable timeout (D-049). |
+| No rider available | Notify Admin, Vendor, and Buyer; auto-cancel at T+15 minutes after Vendor acceptance and expose the applicable prepaid refund outcome (D-049). |
 | Food loss or comparable post-pickup exception | Duggu support/admin handles it manually; automated penalty logic is excluded (D-040). |
 
 ## 6. Notifications and Audit
@@ -63,4 +59,4 @@ Record the offer, response/timeout, assignment/override/reassignment, pickup, de
 2. The system offers one rider at a time for 60 seconds and stops automatic offers after the third attempt.
 3. Admin can assign/override/reassign and all interventions are auditable.
 4. Delivery cannot be completed without customer OTP.
-5. The customer-unavailable, no-rider, and post-pickup rider-escalation paths retain correct notification and audit evidence.
+5. The customer-unavailable, no-rider (T+15 after Vendor acceptance), and post-pickup rider-escalation paths retain correct notification and audit evidence.

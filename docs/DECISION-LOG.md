@@ -486,6 +486,11 @@ If post-order item unavailability leaves an order with zero fulfillable items, t
 
 Each prepaid payment attempt must be linked to one checkout/order context and have the product-level outcome `Pending`, `Succeeded`, or `Failed`. Only one successful prepaid payment may be applied to the amount due for that order; duplicate charges or duplicate operational orders must not result from retry/recovery. A failed attempt may be safely retried. A pending attempt must be reconciled to a terminal payment outcome before another charge attempt can be initiated for the same amount, and neither a pending nor failed attempt makes the order eligible for Vendor response or fulfillment. Exact provider idempotency mechanisms, retry limits, payment-intent architecture, and user-interface recovery are implementation decisions.
 
+## D-061 — Successful prepaid payment without operational order confirmation
+**Status:** Accepted
+
+If a prepaid payment succeeds but the corresponding operational order cannot be created or confirmed, the successful payment must remain linked, recoverable, and auditable. The system must reconcile it to exactly one valid order where safely possible; otherwise it must enter a controlled exception/refund path. The Buyer must not be charged again merely because order confirmation failed. Exact provider reconciliation, idempotency, and recovery mechanics remain implementation decisions.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

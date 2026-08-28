@@ -66,7 +66,7 @@ If chat history conflicts with the repository, the repository wins.
 
 ### Still open
 
-The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-060. They must not be reopened by a later specification without a recorded decision.
+The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-061. They must not be reopened by a later specification without a recorded decision.
 
 The remaining product parameters are deliberately deferred to their owning focused specifications:
 
@@ -422,7 +422,7 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-Define and validate the draft payment-lifecycle requirement catalog against source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage. Payment follows the approved Order and Delivery catalogs and must remain provider-agnostic. Implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
+The Order, Delivery, and Payment lifecycle requirement catalogs are approved. Payment remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning. Do not begin requirement catalogs for cancellation/refund, COD, settlements, support, or any other workflow until expressly directed.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

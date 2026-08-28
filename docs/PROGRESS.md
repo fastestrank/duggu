@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Payment-lifecycle requirements — the Order and Delivery requirement catalogs are approved; actor and workflow drafts have passed foundation-policy validation, and the Payment requirement catalog is now the active draft.
+Requirements-catalog checkpoint — the Order, Delivery, and Payment requirement catalogs are approved. No further requirement catalog is authorized until expressly directed.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -17,7 +17,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Draft Buyer, Vendor, Rider, and Admin product-area specifications created.
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
-- Actor and workflow drafts validated against D-012 through D-060: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
+- Actor and workflow drafts validated against D-012 through D-061: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
@@ -25,6 +25,8 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - D-049 now fixes the no-rider terminal route: after Vendor acceptance, automatic assignment begins about T+5, up to three 60-second offers occupy about T+5 to T+8, Operations Admin intervenes through T+15, and an order with no secured Rider auto-cancels at T+15 with the applicable prepaid refund outcome.
 - Approved delivery-lifecycle requirement catalog in `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` with stable IDs DEL-001 through DEL-015, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-060 fixes prepaid payment-attempt safety: payment attempts are pending/succeeded/failed, failed attempts may retry safely, pending attempts must reconcile before a further charge, and one order amount cannot receive duplicate successful payment.
+- D-061 fixes successful-payment/order-confirmation recovery: a succeeded prepaid payment that cannot create or confirm its operational order remains linked, recoverable, and auditable; it is reconciled to exactly one valid order where safe or enters a controlled exception/refund path, without another Buyer charge.
+- Approved payment-lifecycle requirement catalog in `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` with stable IDs PAY-001 through PAY-019, including the explicit 20-minute Vendor non-response full-refund route and successful-payment/order-confirmation failure recovery.
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
@@ -62,11 +64,13 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/workflows/settlements.md`
 - `docs/workflows/support-tickets.md`
 
-## Active Requirement Catalog — Payment Lifecycle Only
+## Requirement Catalog Status
 
 - `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Approved.
 - `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Approved.
-- `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` — Draft. This is the only workflow requirement catalog currently in scope for refinement or approval.
+- `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` — Approved.
+
+Do not begin another requirement catalog until expressly directed.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 

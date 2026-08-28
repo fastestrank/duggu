@@ -66,7 +66,7 @@ If chat history conflicts with the repository, the repository wins.
 
 ### Still open
 
-The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-062. They must not be reopened by a later specification without a recorded decision.
+The former nine MVP decision gates are resolved and recorded in D-012 through D-023, with further operating detail through D-065. They must not be reopened by a later specification without a recorded decision.
 
 The remaining product parameters are deliberately deferred to their owning focused specifications:
 

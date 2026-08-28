@@ -11,7 +11,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Repository role and contributor routing established in `README.md` and `AGENTS.md`.
 - Project mental model and master planning map established.
 - Product vision approved in `docs/01-PRODUCT-VISION.md`.
-- Founder interview completed and accepted decisions recorded through D-057.
+- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-065.
 - MVP scope reconciled and approved in `docs/02-SCOPE.md`.
 - Explicit MVP non-goals approved in `docs/03-NON-GOALS.md`.
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.

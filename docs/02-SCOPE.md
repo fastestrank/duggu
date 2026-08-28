@@ -4,7 +4,7 @@
 
 **Planning status:** Approved on 2026-08-28.
 
-This is the authoritative product-scope boundary for the initial Hisar launch. It is reconciled with the accepted decisions in `docs/DECISION-LOG.md`, especially D-010 through D-056. A later workflow or product-area specification may add implementation detail only when it does not change this boundary or an accepted decision.
+This is the authoritative product-scope boundary for the initial Hisar launch. It is reconciled with the accepted decisions in `docs/DECISION-LOG.md`, especially D-010 through D-065. A later workflow or product-area specification may add implementation detail only when it does not change this boundary or an accepted decision.
 
 ## 1. Scope Purpose
 

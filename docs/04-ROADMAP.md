@@ -15,7 +15,7 @@ Take Duggu from an approved Hisar MVP boundary to a production-ready, one-city l
 Product foundation is complete:
 
 - `docs/01-PRODUCT-VISION.md` is approved.
-- `docs/02-SCOPE.md` is approved and reconciled with D-010 through D-056.
+- `docs/02-SCOPE.md` is approved and reconciled with D-010 through D-065.
 - `docs/03-NON-GOALS.md` is approved.
 - this roadmap is approved.
 

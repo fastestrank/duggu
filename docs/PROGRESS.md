@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Requirements-catalog checkpoint — the Order, Delivery, and Payment requirement catalogs are approved. The Cancellation and Refund, COD Reconciliation, Settlements, and Support Tickets catalogs are Drafts produced by a directed integration pass; none is approved while its stated material policy blockers remain open.
+Requirements-catalog checkpoint — the Order, Delivery, Payment, and Cancellation/Refund requirement catalogs are approved. The COD Reconciliation, Settlements, and Support Tickets catalogs are Drafts produced by a directed integration pass; none is approved while its stated material policy blockers remain open.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -17,7 +17,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Draft Buyer, Vendor, Rider, and Admin product-area specifications created.
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
-- Actor and workflow drafts validated against D-012 through D-062: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
+- Actor and workflow drafts validated against D-012 through D-065: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
@@ -28,8 +28,10 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - D-061 fixes successful-payment/order-confirmation recovery: a succeeded prepaid payment that cannot create or confirm its operational order remains linked, recoverable, and auditable; it is reconciled to exactly one valid order where safe or enters a controlled exception/refund path, without another Buyer charge.
 - Approved payment-lifecycle requirement catalog in `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` with stable IDs PAY-001 through PAY-019, including the explicit 20-minute Vendor non-response full-refund route and successful-payment/order-confirmation failure recovery.
 - D-062 establishes cancellation/refund accountability evidence: human-initiated cancellations, rejections, and item-unavailability declarations plus Admin exceptional interventions retain a reason, while system cancellations retain their rule-based trigger.
-- Draft cancellation/refund requirement catalog refined in `docs/requirements/CAN-CANCELLATION-REFUND.md` with stable IDs CAN-001 through CAN-015, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by unresolved cancellation operational-authority, exceptional-remedy, notification, and tax/invoice policy.
-- Draft COD reconciliation requirement catalog created in `docs/requirements/COD-COD-RECONCILIATION.md` with stable IDs COD-001 through COD-011, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by cash-control, remittance-evidence, and compliance policy.
+- D-063 fixes permitted Admin action during Vendor non-response: Admin investigates and may trigger manual cancellation with full refund during T+10 to T+20, but cannot accept on the vendor's behalf.
+- D-064 fixes the post-pickup Buyer cancellation route: in-app direct cancellation is disabled after Rider pickup; cancellations require Support contact, receive no refund by default, and follow supervised return-to-Vendor where practical.
+- Approved cancellation and refund requirement catalog in `docs/requirements/CAN-CANCELLATION-REFUND.md` with stable IDs CAN-001 through CAN-015, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage.
+- D-065 formally authorizes the COD reconciliation requirement catalog in `docs/requirements/COD-COD-RECONCILIATION.md` with stable IDs COD-001 through COD-011; it remains a Draft blocked by cash-control, remittance-evidence, and compliance policy.
 - Draft settlements requirement catalog created in `docs/requirements/SET-SETTLEMENTS.md` with stable IDs SET-001 through SET-012, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by settlement calculation, payout-control, and compliance policy.
 - Draft support-ticket requirement catalog created in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by SLA/escalation, ticket-lifecycle, coordination-authority, and exceptional-remedy policy.
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
@@ -74,7 +76,7 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/requirements/ORD-ORDER-LIFECYCLE.md` — Approved.
 - `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` — Approved.
 - `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` — Approved.
-- `docs/requirements/CAN-CANCELLATION-REFUND.md` — Draft; approval blocked by unresolved cancellation operational authority, exceptional-remedy, notification, and tax/invoice policy.
+- `docs/requirements/CAN-CANCELLATION-REFUND.md` — Approved.
 - `docs/requirements/COD-COD-RECONCILIATION.md` — Draft; approval blocked by COD cash-control/remittance-evidence and compliance policy.
 - `docs/requirements/SET-SETTLEMENTS.md` — Draft; approval blocked by settlement calculation/payout-control and compliance policy.
 - `docs/requirements/SUP-SUPPORT-TICKETS.md` — Draft; approval blocked by SLA/escalation, ticket-lifecycle, coordination-authority, and exceptional-remedy policy.
@@ -84,7 +86,6 @@ The following documents operationalize accepted policy and have passed foundatio
 - Detailed Hisar geofence/service boundary.
 - Exact COD remittance evidence/verification rules.
 - Exact GST/tax/invoice ownership and document flows.
-- Permitted Admin action during the Vendor non-response window and the Buyer-cancellation path after Rider pickup.
 - Exceptional refund/remedy eligibility, authority, and amount for post-acceptance/post-pickup cases.
 - Route-specific cancellation/refund notification recipients and timing outside the approved no-rider route.
 - Weekly settlement cutoff/recalculation, qualifying outcomes/refund treatment, rate-effective-date, payout evidence/status, and any COD-liability interaction.
@@ -97,10 +98,10 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Record founder policy for the permitted Admin intervention during Vendor non-response and the Buyer-cancellation route after Rider pickup; then re-run the CAN approval gate. This is the exact next canonical task.
-2. Resolve COD remittance verification/evidence and cash-control policy before attempting COD catalog approval.
-3. Resolve the settlement calculation/payout-control policy before attempting SET catalog approval, and resolve support SLA/escalation, lifecycle, and coordination authority before attempting SUP catalog approval.
-4. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
+1. Resolve COD remittance verification/evidence and cash-control policy before attempting COD catalog approval.
+2. Resolve settlement calculation/payout-control policy before attempting SET catalog approval, and resolve support SLA/escalation, lifecycle, and coordination authority before attempting SUP catalog approval.
+3. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
+4. Draft the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
 5. Proceed to owned-backend technical architecture only after the relevant product workflows and requirements are authoritative.
 
 ## Session Handover Rule
@@ -113,3 +114,4 @@ At the end of every meaningful planning or implementation session:
 4. Update `docs/MASTER-PLAN.md` if the overall project direction or planning sequence changes.
 
 A new session should begin with `AGENTS.md`, `docs/MASTER-PLAN.md`, `docs/00-START-HERE.md`, this file, `docs/DECISION-LOG.md`, and the documents relevant to its bounded task.
+

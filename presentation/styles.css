@@ -1,4 +1,19 @@
 /* Duggu client presentation — offline-first editorial visual system. */
+@media (max-width: 64rem) {
+  .hero { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .hero .section-header { grid-column: 1 / span 4; }
+  .hero-devices-showcase { grid-column: 5 / -1; }
+  .hero > .btn-cta { grid-column: 1 / span 2; }
+}
+
+@media print {
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body #ecosystem { background: var(--mint) !important; color: var(--ink) !important; }
+  body #order-engine { background: var(--ink) !important; color: var(--paper) !important; }
+  body #order-engine :is(h2, h3, strong, p) { color: var(--paper) !important; }
+  body #scope { background: var(--marigold) !important; color: var(--ink) !important; }
+}
+
 :root {
   --ink: #11211F; --paper: #F8F4EB; --marigold: #FFB84A; --coral: #E9664A; --teal: #007F7B; --mint: #DDEAE6; --cream: #FFFDF8;
   --display: "Iowan Old Style", Baskerville, Georgia, serif; --body: "Avenir Next", "Helvetica Neue", Arial, sans-serif; --status: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;

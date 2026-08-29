@@ -1,13 +1,14 @@
 # Duggu Executive Vision & Investor Pitch Deck
 
-A cinematic, visual-first 16-page interactive pitch deck designed specifically for non-technical business owners, founders, and investors.
+A high-trust, commercial 16-page interactive pitch deck designed specifically for non-technical business owners, founders, and investors.
 
 ---
 
-## 🎯 The Core Question This Answers
+## 🏛️ Theme: Executive Porcelain & Wealth Emerald
 
-> **“I have an idea for Duggu. What business am I actually getting into?”**  
-> *(70% Visuals / 30% Punchy Text • Zero Technical Slop)*
+- **Aesthetic**: Clean, bright porcelain background (`#F8FAFC`), deep navy typography (`#0F172A`), wealth emerald accents (`#059669`), and warm saffron accents (`#D97706`).
+- **Ratio**: **70% Visuals / 30% Text** — Focuses on money flow, operational custody, unit economics, and business ownership rather than technical software jargon.
+- **App Screens**: Clean, high-contrast, structured vector UI mockups with readable Indian Rupee price tags (**Paneer Butter Masala ₹260**, **Butter Naan ₹80**, **OTP `4 8 1 9`**, **₹1.82L Today GMV**).
 
 ---
 
@@ -15,12 +16,12 @@ A cinematic, visual-first 16-page interactive pitch deck designed specifically f
 
 | Page | Title | Visual Focus |
 |---|---|---|
-| **01** | **The Idea** | Customers ↔ Stores ↔ Riders triad with Duggu in the center |
+| **01** | **The Idea** | Customers ↔ Stores ↔ Riders triad with Duggu coordinating in the center |
 | **02** | **What Business Are We Building?** | 4 Products (Buyer, Vendor, Rider, Admin). 1 Business. |
-| **03** | **Customer Experience** | 5 Mockup Screens: Discover → Order → Pay → Track → Delivered |
-| **04** | **Vendor Experience** | 4 Mockup Screens: New Order → Accept (15m) → Prepare → Handover → Paid |
-| **05** | **Rider Experience** | 4 Mockup Screens: Go Online → 60s Offer → Pickup → Verify OTP → Earn |
-| **06** | **Owner's Control Room** | Executive Admin Cockpit: ₹1.82L Today, 428 Orders, 57 Stores, 34 Riders |
+| **03** | **Customer Experience** | 5 Clear Vector Screens: Discover → Order → Pay → Track → Delivered |
+| **04** | **Vendor Experience** | 4 Merchant Screens: New Order (58s) → Accept (15m) → Prepare → Handover → Bank Paid |
+| **05** | **Rider Experience** | 4 Delivery Screens: Go Online → 60s Offer → Pickup → Verify OTP → ₹42 Payout |
+| **06** | **Owner's Control Room** | Executive Admin Cockpit: ₹1.82L Today, 428 Orders, 57 Stores, 34 Active Riders |
 | **07** | **One Order** | The visual flow: "One order touches the entire company." |
 | **08** | **What Has to Be Built?** | 3-Tier Architecture: 4 Apps ↓ Duggu Core Engine ↓ External Services |
 | **09** | **How Duggu Makes Money** | Interactive Unit Economics Slider (₹500 order → Store / Rider / Duggu split) |
@@ -46,12 +47,6 @@ xdg-open pitch/index.html
 
 # Windows
 start pitch/index.html
-```
-
-### Local HTTP Server
-```bash
-python3 -m http.server 8080 --directory pitch
-# Open http://localhost:8080
 ```
 
 ### ⌨️ Navigation Shortcuts

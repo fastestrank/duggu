@@ -1,6 +1,6 @@
 /**
  * Duggu Executive Vision & Investor Pitch Deck — Master Controller
- * Features: 16-Slide Navigator, Live Unit Economics Calculator, One-Order Animator
+ * Features: 16-Slide Navigator, Live Unit Economics Calculator, One-Order Actor Flow
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -118,13 +118,12 @@ function initRevenueCalculator() {
     // Delivery assumption: ₹10 base + ₹2/km * 3km = ₹16.00 (Customer launch promo: ₹0 to ₹30)
     const riderPay = 35.00; // Flat average shift payout per delivery in Hisar
     const customerDeliveryFee = 0.00; // Promotional zero launch fee
-    const dugguNet = commissionAmt; // Gross commission
 
     if (vendorPayEl) vendorPayEl.textContent = `₹${vendorPay.toFixed(2)}`;
     if (riderPayEl) riderPayEl.textContent = `₹${riderPay.toFixed(2)}`;
     if (dugguRevenueEl) {
       dugguRevenueEl.innerHTML = `
-        <div style="font-size:1.8rem; font-weight:800; color:var(--brand-green-light);">₹${commissionAmt.toFixed(2)}</div>
+        <div style="font-size:1.8rem; font-weight:800; color:var(--brand-emerald-dark);">₹${commissionAmt.toFixed(2)}</div>
         <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">1% Commission (₹${commissionAmt.toFixed(2)}) + Delivery Fee (₹${customerDeliveryFee.toFixed(2)})</div>
       `;
     }
@@ -135,30 +134,18 @@ function initRevenueCalculator() {
 }
 
 /* ==========================================================================
-   4. Lightbox Modal Controller
+   3. Page 7: Interactive One-Order Flow
    ========================================================================== */
-function openPitchLightbox(imgSrc, captionText) {
-  const modal = document.getElementById('pitch-lightbox-modal');
-  const imgEl = document.getElementById('pitch-lightbox-img');
-  const captionEl = document.getElementById('pitch-lightbox-caption');
+function initOneOrderFlow() {
+  const nodes = document.querySelectorAll('.flow-actor-circle');
+  if (!nodes || nodes.length === 0) return;
+  let currentFlowIdx = 0;
 
-  if (modal && imgEl) {
-    imgEl.src = imgSrc;
-    if (captionEl) captionEl.textContent = captionText || 'Duggu Platform Screenshot';
-    modal.classList.add('active');
-  }
+  setInterval(() => {
+    nodes.forEach((n, idx) => {
+      n.classList.remove('active');
+      if (idx === currentFlowIdx) n.classList.add('active');
+    });
+    currentFlowIdx = (currentFlowIdx + 1) % nodes.length;
+  }, 2200);
 }
-
-function closePitchLightbox() {
-  const modal = document.getElementById('pitch-lightbox-modal');
-  if (modal) {
-    modal.classList.remove('active');
-  }
-}
-
-// Global keyboard escape to close modal
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closePitchLightbox();
-  }
-});

@@ -135,17 +135,30 @@ function initRevenueCalculator() {
 }
 
 /* ==========================================================================
-   3. Page 7: Interactive One-Order Animation
+   4. Lightbox Modal Controller
    ========================================================================== */
-function initOneOrderFlow() {
-  const nodes = document.querySelectorAll('.flow-actor-circle');
-  let currentFlowIdx = 0;
+function openPitchLightbox(imgSrc, captionText) {
+  const modal = document.getElementById('pitch-lightbox-modal');
+  const imgEl = document.getElementById('pitch-lightbox-img');
+  const captionEl = document.getElementById('pitch-lightbox-caption');
 
-  setInterval(() => {
-    nodes.forEach((n, idx) => {
-      n.classList.remove('active');
-      if (idx === currentFlowIdx) n.classList.add('active');
-    });
-    currentFlowIdx = (currentFlowIdx + 1) % nodes.length;
-  }, 2000);
+  if (modal && imgEl) {
+    imgEl.src = imgSrc;
+    if (captionEl) captionEl.textContent = captionText || 'Duggu Platform Screenshot';
+    modal.classList.add('active');
+  }
 }
+
+function closePitchLightbox() {
+  const modal = document.getElementById('pitch-lightbox-modal');
+  if (modal) {
+    modal.classList.remove('active');
+  }
+}
+
+// Global keyboard escape to close modal
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closePitchLightbox();
+  }
+});

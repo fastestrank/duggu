@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Cross-workflow consistency audit checkpoint — the Cross-Workflow Consistency Audit across all 7 lifecycle catalogs (`ORD → DEL → PAY → CAN → COD → SET → SUP`) is complete and approved with a 100% pass rate across all 21 lifecycle pairs ([`docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md`](audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md)). The project is officially ready for Stage 4 (Formal Enatega Audit).
+Stage 4 Enatega audit checkpoint — the Formal Enatega Repository Architecture & Gap Audit is complete and approved ([`docs/audits/enatega/ENATEGA-AUDIT.md`](audits/enatega/ENATEGA-AUDIT.md), [`docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`](audits/enatega/ENATEGA-REUSE-MATRIX.md), [`docs/audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md`](audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md)). The upstream repository is pinned to commit `a03c9a9cca21d97c269ca742390b0bea7070a1ca` (MIT License), 48 component/functional areas are classified (REUSE: 11, MODIFY: 21, REPLACE: 9, DISCARD: 7), the backend decoupling boundary is established, and the project is officially ready for Stage 5 (Technical Architecture).
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -39,6 +39,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - D-068 establishes the approved Support intake/context, six-state lifecycle, validity-based reopening, Normal/Urgent first-review SLA, role-bounded escalation, exceptional financial-remedy authority, sub-process independence, audit, and notification policy.
 - Approved support-ticket requirement catalog in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability across ORD/DEL/PAY/CAN/COD/SET, business rules, edge cases, testable acceptance criteria, and QA coverage.
 - Completed and approved canonical Cross-Workflow Consistency Audit in `docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md` verifying 100% mutual consistency across all 21 pairwise lifecycle relationships (`ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`), backed by verified Archify visual workflow diagram `docs/diagrams/cross-lifecycle-orchestration.workflow.html`, with zero unresolved P0 contradictions and confirmed readiness for Stage 4 (Formal Enatega Audit).
+- Completed and approved canonical Stage 4 Formal Enatega Repository Architecture & Gap Audit in `docs/audits/enatega/ENATEGA-AUDIT.md`, `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, and `docs/audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md` with companion Archify visual architecture diagram `docs/diagrams/enatega-architecture-audit.architecture.html`: pinned upstream commit `a03c9a9cca21d97c269ca742390b0bea7070a1ca`, verified MIT licensing, classified 48 component/functional areas (REUSE: 11, MODIFY: 21, REPLACE: 9, DISCARD: 7), established strict backend decoupling rules (Enatega proprietary backend/MongoDB/GraphQL completely discarded), and confirmed readiness for Stage 5 (Technical Architecture).
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
@@ -96,9 +97,8 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas (`REUSE`, `MODIFY`, `REPLACE`, `DISCARD`) before any `/enatega` product change.
-2. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
-3. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
+1. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+2. Proceed to owned-backend technical architecture (Stage 5) — specifying Duggu's PostgreSQL relational schema, dispatch state machine, dual-rail payments, and frontend client adapter layer.
 
 ## Session Handover Rule
 

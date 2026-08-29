@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Duggu — Enatega Repository Architecture & Boundary Audit",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "frontend-modules",
+        "label": "Frontend Applications & Classification",
+        "focus": ["buyer_app", "store_app", "rider_app", "admin_web", "adapter_layer"],
+        "note": "Enatega mobile and web applications evaluated for UI/flow reuse versus proprietary coupling."
+      },
+      {
+        "id": "boundary-decoupling",
+        "label": "Decoupling Boundary & Adapter Plane",
+        "focus": ["adapter_layer", "duggu_api", "duggu_order_svc", "duggu_dispatch_svc", "duggu_finance_svc"],
+        "note": "Duggu API adapter layer isolates adapted Enatega UI from proprietary backend contracts."
+      },
+      {
+        "id": "legacy-vs-owned",
+        "label": "Legacy Coupling vs Owned Backend",
+        "focus": ["legacy_graphql", "legacy_backend", "duggu_api", "duggu_postgres"],
+        "note": "Replacement of Enatega MongoDB/Apollo backend with Duggu Owned PostgreSQL Architecture."
+      }
+    ],
+    "viewBox": [960, 640]
+  },
+  "components": [
+    { "id": "buyer_app", "type": "frontend", "label": "Buyer App", "sublabel": "Expo 53 / React Native", "pos": [40, 80], "size": [130, 60], "tag": "MODIFY" },
+    { "id": "store_app", "type": "frontend", "label": "Store App", "sublabel": "Expo 54 / NativeWind", "pos": [40, 180], "size": [130, 60], "tag": "MODIFY" },
+    { "id": "rider_app", "type": "frontend", "label": "Rider App", "sublabel": "Expo 53 / NativeWind", "pos": [40, 280], "size": [130, 60], "tag": "MODIFY" },
+    { "id": "admin_web", "type": "frontend", "label": "Admin Portal", "sublabel": "Next.js 14 / PrimeReact", "pos": [40, 380], "size": [130, 60], "tag": "MODIFY" },
+    { "id": "legacy_graphql", "type": "external", "label": "Legacy Apollo", "sublabel": "GraphQL / WS Link", "pos": [240, 80], "size": [130, 60], "tag": "DISCARD" },
+    { "id": "adapter_layer", "type": "security", "label": "Duggu Adapter", "sublabel": "Client API / State Shim", "pos": [240, 230], "size": [130, 60], "tag": "REPLACE" },
+    { "id": "legacy_backend", "type": "external", "label": "Enatega Cloud", "sublabel": "Proprietary Node/Mongo", "pos": [440, 80], "size": [140, 60], "tag": "DISCARD" },
+    { "id": "duggu_api", "type": "cloud", "label": "Duggu Gateway", "sublabel": "Owned REST / RPC API", "pos": [440, 230], "size": [140, 60], "tag": "Stage 5" },
+    { "id": "duggu_order_svc", "type": "backend", "label": "Order Engine", "sublabel": "Single-Store / SLAs", "pos": [440, 340], "size": [140, 60], "tag": "Stage 5" },
+    { "id": "duggu_dispatch_svc", "type": "backend", "label": "Dispatch Engine", "sublabel": "3x60s Offers / T+15", "pos": [680, 130], "size": [130, 60], "tag": "Stage 5" },
+    { "id": "duggu_finance_svc", "type": "backend", "label": "Finance Engine", "sublabel": "COD / Weekly Settle", "pos": [680, 230], "size": [130, 60], "tag": "Stage 5" },
+    { "id": "duggu_postgres", "type": "database", "label": "PostgreSQL", "sublabel": "ACID / Dual-Ledger DB", "pos": [680, 340], "size": [130, 60], "tag": "Stage 5" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Adapted Frontend Workspace (/enatega)", "wraps": ["buyer_app", "store_app", "rider_app", "admin_web"] },
+    { "kind": "security-group", "label": "Duggu Owned Architecture Boundary", "wraps": ["adapter_layer", "duggu_api", "duggu_order_svc", "duggu_dispatch_svc", "duggu_finance_svc", "duggu_postgres"] }
+  ],
+  "connections": [
+    { "id": "c_buyer_adapter", "from": "buyer_app", "to": "adapter_layer", "variant": "emphasis" },
+    { "id": "c_store_adapter", "from": "store_app", "to": "adapter_layer" },
+    { "id": "c_rider_adapter", "from": "rider_app", "to": "adapter_layer" },
+    { "id": "c_admin_adapter", "from": "admin_web", "to": "adapter_layer" },
+    { "id": "c_adapter_gateway", "from": "adapter_layer", "to": "duggu_api", "variant": "emphasis" },
+    { "id": "c_gateway_order", "from": "duggu_api", "to": "duggu_order_svc", "variant": "default" },
+    { "id": "c_gateway_dispatch", "from": "duggu_api", "to": "duggu_dispatch_svc", "variant": "default" },
+    { "id": "c_gateway_finance", "from": "duggu_api", "to": "duggu_finance_svc", "variant": "default" },
+    { "id": "c_order_db", "from": "duggu_order_svc", "to": "duggu_postgres", "label": "audit log", "variant": "emphasis" },
+    { "id": "c_finance_db", "from": "duggu_finance_svc", "to": "duggu_postgres", "variant": "default" },
+    { "id": "c_legacy_cut", "from": "legacy_graphql", "to": "legacy_backend", "label": "severed", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Frontend Inheritance Strategy",
+      "items": [
+        "Inherit UI design systems, screen layouts, navigation stacks, and device hardware plugins",
+        "Classified 4 primary applications as MODIFY to adapt Duggu-specific workflows",
+        "Discard non-goal screens including tipping, coupons, reviews, loyalty, and vendor self-onboarding"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Decoupling from Legacy Backend",
+      "items": [
+        "Enatega's proprietary GraphQL API and MongoDB schemas are completely discarded (DISCARD)",
+        "Duggu Adapter Layer shields frontend views from direct transport/schema coupling",
+        "Enatega endpoints and hosted services (backup-server.enatega.com) completely severed"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Stage 5 Owned Backend Foundations",
+      "items": [
+        "Owned Dispatch Engine implementing sequential 60s offers and T+15 auto-cancel (D-049)",
+        "Dual-ledger accounting isolating COD cash liability from weekly Rider earnings (D-066)",
+        "PostgreSQL relational schema providing immutable chronological audit logs (D-045)"
+      ]
+    }
+  ]
+}

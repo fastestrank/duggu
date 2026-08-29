@@ -421,14 +421,15 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The Order, Delivery, Payment, Cancellation/Refund, COD Reconciliation, Settlement, and Support Tickets lifecycle requirement catalogs are approved (7 approved catalogs). The Cross-Workflow Consistency Audit across all 7 catalogs is complete and approved in `docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md`, with 100% mutual consistency across all 21 lifecycle pairs and an accompanying verified Archify diagram (`docs/diagrams/cross-lifecycle-orchestration.workflow.html`).
+The 7 lifecycle requirement catalogs (ORD, DEL, PAY, CAN, COD, SET, SUP) and the Cross-Workflow Consistency Audit are approved.
+
+**Stage 4 (Formal Enatega Repository Architecture & Gap Audit)** is complete and approved in `docs/audits/enatega/ENATEGA-AUDIT.md`, `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, and `docs/audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md`, accompanied by visual architecture specification `docs/diagrams/enatega-architecture-audit.architecture.html`. The upstream repository is pinned to commit `a03c9a9cca21d97c269ca742390b0bea7070a1ca` under the MIT License, 48 functional/component areas have been classified (`REUSE: 11`, `MODIFY: 21`, `REPLACE: 9`, `DISCARD: 7`), and Enatega's legacy backend/MongoDB/GraphQL layer has been strictly decoupled and discarded.
 
 The exact next canonical tasks are:
-1. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas (`REUSE`, `MODIFY`, `REPLACE`, `DISCARD`) before any `/enatega` product change.
-2. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
-3. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
+1. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+2. Proceed to owned-backend technical architecture (Stage 5) — specifying Duggu's PostgreSQL relational schema, dispatch matching state machine, dual payment rails, and frontend client adapter layer.
 
-The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
+Do not begin screen-level implementation inside `/enatega` until the Stage 5 technical architecture and client adapter specifications are authoritative.
 
 ---
 

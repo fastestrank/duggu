@@ -54,13 +54,13 @@
   "nodes": [
     { "id": "checkout", "lane": "buyer", "col": 0, "type": "frontend", "label": "Checkout", "sublabel": "Prepaid or COD", "width": 84 },
     { "id": "order_created", "lane": "platform", "col": 1, "type": "backend", "label": "Order Ingest", "sublabel": "Audit log & event", "tag": "D-012", "width": 84 },
-    { "id": "vendor_review", "lane": "vendor", "col": 2, "type": "backend", "label": "Vendor Review", "sublabel": "Accept / Reject", "width": 84 },
+    { "id": "vendor_review", "lane": "vendor", "col": 2, "type": "backend", "label": "Vendor Review", "sublabel": "Accept / Reject", "tag": "D-032", "width": 84 },
     { "id": "vendor_timeout", "lane": "exceptions", "col": 2, "type": "security", "label": "Non-Response", "sublabel": "10m/20m timeout", "width": 84 },
     { "id": "vendor_prep", "lane": "vendor", "col": 3, "type": "backend", "label": "Preparation", "sublabel": "Fulfill & pack", "tag": "D-018", "width": 84 },
     { "id": "dispatch", "lane": "platform", "col": 4, "type": "messagebus", "label": "Dispatch", "sublabel": "T+5m broadcast", "tag": "D-034", "width": 84 },
     { "id": "no_rider_timeout", "lane": "exceptions", "col": 4, "type": "security", "label": "No Rider", "sublabel": "T+15m auto-refund", "width": 84 },
-    { "id": "rider_pickup", "lane": "rider", "col": 5, "type": "frontend", "label": "Delivery", "sublabel": "Pickup & OTP", "tag": "D-040", "width": 84 },
-    { "id": "settlement", "lane": "platform", "col": 5, "type": "database", "label": "Settlement", "sublabel": "COD & payout ledger", "width": 84 }
+    { "id": "rider_pickup", "lane": "rider", "col": 5, "type": "frontend", "label": "Delivery", "sublabel": "Pickup & OTP proof", "tag": "D-040", "width": 84 },
+    { "id": "settlement", "lane": "platform", "col": 5, "type": "database", "label": "Settlement", "sublabel": "Weekly & COD ledger", "tag": "D-067", "width": 84 }
   ],
   "edges": [
     { "id": "e_place", "from": "checkout", "to": "order_created", "variant": "default", "fromSide": "bottom", "toSide": "top", "route": "drop" },
@@ -80,7 +80,7 @@
         "Vendor response window with 10-minute warning and 20-minute auto-cancel (D-032)",
         "Rider dispatch broadcast initiates T+5m post-acceptance (D-034)",
         "Terminal no-rider auto-cancellation cutoff enforced at T+15m (D-049)",
-        "Mandatory customer OTP verification required before completing handover"
+        "Mandatory customer OTP delivery verification triggers handover (D-040, D-066)"
       ]
     },
     {
@@ -100,7 +100,7 @@
         "Strict single-store cart enforcement per checkout transaction (D-012)",
         "Dual-rail payment support for online prepaid and cash-on-delivery (D-015, D-020)",
         "Comprehensive chronological event auditing across all four actors (D-045)",
-        "Automated rider cash collection reconciliation and vendor payout batching"
+        "Weekly manual settlements and running COD threshold reconciliation (D-066, D-067)"
       ]
     }
   ]

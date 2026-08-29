@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Duggu Orders & Fulfillment Persistence Subsystem",
+    "output": "orders-fulfillment-persistence.architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "order-creation",
+        "label": "Checkout & Order Placement",
+        "focus": ["cart_aggregate", "catalog_product", "order_aggregate", "event_timeline"],
+        "note": "Examine pre-checkout price revalidation, order creation, and immutable snapshot recording."
+      },
+      {
+        "id": "dispatch-and-handover",
+        "label": "Dispatch & Delivery Handover",
+        "focus": ["order_aggregate", "delivery_aggregate", "rider_offers_queue", "customer_otp_guard"],
+        "note": "Follow sequential 60s offers, physical pickup, and customer OTP delivery completion."
+      },
+      {
+        "id": "exception-and-refund",
+        "label": "Exceptions & Item Cancellations",
+        "focus": ["order_aggregate", "out_of_stock_refund", "event_timeline"],
+        "note": "Trace out-of-stock item cancellations, no-rider auto-cancel, and automatic refunds."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "cart_aggregate",
+      "type": "database",
+      "label": "Cart & Pre-Checkout",
+      "sublabel": "carts, cart_items, addons",
+      "pos": [40, 100],
+      "size": [170, 64],
+      "tag": "Single-Store"
+    },
+    {
+      "id": "catalog_product",
+      "type": "database",
+      "label": "Catalog & Price Guard",
+      "sublabel": "products, variants, addons",
+      "pos": [290, 100],
+      "size": [170, 64],
+      "tag": "±10% Guard"
+    },
+    {
+      "id": "order_aggregate",
+      "type": "database",
+      "label": "Order Aggregate Root",
+      "sublabel": "orders, order_items",
+      "pos": [540, 100],
+      "size": [170, 64],
+      "tag": "Snapshots"
+    },
+    {
+      "id": "event_timeline",
+      "type": "database",
+      "label": "Order Event Timeline",
+      "sublabel": "order_event_timeline",
+      "pos": [790, 100],
+      "size": [170, 64],
+      "tag": "Append-Only"
+    },
+    {
+      "id": "out_of_stock_refund",
+      "type": "database",
+      "label": "Refund Transactions",
+      "sublabel": "refunds (full / partial)",
+      "pos": [40, 260],
+      "size": [170, 64],
+      "tag": "CAN-001..015"
+    },
+    {
+      "id": "delivery_aggregate",
+      "type": "database",
+      "label": "Delivery Aggregate",
+      "sublabel": "deliveries (route_km)",
+      "pos": [290, 260],
+      "size": [170, 64],
+      "tag": "DEL-001..015"
+    },
+    {
+      "id": "rider_offers_queue",
+      "type": "database",
+      "label": "Rider Offers Queue",
+      "sublabel": "rider_offers (max 3)",
+      "pos": [540, 260],
+      "size": [170, 64],
+      "tag": "60s Timers"
+    },
+    {
+      "id": "customer_otp_guard",
+      "type": "security",
+      "label": "Customer Delivery OTP",
+      "sublabel": "customer_delivery_otp_hash",
+      "pos": [790, 260],
+      "size": [170, 64],
+      "tag": "4-Digit Proof"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Order Placement & Lifecycle Timeline Tier",
+      "wraps": ["cart_aggregate", "catalog_product", "order_aggregate", "event_timeline"]
+    },
+    {
+      "kind": "region",
+      "label": "Dispatch, Fulfillment & Financial Recovery Tier",
+      "wraps": ["out_of_stock_refund", "delivery_aggregate", "rider_offers_queue", "customer_otp_guard"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cart-to-catalog",
+      "from": "cart_aggregate",
+      "to": "catalog_product",
+      "label": "Revalidation",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "catalog-to-order",
+      "from": "catalog_product",
+      "to": "order_aggregate",
+      "label": "Checkout",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left",
+      "variant": "emphasis"
+    },
+    {
+      "id": "order-to-timeline",
+      "from": "order_aggregate",
+      "to": "event_timeline",
+      "label": "Milestones",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "order-to-delivery",
+      "from": "order_aggregate",
+      "to": "delivery_aggregate",
+      "label": "Dispatch",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top",
+      "variant": "emphasis"
+    },
+    {
+      "id": "delivery-to-offers",
+      "from": "delivery_aggregate",
+      "to": "rider_offers_queue",
+      "label": "Sequential 60s",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "offers-to-otp",
+      "from": "rider_offers_queue",
+      "to": "customer_otp_guard",
+      "label": "Handover OTP",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cart-to-refund",
+      "from": "cart_aggregate",
+      "to": "out_of_stock_refund",
+      "label": "Auto-Refund",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Pre-Checkout Gate",
+      "items": [
+        "Single-store cart validation against active store status",
+        "Price revalidation check prevents stale checkout totals"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fulfillment Engine",
+      "items": [
+        "Up to 3 sequential 60s rider offers starting ~T+5",
+        "Customer 4-digit OTP establishes confirmed Delivered status"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Audit & Exceptions",
+      "items": [
+        "Append-only order timeline captures all actors and reasons",
+        "Item out-of-stock cancels line item and refunds applicable amount"
+      ]
+    }
+  ]
+}

@@ -580,6 +580,26 @@ Duggu exposes resource-oriented RESTful HTTP APIs documented via live OpenAPI 3.
 
 The `@duggu/client-adapter` typed TypeScript client package is the mandatory architectural boundary between Enatega-derived frontend views and Duggu-owned backend REST/WebSocket contracts. It encapsulates HTTP/WebSocket network transport, transforms relational REST DTOs to view-models, maps Duggu 7-step order milestones (`D-059`, `ORD-009`), normalizes domain error codes into actionable UI events, and manages auth session tokens. Frontend screens never make direct unadapted API calls.
 
+## D-075 — Database Identifier Strategy: UUIDv7 Primary Keys with Decoupled Business References
+**Status:** Accepted (ADR-007)
+
+All relational database tables use **UUIDv7** (RFC 9562) as their internal Primary Key (`id UUID PRIMARY KEY`) to prevent sequential enumeration attacks, eliminate public scrapers, and optimize PostgreSQL B-tree index insertion locality. Public-facing actors interact strictly with decoupled, unique, prefixed business reference strings (e.g. `order_reference VARCHAR(32) UNIQUE` format `ORD-YYYYMMDD-XXXXX`, `refund_reference`, `ticket_reference`, `remittance_reference`, `settlement_reference`). Foreign key relations always reference internal `id UUID` columns.
+
+## D-076 — Monetary Representation: Integer Minor Units (Paise) with ISO-4217 Currency Tagging
+**Status:** Accepted (ADR-008)
+
+All monetary amounts across the database schema are strictly stored as **`BIGINT` in minor currency units (paise for INR)** with an explicit `_paise` column suffix (e.g. `items_subtotal_paise`, `delivery_fee_paise`, `total_payable_paise`, `amount_paise`, `running_cod_liability_paise`, `net_payout_paise`). Binary floating-point types (`FLOAT`, `DOUBLE PRECISION`) are prohibited. All financial tables include `currency VARCHAR(3) NOT NULL DEFAULT 'INR'` for future white-label extensibility. Commission and price delta percentages are stored as `NUMERIC(5, 2)` or basis points (`INT`).
+
+## D-077 — State & Enum Persistence Strategy: Native PostgreSQL ENUM Types Mapped via Prisma
+**Status:** Accepted (ADR-009)
+
+All fixed domain state machines and categorical attributes are persisted as native PostgreSQL `ENUM` types mapped 1:1 to Prisma `enum` declarations in `schema.prisma`. This guarantees database-level integrity against invalid states, compact 4-byte indexing, and end-to-end compile-time TypeScript type safety across NestJS modules and the Client Adapter Layer.
+
+## D-078 — Financial Ledger Integrity: Dual Append-Only Ledgers & Database Immutability
+**Status:** Accepted (ADR-010)
+
+Rider COD cash liability is strictly segregated from weekly delivery earnings into independent append-only ledgers (`cod_order_liability_entries`, `cod_remittances`, `settlement_line_items`). Cached balances on `rider_cod_wallets` are derived summary projections, verifiable against append-only entries. Database triggers (`postgres-constraints.sql`) actively prevent `UPDATE` and `DELETE` queries against finalized historical ledger and audit tables (`order_event_timeline`, `payment_webhook_events`, `cod_order_liability_entries`, `cod_remittance_corrections`, `settlement_line_items`, `settlement_adjustments`, `exceptional_remedy_records`, `price_change_logs`, `audit_log_entries`).
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

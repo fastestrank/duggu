@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Duggu Relational Database Persistence Architecture",
+    "output": "relational-persistence-model.architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "iam-and-stores",
+        "label": "Identity & Merchant Foundation",
+        "focus": ["iam_tables", "geo_tables", "store_tables", "catalog_tables"],
+        "note": "Inspect user authentication, PostGIS geofences, merchant stores, and master catalogs."
+      },
+      {
+        "id": "commerce-and-fulfillment",
+        "label": "Commerce & Fulfillment Subsystem",
+        "focus": ["cart_tables", "order_tables", "delivery_tables", "payment_tables"],
+        "note": "Trace cart basket conversion, orders, dispatch offers, and payment capture."
+      },
+      {
+        "id": "financial-and-audit",
+        "label": "Financial Ledgers & Governance",
+        "focus": ["cod_tables", "settlement_tables", "support_tables", "audit_tables"],
+        "note": "Follow dual COD liabilities, weekly settlement lines, support tickets, and append-only audit."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "iam_tables",
+      "type": "database",
+      "label": "Identity & Access (IAM)",
+      "sublabel": "users, profiles, sessions, otp",
+      "pos": [40, 90],
+      "size": [170, 64],
+      "tag": "AUTH-001..015"
+    },
+    {
+      "id": "geo_tables",
+      "type": "database",
+      "label": "Geography & Service",
+      "sublabel": "service_zones, addresses",
+      "pos": [290, 90],
+      "size": [170, 64],
+      "tag": "PostGIS EPSG:4326"
+    },
+    {
+      "id": "store_tables",
+      "type": "database",
+      "label": "Vendor & Store",
+      "sublabel": "vendors, stores, staff",
+      "pos": [540, 90],
+      "size": [170, 64],
+      "tag": "1% Commission"
+    },
+    {
+      "id": "catalog_tables",
+      "type": "database",
+      "label": "Catalog & Menu",
+      "sublabel": "catalogs, products, variants",
+      "pos": [790, 90],
+      "size": [170, 64],
+      "tag": "±10% Price Guard"
+    },
+    {
+      "id": "cart_tables",
+      "type": "database",
+      "label": "Cart & Pre-Checkout",
+      "sublabel": "carts, cart_items, addons",
+      "pos": [40, 250],
+      "size": [170, 64],
+      "tag": "Single-Store"
+    },
+    {
+      "id": "order_tables",
+      "type": "database",
+      "label": "Order Management",
+      "sublabel": "orders, order_items, timeline",
+      "pos": [290, 250],
+      "size": [170, 64],
+      "tag": "7 Milestones"
+    },
+    {
+      "id": "delivery_tables",
+      "type": "database",
+      "label": "Delivery & Dispatch",
+      "sublabel": "deliveries, offers, telemetry",
+      "pos": [540, 250],
+      "size": [170, 64],
+      "tag": "60s Offer Queue"
+    },
+    {
+      "id": "payment_tables",
+      "type": "database",
+      "label": "Payments & Refunds",
+      "sublabel": "payments, attempts, refunds",
+      "pos": [790, 250],
+      "size": [170, 64],
+      "tag": "Paise Units"
+    },
+    {
+      "id": "cod_tables",
+      "type": "database",
+      "label": "COD Reconciliation",
+      "sublabel": "wallets, liabilities, remits",
+      "pos": [40, 410],
+      "size": [170, 64],
+      "tag": "₹1,000 Threshold"
+    },
+    {
+      "id": "settlement_tables",
+      "type": "database",
+      "label": "Weekly Settlements",
+      "sublabel": "cycles, settlements, lines",
+      "pos": [290, 410],
+      "size": [170, 64],
+      "tag": "Mon-Sun IST"
+    },
+    {
+      "id": "support_tables",
+      "type": "database",
+      "label": "Support Tickets",
+      "sublabel": "tickets, activities, remedies",
+      "pos": [540, 410],
+      "size": [170, 64],
+      "tag": "10m / 4h SLA"
+    },
+    {
+      "id": "audit_tables",
+      "type": "database",
+      "label": "Audit & Observability",
+      "sublabel": "audit_log_entries, outbox",
+      "pos": [790, 410],
+      "size": [170, 64],
+      "tag": "Append-Only"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Identity, Geography & Merchant Persistence Tier",
+      "wraps": ["iam_tables", "geo_tables", "store_tables", "catalog_tables"]
+    },
+    {
+      "kind": "region",
+      "label": "Core Commerce & Fulfillment Persistence Tier",
+      "wraps": ["cart_tables", "order_tables", "delivery_tables", "payment_tables"]
+    },
+    {
+      "kind": "region",
+      "label": "Dual Financial Ledgers & Governance Persistence Tier",
+      "wraps": ["cod_tables", "settlement_tables", "support_tables", "audit_tables"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "iam-to-cart",
+      "from": "iam_tables",
+      "to": "cart_tables",
+      "label": "Buyer Binding",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "geo-to-stores",
+      "from": "geo_tables",
+      "to": "store_tables",
+      "label": "Geofence",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "stores-to-catalog",
+      "from": "store_tables",
+      "to": "catalog_tables",
+      "label": "Store Menu",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cart-to-order",
+      "from": "cart_tables",
+      "to": "order_tables",
+      "label": "Checkout",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left",
+      "variant": "emphasis"
+    },
+    {
+      "id": "order-to-delivery",
+      "from": "order_tables",
+      "to": "delivery_tables",
+      "label": "Dispatch",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left",
+      "variant": "emphasis"
+    },
+    {
+      "id": "delivery-to-payment",
+      "from": "delivery_tables",
+      "to": "payment_tables",
+      "label": "Payment Link",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cart-to-cod",
+      "from": "cart_tables",
+      "to": "cod_tables",
+      "label": "COD Orders",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "cod-to-settlement",
+      "from": "cod_tables",
+      "to": "settlement_tables",
+      "label": "COD Offset",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "order-to-settlement",
+      "from": "order_tables",
+      "to": "settlement_tables",
+      "label": "Delivered Trips",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "delivery-to-support",
+      "from": "delivery_tables",
+      "to": "support_tables",
+      "label": "Escalations",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "payment-to-audit",
+      "from": "payment_tables",
+      "to": "audit_tables",
+      "label": "Audit Trail",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Data Conventions",
+      "items": [
+        "UUIDv7 internal PKs with human-readable references (ADR-007)",
+        "Paise minor units in BIGINT with ISO-4217 currency tags (ADR-008)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Geospatial & Catalog",
+      "items": [
+        "PostGIS EPSG:4326 polygon geofencing & GiST spatial indexing",
+        "Admin master catalog with Vendor ±10% price guardrail constraint"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Dual Ledgers & Immutability",
+      "items": [
+        "Segregated COD cash liability vs weekly merchant/rider earnings",
+        "Database triggers actively reject UPDATE/DELETE on audit & ledger tables"
+      ]
+    }
+  ]
+}

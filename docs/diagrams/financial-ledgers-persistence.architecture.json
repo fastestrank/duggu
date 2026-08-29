@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Duggu Financial Ledgers & Settlements Persistence Subsystem",
+    "output": "financial-ledgers-persistence.architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "payments-and-refunds",
+        "label": "Payments & Refunds",
+        "focus": ["payment_entity", "refund_entity", "settlement_cycle_entity"],
+        "note": "Inspect online payment attempts, duplicate charge guards, and partial item refunds."
+      },
+      {
+        "id": "cod-reconciliation-ledger",
+        "label": "Rider COD Cash Liability",
+        "focus": ["cod_liability_ledger", "cod_wallet", "cod_remittance_entity"],
+        "note": "Follow OTP-verified delivery liability accrual, threshold monitoring, and remittance verification."
+      },
+      {
+        "id": "weekly-settlements",
+        "label": "Weekly Settlements & Payouts",
+        "focus": ["settlement_cycle_entity", "vendor_settlement_entity", "rider_settlement_entity", "cod_remittance_entity"],
+        "note": "Examine Monday-Sunday cycle calculations, 1% commission, and COD earnings recovery."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "payment_entity",
+      "type": "database",
+      "label": "Payments & Attempts",
+      "sublabel": "payments, payment_attempts",
+      "pos": [40, 100],
+      "size": [170, 64],
+      "tag": "Paise Minor Units"
+    },
+    {
+      "id": "refund_entity",
+      "type": "database",
+      "label": "Refund Transactions",
+      "sublabel": "refunds (full / partial)",
+      "pos": [290, 100],
+      "size": [170, 64],
+      "tag": "Append-Only"
+    },
+    {
+      "id": "cod_liability_ledger",
+      "type": "database",
+      "label": "COD Order Liability",
+      "sublabel": "cod_order_liability_entries",
+      "pos": [540, 100],
+      "size": [170, 64],
+      "tag": "OTP Accrual"
+    },
+    {
+      "id": "cod_wallet",
+      "type": "database",
+      "label": "Rider COD Wallet",
+      "sublabel": "rider_cod_wallets",
+      "pos": [790, 100],
+      "size": [170, 64],
+      "tag": "₹1,000 Threshold"
+    },
+    {
+      "id": "cod_remittance_entity",
+      "type": "database",
+      "label": "COD Remittances",
+      "sublabel": "cod_remittances, corrections",
+      "pos": [790, 260],
+      "size": [170, 64],
+      "tag": "UPI / Bank / Cash"
+    },
+    {
+      "id": "settlement_cycle_entity",
+      "type": "database",
+      "label": "Settlement Cycles",
+      "sublabel": "settlement_cycles",
+      "pos": [40, 260],
+      "size": [170, 64],
+      "tag": "Mon-Sun IST"
+    },
+    {
+      "id": "vendor_settlement_entity",
+      "type": "database",
+      "label": "Vendor Settlements",
+      "sublabel": "vendor_settlements (1%)",
+      "pos": [290, 260],
+      "size": [170, 64],
+      "tag": "Bank UTR Paid"
+    },
+    {
+      "id": "rider_settlement_entity",
+      "type": "database",
+      "label": "Rider Settlements",
+      "sublabel": "rider_settlements (₹10+₹2/km)",
+      "pos": [540, 260],
+      "size": [170, 64],
+      "tag": "COD Deduction"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Customer Payment & COD Liability Tier",
+      "wraps": ["payment_entity", "refund_entity", "cod_liability_ledger", "cod_wallet"]
+    },
+    {
+      "kind": "region",
+      "label": "Weekly Batch Calculation & Payout Tier",
+      "wraps": ["settlement_cycle_entity", "vendor_settlement_entity", "rider_settlement_entity", "cod_remittance_entity"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "payment-to-refund",
+      "from": "payment_entity",
+      "to": "refund_entity",
+      "label": "Cancellation",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cod-liability-to-wallet",
+      "from": "cod_liability_ledger",
+      "to": "cod_wallet",
+      "label": "Accrual",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "wallet-to-remittance",
+      "from": "cod_wallet",
+      "to": "cod_remittance_entity",
+      "label": "Remit Cash",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "cycle-to-vendor",
+      "from": "settlement_cycle_entity",
+      "to": "vendor_settlement_entity",
+      "label": "1% Commission",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "vendor-to-rider-settl",
+      "from": "vendor_settlement_entity",
+      "to": "rider_settlement_entity",
+      "label": "Weekly Batch",
+      "labelDy": -16,
+      "fromSide": "right",
+      "toSide": "left",
+      "variant": "emphasis"
+    },
+    {
+      "id": "remittance-to-rider-settl",
+      "from": "cod_remittance_entity",
+      "to": "rider_settlement_entity",
+      "label": "COD Recovery",
+      "labelDy": -16,
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "payment-to-cycle",
+      "from": "payment_entity",
+      "to": "settlement_cycle_entity",
+      "label": "Capture Snapshot",
+      "labelDy": 24,
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Payment & Minor Units",
+      "items": [
+        "All amounts stored in integer paise with ISO-4217 currency tags",
+        "Unique captured payment constraint prevents duplicate customer charges"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "COD Segregation",
+      "items": [
+        "Running COD liability accumulated upon customer OTP delivery proof",
+        "₹1,000 threshold triggers remittance due; corrections are append-only"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Settlement Governance",
+      "items": [
+        "Weekly Monday-Sunday IST cycle snapshots are calculated automatically",
+        "Paid status strictly requires non-empty external bank UTR reference"
+      ]
+    }
+  ]
+}

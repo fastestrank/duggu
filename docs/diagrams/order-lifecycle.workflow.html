@@ -5060,13 +5060,13 @@
 
         <!-- Edge paths -->
         <path data-edge-from="checkout" data-edge-to="order_created" data-edge-key="0" data-edge-id="e_place" data-composition-points="88,145;88,166;220,166;220,209" d="M 88 145 L 88 166 L 220 166 L 220 209" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="order_created" data-edge-to="vendor_review" data-edge-label="notify store" data-edge-key="1" data-edge-id="e_notify_vendor" data-composition-points="220,277;220,290;300,290;300,341" d="M 220 277 L 220 290 L 300 290 L 300 341" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="order_created" data-edge-to="vendor_review" data-edge-label="notify store" data-edge-key="1" data-edge-id="e_notify_vendor" data-composition-points="220,277;220,290;300,290;300,333" d="M 220 277 L 220 290 L 300 290 L 300 333" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="vendor_review" data-edge-to="vendor_prep" data-edge-key="2" data-edge-id="e_vendor_accept" data-composition-points="342,367;388,367" d="M 342 367 L 388 367" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="vendor_review" data-edge-to="vendor_timeout" data-edge-label="&gt;10m alert" data-edge-key="3" data-edge-id="e_vendor_sla" data-composition-points="300,393;300,476;300,476;300,589" d="M 300 393 L 300 476 L 300 476 L 300 589" class="a-security" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="vendor_review" data-edge-to="vendor_timeout" data-edge-label="&gt;10m alert" data-edge-key="3" data-edge-id="e_vendor_sla" data-composition-points="300,401;300,476;300,476;300,589" d="M 300 401 L 300 476 L 300 476 L 300 589" class="a-security" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="vendor_prep" data-edge-to="dispatch" data-edge-label="T+5m prep" data-edge-key="4" data-edge-id="e_prep_dispatch" data-composition-points="430,333;430,243;458,243" d="M 430 333 L 430 243 L 458 243" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="dispatch" data-edge-to="no_rider_timeout" data-edge-label="&gt;15m cutoff" data-edge-key="5" data-edge-id="e_no_rider" data-composition-points="500,277;500,414;500,414;500,589" d="M 500 277 L 500 414 L 500 414 L 500 589" class="a-security" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="dispatch" data-edge-to="rider_pickup" data-edge-key="6" data-edge-id="e_assign_pickup" data-composition-points="500,277;500,491;583,491" d="M 500 277 L 500 491 L 583 491" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="rider_pickup" data-edge-to="settlement" data-edge-label="handover done" data-edge-key="7" data-edge-id="e_complete_settle" data-composition-points="625,457;625,352;625,352;625,269" d="M 625 457 L 625 352 L 625 352 L 625 269" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="rider_pickup" data-edge-to="settlement" data-edge-label="handover done" data-edge-key="7" data-edge-id="e_complete_settle" data-composition-points="625,457;625,352;625,352;625,277" d="M 625 457 L 625 352 L 625 352 L 625 277" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
 
         <!-- Nodes -->
         <g id="node-checkout" data-node-id="checkout" data-node-label="Checkout" tabindex="0" role="button" aria-label="Focus Checkout, Prepaid or COD, Buyer Surface › Order Intake" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Prepaid or COD" data-node-context="Buyer Surface › Order Intake">
@@ -5095,15 +5095,16 @@
         <text data-detail="fine" x="220" y="265" class="t-backend" font-size="7" text-anchor="middle">D-012</text>
         </g>
 
-        <g id="node-vendor_review" data-node-id="vendor_review" data-node-label="Vendor Review" tabindex="0" role="button" aria-label="Focus Vendor Review, Accept / Reject, Store / Restaurant › Store Prep &amp; Assembly › Vendor Fulfillment" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Accept / Reject" data-node-context="Store / Restaurant › Store Prep &amp; Assembly › Vendor Fulfillment">
-          <title>Vendor Review · Accept / Reject · Store / Restaurant › Store Prep &amp; Assembly › Vendor Fulfillment</title>
-          <rect x="258" y="341" width="84" height="52" rx="6" class="c-mask"/>
-          <rect x="258" y="341" width="84" height="52" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(264 347) scale(0.6875)">
+        <g id="node-vendor_review" data-node-id="vendor_review" data-node-label="Vendor Review" tabindex="0" role="button" aria-label="Focus Vendor Review, Accept / Reject, Store / Restaurant › Store Prep &amp; Assembly › Vendor Fulfillment" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Accept / Reject" data-node-tag="D-032" data-node-context="Store / Restaurant › Store Prep &amp; Assembly › Vendor Fulfillment">
+          <title>Vendor Review · Accept / Reject · Store / Restaurant › Store Prep &amp; Assembly › Vendor Fulfillment · D-032</title>
+          <rect x="258" y="333" width="84" height="68" rx="6" class="c-mask"/>
+          <rect x="258" y="333" width="84" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(264 339) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="300" y="362" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Vendor Review</text>
-          <text data-detail="context" x="300" y="379" class="t-muted" font-size="8" text-anchor="middle">Accept / Reject</text>
+          <text data-node-label="" data-detail-anchor="" x="300" y="354" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Vendor Review</text>
+          <text data-detail="context" x="300" y="371" class="t-muted" font-size="8" text-anchor="middle">Accept / Reject</text>
+        <text data-detail="fine" x="300" y="389" class="t-backend" font-size="7" text-anchor="middle">D-032</text>
         </g>
 
         <g id="node-vendor_timeout" data-node-id="vendor_timeout" data-node-label="Non-Response" tabindex="0" role="button" aria-label="Focus Non-Response, 10m/20m timeout, Exceptions &amp; Escalations › Fail-Safe Timeouts › Vendor Fulfillment" aria-pressed="false" data-node-kind="security" data-node-sublabel="10m/20m timeout" data-node-context="Exceptions &amp; Escalations › Fail-Safe Timeouts › Vendor Fulfillment">
@@ -5157,8 +5158,8 @@
           <text data-detail="context" x="500" y="627" class="t-muted" font-size="7.4" text-anchor="middle">T+15m auto-refund</text>
         </g>
 
-        <g id="node-rider_pickup" data-node-id="rider_pickup" data-node-label="Delivery" tabindex="0" role="button" aria-label="Focus Delivery, Pickup &amp; OTP, Rider Fleet › Last-Mile Delivery › Dispatch &amp; Delivery" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Pickup &amp; OTP" data-node-tag="D-040" data-node-context="Rider Fleet › Last-Mile Delivery › Dispatch &amp; Delivery">
-          <title>Delivery · Pickup &amp; OTP · Rider Fleet › Last-Mile Delivery › Dispatch &amp; Delivery · D-040</title>
+        <g id="node-rider_pickup" data-node-id="rider_pickup" data-node-label="Delivery" tabindex="0" role="button" aria-label="Focus Delivery, Pickup &amp; OTP proof, Rider Fleet › Last-Mile Delivery › Dispatch &amp; Delivery" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Pickup &amp; OTP proof" data-node-tag="D-040" data-node-context="Rider Fleet › Last-Mile Delivery › Dispatch &amp; Delivery">
+          <title>Delivery · Pickup &amp; OTP proof · Rider Fleet › Last-Mile Delivery › Dispatch &amp; Delivery · D-040</title>
           <rect x="583" y="457" width="84" height="68" rx="6" class="c-mask"/>
           <rect x="583" y="457" width="84" height="68" rx="6" class="c-frontend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(589 463) scale(0.6875)">
@@ -5168,20 +5169,21 @@
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="625" y="478" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Delivery</text>
-          <text data-detail="context" x="625" y="495" class="t-muted" font-size="8" text-anchor="middle">Pickup &amp; OTP</text>
+          <text data-detail="context" x="625" y="495" class="t-muted" font-size="7" text-anchor="middle">Pickup &amp; OTP proof</text>
         <text data-detail="fine" x="625" y="513" class="t-frontend" font-size="7" text-anchor="middle">D-040</text>
         </g>
 
-        <g id="node-settlement" data-node-id="settlement" data-node-label="Settlement" tabindex="0" role="button" aria-label="Focus Settlement, COD &amp; payout ledger, Platform Engine › Dispatch &amp; Delivery" aria-pressed="false" data-node-kind="database" data-node-sublabel="COD &amp; payout ledger" data-node-context="Platform Engine › Dispatch &amp; Delivery">
-          <title>Settlement · COD &amp; payout ledger · Platform Engine › Dispatch &amp; Delivery</title>
-          <rect x="583" y="217" width="84" height="52" rx="6" class="c-mask"/>
-          <rect x="583" y="217" width="84" height="52" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(589 223) scale(0.6875)">
+        <g id="node-settlement" data-node-id="settlement" data-node-label="Settlement" tabindex="0" role="button" aria-label="Focus Settlement, Weekly &amp; COD ledger, Platform Engine › Dispatch &amp; Delivery" aria-pressed="false" data-node-kind="database" data-node-sublabel="Weekly &amp; COD ledger" data-node-tag="D-067" data-node-context="Platform Engine › Dispatch &amp; Delivery">
+          <title>Settlement · Weekly &amp; COD ledger · Platform Engine › Dispatch &amp; Delivery · D-067</title>
+          <rect x="583" y="209" width="84" height="68" rx="6" class="c-mask"/>
+          <rect x="583" y="209" width="84" height="68" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(589 215) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="625" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Settlement</text>
-          <text data-detail="context" x="625" y="255" class="t-muted" font-size="6.6" text-anchor="middle">COD &amp; payout ledger</text>
+          <text data-node-label="" data-detail-anchor="" x="625" y="230" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Settlement</text>
+          <text data-detail="context" x="625" y="247" class="t-muted" font-size="6.6" text-anchor="middle">Weekly &amp; COD ledger</text>
+        <text data-detail="fine" x="625" y="265" class="t-database" font-size="7" text-anchor="middle">D-067</text>
         </g>
 
         <!-- Edge labels -->
@@ -5428,7 +5430,7 @@
           <li>&bull; Vendor response window with 10-minute warning and 20-minute auto-cancel (D-032)</li>
           <li>&bull; Rider dispatch broadcast initiates T+5m post-acceptance (D-034)</li>
           <li>&bull; Terminal no-rider auto-cancellation cutoff enforced at T+15m (D-049)</li>
-          <li>&bull; Mandatory customer OTP verification required before completing handover</li>
+          <li>&bull; Mandatory customer OTP delivery verification triggers handover (D-040, D-066)</li>
         </ul>
       </div>
 
@@ -5454,7 +5456,7 @@
           <li>&bull; Strict single-store cart enforcement per checkout transaction (D-012)</li>
           <li>&bull; Dual-rail payment support for online prepaid and cash-on-delivery (D-015, D-020)</li>
           <li>&bull; Comprehensive chronological event auditing across all four actors (D-045)</li>
-          <li>&bull; Automated rider cash collection reconciliation and vendor payout batching</li>
+          <li>&bull; Weekly manual settlements and running COD threshold reconciliation (D-066, D-067)</li>
         </ul>
       </div>
     </div>

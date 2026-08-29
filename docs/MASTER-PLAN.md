@@ -421,10 +421,12 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-**Stage 5A (Domain Model & Core Technical Architecture Foundation)** is complete and approved in `docs/architecture/01-DOMAIN-MODEL.md`, `docs/architecture/02-BACKEND-ARCHITECTURE.md`, `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`, `docs/decisions/architecture/ADR-001..006`, and `docs/diagrams/system-architecture.architecture.html`.
+**Stage 5A (Domain Model & Core Technical Architecture Foundation)** is complete and approved in `docs/architecture/01-DOMAIN-MODEL.md`, `docs/architecture/02-BACKEND-ARCHITECTURE.md`, `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`, and `docs/decisions/architecture/ADR-001..006`.
+
+**Stage 5B.1 (Physical PostgreSQL Relational Schema & Prisma Data Model)** is complete and approved in `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`, `docs/architecture/database/schema.prisma`, `docs/architecture/database/postgres-constraints.sql`, `docs/decisions/architecture/ADR-007..010` (D-075 through D-078), and 3 Archify visual persistence diagrams in `docs/diagrams/`.
 
 The exact next canonical task is:
-1. **Stage 5B — Relational Database Schema & API Contracts:** Author the complete PostgreSQL table schema (`docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`) and OpenAPI REST/WebSocket endpoint specifications (`docs/architecture/05-API-SPECIFICATION.md`).
+1. **Stage 5B.2 — OpenAPI 3.0 REST Endpoints & WebSocket Event Specifications:** Author the complete RESTful OpenAPI endpoint contracts for all 13 modules, request/response DTO schemas, HTTP status codes, domain error codes, and WebSocket event specifications (`docs/architecture/05-API-SPECIFICATION.md`).
 
 Do not begin screen-level implementation inside `/enatega` until the Stage 5B relational schema and API specifications are authoritative.
 

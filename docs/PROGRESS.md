@@ -2,9 +2,9 @@
 
 ## Current Stage
 
-**Stage 5A (Domain Model & Core Technical Architecture Foundation)** is complete and approved. The repository contains the canonical Domain Model ([`docs/architecture/01-DOMAIN-MODEL.md`](architecture/01-DOMAIN-MODEL.md)), Backend Architecture & Technology Decisions ([`docs/architecture/02-BACKEND-ARCHITECTURE.md`](architecture/02-BACKEND-ARCHITECTURE.md)), Frontend Client Adapter Boundary ([`docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`](architecture/03-CLIENT-ADAPTER-BOUNDARY.md)), 6 Architecture Decision Records ([`docs/decisions/architecture/`](decisions/architecture/)), and the verified Archify System Architecture Diagram ([`docs/diagrams/system-architecture.architecture.html`](diagrams/system-architecture.architecture.html)).
+**Stage 5B.1 (Physical PostgreSQL Relational Schema & Prisma Data Model)** is complete and approved. The repository contains the canonical Relational Schema Specification ([`docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`](architecture/04-RELATIONAL-DATABASE-SCHEMA.md)), authoritative Prisma Schema ([`docs/architecture/database/schema.prisma`](architecture/database/schema.prisma)), PostgreSQL/PostGIS Constraints and Triggers ([`docs/architecture/database/postgres-constraints.sql`](architecture/database/postgres-constraints.sql)), 4 new Architecture Decision Records ([`ADR-007`](decisions/architecture/ADR-007-identifier-strategy.md) through [`ADR-010`](decisions/architecture/ADR-010-financial-ledger-integrity.md) for decisions `D-075` through `D-078`), and 3 verified Archify visual persistence diagrams (`relational-persistence-model`, `orders-fulfillment-persistence`, `financial-ledgers-persistence`).
 
-The repository is now officially ready for **Stage 5B: Detailed Relational Database Schema & OpenAPI Specification**.
+The repository is now officially ready for **Stage 5B.2: Complete REST/OpenAPI 3.0 Endpoint Contracts & WebSocket Event Catalog (`docs/architecture/05-API-SPECIFICATION.md`)**.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -13,7 +13,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Repository role and contributor routing established in `README.md` and `AGENTS.md`.
 - Project mental model and master planning map established.
 - Product vision approved in `docs/01-PRODUCT-VISION.md`.
-- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-074.
+- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-078.
 - MVP scope reconciled and approved in `docs/02-SCOPE.md`.
 - Explicit MVP non-goals approved in `docs/03-NON-GOALS.md`.
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
@@ -54,6 +54,12 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
   - `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`: Typed `@duggu/client-adapter` layer mediating all Enatega frontend interactions.
   - Accepted Architecture Decision Records (`ADR-001` through `ADR-006`) and recorded formal decisions `D-069` through `D-074`.
   - Authored, validated, delivered, and visually checked Archify Canonical System Architecture Diagram in `docs/diagrams/system-architecture.architecture.html`.
+- Completed and approved **Stage 5B.1 Relational Database Schema & Prisma Data Model**:
+  - `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`: Authoritative physical relational schema specifying 48 tables across 13 core modules + cross-cutting idempotency, data ownership matrix, concurrency models, PII security classifications, and 155-requirement traceability matrix.
+  - `docs/architecture/database/schema.prisma`: Complete, authoritative Prisma ORM representation defining all 48 models, fields, relations, enums, indexes, and PostGIS spatial extensions.
+  - `docs/architecture/database/postgres-constraints.sql`: Reference SQL for PostGIS GiST spatial indexes, partial unique indexes, advanced check constraints (±10% vendor price guardrail, non-negative monetary checks), automated updated_at triggers, and database-level immutability triggers for append-only ledgers.
+  - Accepted Architecture Decision Records (`ADR-007` through `ADR-010`) and recorded formal decisions `D-075` through `D-078` (UUIDv7 IDs, Integer Paise Money, PostgreSQL Native ENUMs, Dual Append-Only Ledgers).
+  - Authored, validated, delivered, and visually checked 3 Archify visual persistence diagrams in `docs/diagrams/` (`relational-persistence-model.architecture.html`, `orders-fulfillment-persistence.architecture.html`, `financial-ledgers-persistence.architecture.html`).
 
 ## Locked MVP Direction
 
@@ -73,7 +79,7 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - permanent order audit history, configuration boundaries for later white-label reuse, and no multi-tenant SaaS requirement;
 - mandatory future GST/invoice compliance specification before production release;
 - no `/enatega` product changes until the formal audit approves the affected area; and
-- owned Modular Monolith backend in TypeScript/NestJS, PostgreSQL 16+ PostGIS database, Prisma ORM, REST OpenAPI + WebSockets, and `@duggu/client-adapter` frontend boundary (D-069 through D-074).
+- owned Modular Monolith backend in TypeScript/NestJS, PostgreSQL 16+ PostGIS database with Prisma ORM, REST OpenAPI + WebSockets, and `@duggu/client-adapter` frontend boundary (D-069 through D-078).
 
 ## Approved Product-Area Specifications
 
@@ -100,13 +106,19 @@ All cross-platform workflows (`docs/workflows/`) are canonical and approved unde
 - `docs/requirements/SET-SETTLEMENTS.md` — Approved (SET-001 through SET-012).
 - `docs/requirements/SUP-SUPPORT-TICKETS.md` — Approved (SUP-001 through SUP-014).
 
-## Architecture Specifications (Stage 5A)
+## Architecture Specifications (Stage 5A & 5B.1)
 
 - `docs/architecture/01-DOMAIN-MODEL.md` — Approved Canonical Domain Model & Aggregate Boundaries.
 - `docs/architecture/02-BACKEND-ARCHITECTURE.md` — Approved Modular Monolith, Module Map & Technology Stack.
 - `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md` — Approved Frontend Client Adapter Boundary.
-- `docs/decisions/architecture/` — Approved ADR-001 through ADR-006 (D-069 through D-074).
+- `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md` — Approved Physical PostgreSQL Relational Schema Specification.
+- `docs/architecture/database/schema.prisma` — Approved Authoritative Prisma Schema (48 models, enums, relations).
+- `docs/architecture/database/postgres-constraints.sql` — Approved PostgreSQL/PostGIS Constraints, Indexes & Immutability Triggers.
+- `docs/decisions/architecture/` — Approved ADR-001 through ADR-010 (D-069 through D-078).
 - `docs/diagrams/system-architecture.architecture.html` — Approved Archify Canonical System Architecture Diagram.
+- `docs/diagrams/relational-persistence-model.architecture.html` — Approved Archify Overall Relational Persistence Model.
+- `docs/diagrams/orders-fulfillment-persistence.architecture.html` — Approved Archify Orders & Fulfillment Persistence Subsystem.
+- `docs/diagrams/financial-ledgers-persistence.architecture.html` — Approved Archify Financial Ledgers Persistence Subsystem.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 
@@ -120,9 +132,8 @@ All cross-platform workflows (`docs/workflows/`) are canonical and approved unde
 
 ## Next Recommended Planning Sequence
 
-1. **Stage 5B — Relational Schema & API Contracts:**
-   - Author `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`: Complete PostgreSQL relational table definitions, fields, data types, primary/foreign keys, indexes, PostGIS spatial columns, JSONB structures, and Prisma schema definitions.
-   - Author `docs/architecture/05-API-SPECIFICATION.md`: Complete RESTful OpenAPI endpoint contracts for all 13 modules, request/response DTO schemas, and WebSocket event specifications.
+1. **Stage 5B.2 — OpenAPI 3.0 REST Endpoints & WebSocket Event Specifications:**
+   - Author `docs/architecture/05-API-SPECIFICATION.md`: Complete RESTful OpenAPI endpoint contracts for all 13 modules, request/response DTO schemas, HTTP status codes, error codes, and WebSocket event specifications (`/ws/v1`).
 
 ## Session Handover Rule
 

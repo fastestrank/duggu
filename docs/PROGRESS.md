@@ -18,9 +18,10 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Explicit MVP non-goals approved in `docs/03-NON-GOALS.md`.
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Buyer product-area specification approved in `docs/product/buyer/01-BUYER-SPEC.md` and linked to canonical requirement catalogs.
-- Draft Vendor, Rider, and Admin product-area specifications created.
-- Draft order, delivery, payment, cancellation/refund, COD reconciliation, and settlements workflows created; the support-ticket workflow is approved under D-068.
-- Actor and workflow drafts validated against D-012 through D-074: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was silently changed.
+- Vendor product-area specification approved in `docs/product/vendor/01-VENDOR-SPEC.md` and linked to canonical requirement catalogs (`CAT`, `ORD`, `DEL`, `SET`, `SUP`, `AUTH`, `CART`).
+- Rider product-area specification approved in `docs/product/rider/01-RIDER-SPEC.md` and linked to canonical requirement catalogs (`DEL`, `COD`, `SET`, `SUP`, `AUTH`, `SVC`, `ORD`).
+- Admin product-area specification approved in `docs/product/admin/01-ADMIN-SPEC.md` and linked to canonical requirement catalogs (`ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`, `CAT`, `SVC`, `AUTH`).
+- Completed and approved canonical **P0 Actor Requirements Closure Audit** in `docs/audits/P0-ACTOR-REQUIREMENT-COVERAGE.md` confirming 100% full requirement coverage for Buyer, Vendor, Rider, and Admin across all 11 requirement catalogs with zero remaining gaps.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
@@ -74,18 +75,16 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - no `/enatega` product changes until the formal audit approves the affected area; and
 - owned Modular Monolith backend in TypeScript/NestJS, PostgreSQL 16+ PostGIS database, Prisma ORM, REST OpenAPI + WebSockets, and `@duggu/client-adapter` frontend boundary (D-069 through D-074).
 
-## Validated Drafts Requiring Requirements and Acceptance Definition
+## Approved Product-Area Specifications
 
-The following documents operationalize accepted policy and have passed foundation-policy validation. They remain drafts until stable requirements, edge cases, acceptance criteria, and QA coverage are defined:
+All four P0 actor product specifications are fully approved, with 100% of their capabilities, boundaries, negative constraints, and exception paths authoritatively mapped to canonical requirement catalogs in `docs/audits/P0-ACTOR-REQUIREMENT-COVERAGE.md`:
 
-- `docs/product/vendor/01-VENDOR-SPEC.md`
-- `docs/product/rider/01-RIDER-SPEC.md`
-- `docs/product/admin/01-ADMIN-SPEC.md`
-- `docs/workflows/order-lifecycle.md`
-- `docs/workflows/delivery-lifecycle.md`
-- `docs/workflows/payment-lifecycle.md`
-- `docs/workflows/cancellation-refund.md`
-- `docs/workflows/cod-reconciliation.md`
+- `docs/product/buyer/01-BUYER-SPEC.md` — Approved (linked to `AUTH`, `SVC`, `CAT`, `CART`, `ORD`, `DEL`, `PAY`, `CAN`, `SUP`).
+- `docs/product/vendor/01-VENDOR-SPEC.md` — Approved (linked to `CAT`, `ORD`, `DEL`, `SET`, `SUP`, `AUTH`, `CAN`, `PAY`).
+- `docs/product/rider/01-RIDER-SPEC.md` — Approved (linked to `DEL`, `COD`, `SET`, `SUP`, `AUTH`, `SVC`, `ORD`).
+- `docs/product/admin/01-ADMIN-SPEC.md` — Approved (linked to `ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`, `CAT`, `SVC`, `AUTH`).
+
+All cross-platform workflows (`docs/workflows/`) are canonical and approved under their respective requirement catalogs.
 
 ## Requirement Catalog Status
 

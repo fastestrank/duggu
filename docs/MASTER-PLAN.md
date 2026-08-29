@@ -268,9 +268,11 @@ Requirement catalogs will use stable IDs such as:
 - VEN-xxx
 - ADM-xxx
 
-Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
+Requirement IDs connect specifications, architecture, testable acceptance criteria, and QA cases.
 
 `docs/requirements/AUTH-AUTHENTICATION.md` (AUTH-001 through AUTH-015), `docs/requirements/SVC-SERVICEABILITY.md` (SVC-001 through SVC-013), `docs/requirements/CAT-CATALOG-DISCOVERY.md` (CAT-001 through CAT-015), `docs/requirements/CART-CART.md` (CART-001 through CART-015), `docs/requirements/ORD-ORDER-LIFECYCLE.md` (ORD-001 through ORD-018), `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` (DEL-001 through DEL-015), `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` (PAY-001 through PAY-019), `docs/requirements/CAN-CANCELLATION-REFUND.md` (CAN-001 through CAN-015), `docs/requirements/COD-COD-RECONCILIATION.md` (COD-001 through COD-011), `docs/requirements/SET-SETTLEMENTS.md` (SET-001 through SET-012), and `docs/requirements/SUP-SUPPORT-TICKETS.md` (SUP-001 through SUP-014) are approved.
+
+The canonical P0 Actor Requirements Closure Audit (`docs/audits/P0-ACTOR-REQUIREMENT-COVERAGE.md`) confirmed that these 11 approved requirement catalogs provide 100% full, testable coverage for all Buyer, Vendor, Rider, and Admin behaviors, boundaries, negative constraints, and exception paths. Dedicated `VEN`, `RID`, and `ADM` catalogs are not required, preventing redundant requirement duplication.
 
 ---
 
@@ -289,24 +291,26 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 2 — Platform Scope
 
-7. Buyer scope — draft created; foundation-policy validation complete
-8. Vendor scope — draft created; foundation-policy validation complete
-9. Rider scope — draft created; foundation-policy validation complete
-10. Admin scope — draft created; foundation-policy validation complete
-11. Shared module inventory
+7. Buyer scope — approved in `docs/product/buyer/01-BUYER-SPEC.md`
+8. Vendor scope — approved in `docs/product/vendor/01-VENDOR-SPEC.md`
+9. Rider scope — approved in `docs/product/rider/01-RIDER-SPEC.md`
+10. Admin scope — approved in `docs/product/admin/01-ADMIN-SPEC.md`
+11. Shared module inventory — completed and audited in `docs/audits/P0-ACTOR-REQUIREMENT-COVERAGE.md`
 
-`docs/02-SCOPE.md` already establishes foundation-level boundaries across all four actors and shared modules. Stage 2 will deepen those into authoritative product-area specifications rather than repeat the same lists.
+All four actor product-area specifications are fully approved and mapped to canonical requirement catalogs.
 
 ### Stage 3 — Core Workflows
 
-12. Order lifecycle — draft created; foundation-policy validation complete
-13. Vendor fulfillment lifecycle — represented in order lifecycle draft; validation complete
-14. Rider delivery lifecycle — draft created; foundation-policy validation complete
-15. Payment lifecycle — draft created; foundation-policy validation complete
-16. Cancellation/refund lifecycle — draft created; foundation-policy validation complete
-17. Commission/settlement lifecycle — draft created; foundation-policy validation complete
-18. COD reconciliation — draft created; foundation-policy validation complete
-19. Support tickets — workflow approved under D-068; SUP-001 through SUP-014 approved
+12. Order lifecycle — approved in `docs/requirements/ORD-ORDER-LIFECYCLE.md`
+13. Vendor fulfillment lifecycle — approved in `docs/requirements/ORD-ORDER-LIFECYCLE.md` & `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`
+14. Rider delivery lifecycle — approved in `docs/requirements/DEL-DELIVERY-LIFECYCLE.md`
+15. Payment lifecycle — approved in `docs/requirements/PAY-PAYMENT-LIFECYCLE.md`
+16. Cancellation & refund — approved in `docs/requirements/CAN-CANCELLATION-REFUND.md`
+17. COD reconciliation — approved in `docs/requirements/COD-COD-RECONCILIATION.md`
+18. Vendor/rider settlements — approved in `docs/requirements/SET-SETTLEMENTS.md`
+19. Support tickets & escalation — approved in `docs/requirements/SUP-SUPPORT-TICKETS.md`
+
+All core cross-platform workflows are canonical and approved under their respective requirement catalogs.
 
 ### Stage 4 — Enatega Audit
 

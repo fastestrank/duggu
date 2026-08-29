@@ -270,7 +270,7 @@ Requirement catalogs will use stable IDs such as:
 
 Requirement IDs should later connect specification, GitHub issues, commits, QA cases, and acceptance criteria.
 
-`docs/requirements/ORD-ORDER-LIFECYCLE.md` (ORD-001 through ORD-018), `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` (DEL-001 through DEL-015), `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` (PAY-001 through PAY-019), `docs/requirements/CAN-CANCELLATION-REFUND.md` (CAN-001 through CAN-015), `docs/requirements/COD-COD-RECONCILIATION.md` (COD-001 through COD-011), `docs/requirements/SET-SETTLEMENTS.md` (SET-001 through SET-012), and `docs/requirements/SUP-SUPPORT-TICKETS.md` (SUP-001 through SUP-014) are approved.
+`docs/requirements/AUTH-AUTHENTICATION.md` (AUTH-001 through AUTH-015), `docs/requirements/SVC-SERVICEABILITY.md` (SVC-001 through SVC-013), `docs/requirements/CAT-CATALOG-DISCOVERY.md` (CAT-001 through CAT-015), `docs/requirements/CART-CART.md` (CART-001 through CART-015), `docs/requirements/ORD-ORDER-LIFECYCLE.md` (ORD-001 through ORD-018), `docs/requirements/DEL-DELIVERY-LIFECYCLE.md` (DEL-001 through DEL-015), `docs/requirements/PAY-PAYMENT-LIFECYCLE.md` (PAY-001 through PAY-019), `docs/requirements/CAN-CANCELLATION-REFUND.md` (CAN-001 through CAN-015), `docs/requirements/COD-COD-RECONCILIATION.md` (COD-001 through COD-011), `docs/requirements/SET-SETTLEMENTS.md` (SET-001 through SET-012), and `docs/requirements/SUP-SUPPORT-TICKETS.md` (SUP-001 through SUP-014) are approved.
 
 ---
 
@@ -335,11 +335,11 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 6 — Requirements and Acceptance
 
-39. Stable requirement IDs — order lifecycle approved (ORD-001 through ORD-018); delivery lifecycle approved (DEL-001 through DEL-015); payment lifecycle approved (PAY-001 through PAY-019); cancellation/refund approved (CAN-001 through CAN-015); COD reconciliation approved (COD-001 through COD-011); settlements approved (SET-001 through SET-012); support tickets approved (SUP-001 through SUP-014)
-40. business rules — ORD, DEL, PAY, CAN, COD, SET, and SUP lifecycle catalogs approved
-41. edge cases — ORD, DEL, PAY, CAN, COD, SET, and SUP edge coverage approved
-42. acceptance criteria — ORD, DEL, PAY, CAN, COD, SET, and SUP testable criteria approved
-43. QA strategy — catalog-level QA coverage approved for ORD, DEL, PAY, CAN, COD, SET, and SUP; broader cross-workflow QA strategy not yet started
+39. Stable requirement IDs — Buyer journey approved (`AUTH-001` through `AUTH-015`, `SVC-001` through `SVC-013`, `CAT-001` through `CAT-015`, `CART-001` through `CART-015`); order lifecycle approved (`ORD-001` through `ORD-018`); delivery lifecycle approved (`DEL-001` through `DEL-015`); payment lifecycle approved (`PAY-001` through `PAY-019`); cancellation/refund approved (`CAN-001` through `CAN-015`); COD reconciliation approved (`COD-001` through `COD-011`); settlements approved (`SET-001` through `SET-012`); support tickets approved (`SUP-001` through `SUP-014`)
+40. business rules — AUTH, SVC, CAT, CART, ORD, DEL, PAY, CAN, COD, SET, and SUP catalogs approved
+41. edge cases — AUTH, SVC, CAT, CART, ORD, DEL, PAY, CAN, COD, SET, and SUP edge coverage approved
+42. acceptance criteria — AUTH, SVC, CAT, CART, ORD, DEL, PAY, CAN, COD, SET, and SUP testable criteria approved
+43. QA strategy — catalog-level QA coverage approved for AUTH, SVC, CAT, CART, ORD, DEL, PAY, CAN, COD, SET, and SUP; broader cross-platform QA strategy not yet started
 
 ### Stage 7 — Estimation and Commercial Packaging
 
@@ -421,13 +421,10 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The 7 lifecycle requirement catalogs (ORD, DEL, PAY, CAN, COD, SET, SUP) and the Cross-Workflow Consistency Audit are approved.
+The 11 core requirement catalogs (`AUTH`, `SVC`, `CAT`, `CART`, `ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`), the Cross-Workflow Consistency Audit, and the Stage 4 Formal Enatega Repository Architecture & Gap Audit are complete and approved.
 
-**Stage 4 (Formal Enatega Repository Architecture & Gap Audit)** is complete and approved in `docs/audits/enatega/ENATEGA-AUDIT.md`, `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, and `docs/audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md`, accompanied by visual architecture specification `docs/diagrams/enatega-architecture-audit.architecture.html`. The upstream repository is pinned to commit `a03c9a9cca21d97c269ca742390b0bea7070a1ca` under the MIT License, 48 functional/component areas have been classified (`REUSE: 11`, `MODIFY: 21`, `REPLACE: 9`, `DISCARD: 7`), and Enatega's legacy backend/MongoDB/GraphQL layer has been strictly decoupled and discarded.
-
-The exact next canonical tasks are:
-1. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
-2. Proceed to owned-backend technical architecture (Stage 5) — specifying Duggu's PostgreSQL relational schema, dispatch matching state machine, dual payment rails, and frontend client adapter layer.
+The exact next canonical task is:
+1. Proceed to owned-backend technical architecture (Stage 5) — specifying Duggu's domain model, PostgreSQL relational schema, dispatch matching state machine, dual payment rails (Razorpay UPI + COD), real-time event infrastructure, and frontend client adapter layer.
 
 Do not begin screen-level implementation inside `/enatega` until the Stage 5 technical architecture and client adapter specifications are authoritative.
 

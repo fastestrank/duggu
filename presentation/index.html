@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duggu — Hyperlocal Food & Grocery Platform | Client Presentation</title>
+  <meta name="description" content="A comprehensive interactive business proposal and platform presentation for Duggu: Hisar's unified food, grocery, and local commerce delivery operating system.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY NAVIGATION BAR
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="#overview" class="brand-logo">
+        <div class="brand-mark">D</div>
+        <div>
+          <span>Duggu</span>
+          <span class="brand-subtitle">Hisar Launch Proposal</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="#overview" class="nav-link active">Overview</a></li>
+          <li><a href="#ecosystem" class="nav-link">Ecosystem</a></li>
+          <li><a href="#products" class="nav-link">Products</a></li>
+          <li><a href="#order-engine" class="nav-link">One Order</a></li>
+          <li><a href="#journey" class="nav-link">Journey</a></li>
+          <li><a href="#engine" class="nav-link">Behind Duggu</a></li>
+          <li><a href="#failures" class="nav-link">Edge Cases</a></li>
+          <li><a href="#cost-breakdown" class="nav-link">Engineering</a></li>
+          <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
+          <li><a href="#expansion" class="nav-link">Scale</a></li>
+          <li><a href="#scope" class="nav-link">Smart MVP</a></li>
+          <li><a href="#investment" class="nav-link">Investment</a></li>
+          <li><a href="#maintenance" class="nav-link">Maintenance</a></li>
+          <li><a href="#team" class="nav-link">Team</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn-tool" id="presentation-mode-btn" title="Toggle Fullscreen Presentation Mode (Hotkey: F)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <span>Present</span>
+        </button>
+        <button class="btn-tool" onclick="window.print()" title="Print or Export to PDF">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          <span>PDF / Print</span>
+        </button>
+        <button class="btn-tool" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
+          <span class="theme-label">🌙 Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SECTION 1: HERO SECTION
+       ======================================================================== -->
+  <section class="section hero" id="overview">
+    <div class="container">
+      <div class="hero-content">
+        <span class="section-tag">High-End Hyperlocal Marketplace</span>
+        <h1 class="hero-title">
+          <span class="hero-title-gradient">Duggu</span>
+        </h1>
+        <p class="hero-subtitle">
+          One unified platform connecting customers, local merchants, delivery partners, and your central operations team in Hisar, Haryana.
+        </p>
+
+        <div class="hero-stats-strip">
+          <div class="hero-stat-item">
+            <div class="hero-stat-dot"></div>
+            <span><strong>4 Integrated Apps</strong> (Customer, Store, Rider, Admin)</span>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-dot"></div>
+            <span><strong>155 Validated Workflows</strong> (Food, Grocery & Hyperlocal)</span>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-dot"></div>
+            <span><strong>Zero Legacy Backend</strong> (100% Owned Operating Engine)</span>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-dot"></div>
+            <span><strong>Hisar MVP Ready</strong> (Expandable to Pan-Haryana)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Device Synchronized Showcase Grid -->
+      <div class="hero-devices-showcase">
+        <!-- Customer App -->
+        <div class="hero-device-card">
+          <span class="hero-device-label">1. Customer App</span>
+          <div class="mockup-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="screen-header-bar">
+                <span>📍 Sector 13, Hisar</span>
+                <span>🛒 ₹340</span>
+              </div>
+              <div class="screen-content-area">
+                <div class="screen-card" style="background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3);">
+                  <strong style="color:var(--brand-primary-light);">Model Town Rasoi</strong>
+                  <p style="font-size:0.65rem;">Special Thali • 20 mins delivery</p>
+                </div>
+                <div class="screen-card">
+                  <strong>Paneer Butter Masala</strong>
+                  <div style="display:flex; justify-content:space-between; margin-top:2px;">
+                    <span>₹260</span>
+                    <span style="color:var(--brand-primary-light); font-weight:700;">+ ADD</span>
+                  </div>
+                </div>
+                <div class="screen-card" style="margin-top:auto; background:var(--brand-primary); text-align:center; color:white; font-weight:700;">
+                  Place Order (₹340)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vendor App -->
+        <div class="hero-device-card">
+          <span class="hero-device-label">2. Vendor App</span>
+          <div class="mockup-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="screen-header-bar" style="background:#1e293b; color:var(--brand-accent);">
+                <span>🔔 NEW ORDER (58s)</span>
+                <span>#1049</span>
+              </div>
+              <div class="screen-content-area">
+                <div class="screen-card" style="border-left: 3px solid var(--brand-accent);">
+                  <strong>1x Paneer Butter Masala</strong>
+                  <p style="font-size:0.65rem;">2x Butter Naan</p>
+                  <p style="font-size:0.65rem; color:var(--text-muted);">Sector 13 • Total: ₹340</p>
+                </div>
+                <div style="display:flex; gap:4px; margin-top:auto;">
+                  <div class="screen-card" style="flex:1; text-align:center; background:#ef4444; color:white; font-weight:700;">Reject</div>
+                  <div class="screen-card" style="flex:2; text-align:center; background:var(--brand-primary); color:white; font-weight:700;">Accept (15m)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rider App -->
+        <div class="hero-device-card">
+          <span class="hero-device-label">3. Rider App</span>
+          <div class="mockup-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="screen-header-bar" style="background:#047857; color:white;">
+                <span>⚡ DELIVERY OFFER</span>
+                <span>₹42 Pay</span>
+              </div>
+              <div class="screen-content-area">
+                <div class="screen-card">
+                  <span style="font-size:0.62rem; color:var(--brand-accent);">PICKUP (1.1 km)</span>
+                  <strong style="display:block;">Model Town Rasoi</strong>
+                </div>
+                <div class="screen-card">
+                  <span style="font-size:0.62rem; color:var(--brand-primary-light);">DROP (2.1 km)</span>
+                  <strong style="display:block;">Sector 13, House #412</strong>
+                </div>
+                <div class="screen-card" style="margin-top:auto; background:var(--brand-accent); text-align:center; color:white; font-weight:700;">
+                  Accept Delivery (49s)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div class="hero-device-card">
+          <span class="hero-device-label">4. Admin Operations Hub</span>
+          <div class="mockup-desktop">
+            <div class="desktop-bar">
+              <div class="desktop-dot"></div>
+              <div class="desktop-dot"></div>
+              <div class="desktop-dot"></div>
+              <span style="font-size:0.65rem; color:var(--text-muted); margin-left:8px;">duggu-admin.hisar.ops</span>
+            </div>
+            <div class="desktop-screen" style="padding:10px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid var(--border-subtle); padding-bottom:4px;">
+                <strong>Hisar Live Ops</strong>
+                <span style="color:var(--brand-primary-light);">● 16 Active Riders</span>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
+                <div class="screen-card"><span>Today GMV</span><strong style="display:block; color:var(--brand-primary-light);">₹84,290</strong></div>
+                <div class="screen-card"><span>Orders</span><strong style="display:block;">218</strong></div>
+                <div class="screen-card"><span>Stores Live</span><strong style="display:block;">24</strong></div>
+              </div>
+              <div class="screen-card" style="font-size:0.62rem; font-family:var(--font-mono);">
+                ORD-1049: Model Town → Sector 13 [Rider Amit En Route]
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 2: INTERACTIVE DUGGU ECOSYSTEM
+       ======================================================================== -->
+  <section class="section" id="ecosystem" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Interactive Architecture</span>
+        <h2>The Duggu Connected Ecosystem</h2>
+        <p>Four powerful front-end applications synchronized around one central business operating engine.</p>
+      </div>
+
+      <div class="ecosystem-container">
+        <!-- Interactive Visual Nodes -->
+        <div class="ecosystem-visual">
+          <svg class="ecosystem-svg-lines" viewBox="0 0 500 500">
+            <line x1="250" y1="250" x2="250" y2="70" stroke="rgba(16,185,129,0.3)" stroke-width="2" stroke-dasharray="4"/>
+            <line x1="250" y1="250" x2="430" y2="250" stroke="rgba(16,185,129,0.3)" stroke-width="2" stroke-dasharray="4"/>
+            <line x1="250" y1="250" x2="250" y2="430" stroke="rgba(16,185,129,0.3)" stroke-width="2" stroke-dasharray="4"/>
+            <line x1="250" y1="250" x2="70" y2="250" stroke="rgba(16,185,129,0.3)" stroke-width="2" stroke-dasharray="4"/>
+          </svg>
+
+          <!-- Center: Duggu Engine -->
+          <div class="ecosystem-center" data-eco="center">
+            <strong>DUGGU</strong>
+            <span>Business Engine</span>
+          </div>
+
+          <!-- Top: Buyer -->
+          <div class="ecosystem-node ecosystem-node-top active" data-eco="buyer">
+            <div class="ecosystem-node-icon">📱</div>
+            <strong>Customer</strong>
+            <span>Android App</span>
+          </div>
+
+          <!-- Right: Vendor -->
+          <div class="ecosystem-node ecosystem-node-right" data-eco="vendor">
+            <div class="ecosystem-node-icon">🏪</div>
+            <strong>Vendor</strong>
+            <span>Merchant App</span>
+          </div>
+
+          <!-- Bottom: Admin -->
+          <div class="ecosystem-node ecosystem-node-bottom" data-eco="admin">
+            <div class="ecosystem-node-icon">🏛️</div>
+            <strong>Admin Ops</strong>
+            <span>Web Platform</span>
+          </div>
+
+          <!-- Left: Rider -->
+          <div class="ecosystem-node ecosystem-node-left" data-eco="rider">
+            <div class="ecosystem-node-icon">🛵</div>
+            <strong>Rider Fleet</strong>
+            <span>Partner App</span>
+          </div>
+        </div>
+
+        <!-- Details Inspector Panel -->
+        <div class="ecosystem-details-panel">
+          <div>
+            <span class="section-tag accent" style="margin-bottom:0.5rem;">Component Inspector</span>
+            <h3 id="eco-detail-title">Buyer Android Application</h3>
+            <p id="eco-detail-desc">
+              Customer touchpoint for store discovery, smart single-store cart, seamless checkout (Online/COD), live GPS tracking, and in-app support.
+            </p>
+          </div>
+
+          <div style="border-top:1px solid var(--border-subtle); padding-top:1.25rem;">
+            <strong style="font-size:0.9rem; color:var(--text-primary); display:block; margin-bottom:0.5rem;">
+              7 Core Sub-Engines Integrated in Duggu:
+            </strong>
+            <div class="ecosystem-engine-chips">
+              <button class="engine-chip active" data-eco="pay">💳 Payments & Escrow</button>
+              <button class="engine-chip" data-eco="dispatch">📡 Real-Time Dispatch</button>
+              <button class="engine-chip" data-eco="cod">💵 COD Cash Reconciliation</button>
+              <button class="engine-chip" data-eco="settle">📊 Weekly Settlements</button>
+              <button class="engine-chip" data-eco="support">🎧 6-State Support Desk</button>
+              <button class="engine-chip" data-eco="reporting">📈 Operational Reporting</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 3: MEET THE 4 PRODUCTS (INTERACTIVE DEVICE SHOWCASES)
+       ======================================================================== -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Interactive Screen Previews</span>
+        <h2>Meet the Duggu Products</h2>
+        <p>Four specialized interfaces designed with zero friction for their respective users in Hisar.</p>
+      </div>
+
+      <div class="product-showcase-box">
+        <!-- Top Tabs -->
+        <div class="product-tabs-bar">
+          <button class="product-tab-btn active" data-product="buyer">
+            📱 Customer Experience
+            <span>Android Mobile App</span>
+          </button>
+          <button class="product-tab-btn" data-product="vendor">
+            🏪 Vendor Experience
+            <span>Merchant Order Tablet/App</span>
+          </button>
+          <button class="product-tab-btn" data-product="rider">
+            🛵 Rider Partner Experience
+            <span>Delivery Android App</span>
+          </button>
+          <button class="product-tab-btn" data-product="admin">
+            🏛️ Admin & Operations
+            <span>Central Web Command Center</span>
+          </button>
+        </div>
+
+        <!-- Viewport Container -->
+        <div class="product-viewport-container">
+          <div style="margin-bottom:1.5rem;">
+            <h3 id="prod-showcase-title">Customer Mobile App</h3>
+            <p id="prod-showcase-subtitle" style="font-size:0.95rem;">Intuitive food and grocery discovery tailored for Hisar residents</p>
+          </div>
+
+          <div class="product-experience-grid">
+            <!-- Screen Picker List -->
+            <div class="screen-selector-list" id="screen-selector-list">
+              <!-- Dynamically rendered by app.js -->
+            </div>
+
+            <!-- Screen Viewer Display -->
+            <div class="screen-viewer-display">
+              <div class="screen-large-mockup">
+                <div class="phone-notch"></div>
+                <div class="screen-mockup-inner">
+                  <div class="screen-header-bar" id="mockup-screen-title">1. Dynamic Home</div>
+                  <div class="screen-content-area" id="mockup-screen-content">
+                    <!-- Live screen representation -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadata Description Panel -->
+              <div class="screen-meta-panel">
+                <span class="badge-preview" style="margin-bottom:0.75rem;">Interactive Specification</span>
+                <h3 id="screen-meta-name">1. Dynamic Home & Categories</h3>
+                <p id="screen-meta-desc">Local banners, curated restaurants, grocery shortcuts, instant delivery zones.</p>
+
+                <div class="screen-meta-specs">
+                  <div class="screen-spec-row">
+                    <span>Business Rule</span>
+                    <strong>Verified Single-Vendor Cart</strong>
+                  </div>
+                  <div class="screen-spec-row">
+                    <span>Hisar Operational Data</span>
+                    <strong id="screen-meta-spec">Location: Sector 13 • Fast filters</strong>
+                  </div>
+                  <div class="screen-spec-row">
+                    <span>Architecture Gate</span>
+                    <strong>Protected via Client Adapter</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 4: THE ANCHOR EXPERIENCE — "WHAT HAPPENS ON 'PLACE ORDER'?"
+       ======================================================================== -->
+  <section class="section" id="order-engine">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag accent">The Core Engine in Action</span>
+        <h2>What Happens When a Customer Taps “Place Order”?</h2>
+        <p>The customer experiences one instant tap. Duggu coordinates a 15-stage operational symphony behind the scenes.</p>
+      </div>
+
+      <div class="orchestration-box">
+        <div class="order-btn-hero-wrap">
+          <button class="btn-place-order-interactive" id="btn-place-order-trigger">
+            <span>⚡ TAP TO SIMULATE: [ PLACE ORDER — ₹340 ]</span>
+          </button>
+          <p style="margin: 0.75rem auto 0 auto; font-size:0.85rem; color:var(--text-muted);">
+            Watch how orders, money, vendors, riders, and financial ledgers coordinate in real time.
+          </p>
+        </div>
+
+        <div class="orchestration-stepper-container">
+          <!-- Left: Steps Timeline -->
+          <div class="orchestration-steps-timeline" id="orch-steps-list">
+            <!-- Rendered by app.js -->
+          </div>
+
+          <!-- Right: Live Visual State Box -->
+          <div class="orchestration-live-visual">
+            <div class="orch-icon-large" id="orch-visual-icon">📱</div>
+            <span class="section-tag" id="orch-visual-badge" style="margin-bottom:0.5rem;">Buyer App</span>
+            <h3 id="orch-visual-title" style="margin-bottom:0.5rem;">1. Customer Taps 'Place Order'</h3>
+            <p id="orch-visual-desc" style="font-size:0.9rem; max-width:400px; margin-bottom:1.5rem;">
+              Customer in Sector 13, Hisar submits cart containing Paneer Butter Masala and Butter Naan.
+            </p>
+            <div class="screen-card" style="width:100%; max-width:400px; font-family:var(--font-mono); font-size:0.75rem; text-align:left; background:#060911; border-color:var(--brand-primary-light);" id="orch-visual-console">
+              Verifying customer location within Hisar operational geofence boundary...
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:2.5rem; border-top:1px solid var(--border-subtle); padding-top:1.5rem;">
+          <h4 style="color:var(--brand-primary-light); font-size:1.15rem;">
+            “The customer sees one button. Duggu coordinates your entire company behind it.”
+          </h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 5: CUSTOMER JOURNEY (7 VISUAL STEPS)
+       ======================================================================== -->
+  <section class="section" id="journey" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Frictionless Experience</span>
+        <h2>The 7-Step Customer Journey</h2>
+        <p>Designed for speed, clarity, and zero customer confusion in local markets.</p>
+      </div>
+
+      <div class="journey-grid">
+        <div class="journey-card">
+          <div class="journey-step-tag">STEP 01</div>
+          <h3>Where are you?</h3>
+          <p>Instant GPS location verification confirms delivery reachability across Sector 13, PLA, Urban Estate, or Model Town before browsing.</p>
+        </div>
+
+        <div class="journey-card">
+          <div class="journey-step-tag">STEP 02</div>
+          <h3>What do you want?</h3>
+          <p>Discover top-rated Hisar restaurants, sweet shops, daily bakeries, and essential grocery stores with smart filters and dish search.</p>
+        </div>
+
+        <div class="journey-card">
+          <div class="journey-step-tag">STEP 03</div>
+          <h3>Build your order</h3>
+          <p>Select portion sizes, spice preferences, and add-ons with single-vendor cart clarity and transparent price breakdowns.</p>
+        </div>
+
+        <div class="journey-card">
+          <div class="journey-step-tag">STEP 04</div>
+          <h3>Pay securely or COD</h3>
+          <p>Choose instant UPI / cards via trusted gateways with escrow safety or select Cash on Delivery with verified cash limits.</p>
+        </div>
+
+        <div class="journey-card">
+          <div class="journey-step-tag">STEP 05</div>
+          <h3>Vendor prepares</h3>
+          <p>High-priority audio alerts wake the merchant kitchen tablet. Vendor sets estimated preparation timer and packs the order.</p>
+        </div>
+
+        <div class="journey-card">
+          <div class="journey-step-tag">STEP 06</div>
+          <h3>Rider delivers</h3>
+          <p>Nearest Duggu rider claims the 60s offer, navigates to the store, verifies items, and delivers with live battery-efficient GPS tracking.</p>
+        </div>
+
+        <div class="journey-card" style="border-color:var(--brand-primary-light);">
+          <div class="journey-step-tag">STEP 07</div>
+          <h3>Order completed</h3>
+          <p>Customer shares 4-digit secret delivery PIN. Money, rider mileage earnings (₹10+₹2/km), and 1% commission reconcile instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 6: BEHIND DUGGU (15 OPERATIONAL ENGINES)
+       ======================================================================== -->
+  <section class="section" id="engine">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Under the Hood</span>
+        <h2>The Customer Sees an App. The Business Needs an Engine.</h2>
+        <p>Why consumer screens are only 20% of the platform—and why the backend operating engine does the heavy lifting.</p>
+      </div>
+
+      <div class="engine-cards-grid">
+        <div class="engine-card">
+          <div class="engine-card-icon">🔐</div>
+          <strong>Accounts & Security</strong>
+          <p>Fast mobile phone OTP identity with JWT session tokens and instant account suspension controls for fraud prevention.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">📍</div>
+          <strong>Location & Geofencing</strong>
+          <p>High-precision spatial boundaries defining active delivery polygons across Hisar to prevent out-of-zone dispatches.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">🏪</div>
+          <strong>Merchant Catalogs</strong>
+          <p>Admin-governed catalog creation with merchant availability toggles and ±10% price guardrails to protect customer pricing.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">🛒</div>
+          <strong>Smart Cart Constraints</strong>
+          <p>Strict single-store cart rules, minimum order validations, and live price recalculations before checkout handoff.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">⚙️</div>
+          <strong>Order State Orchestration</strong>
+          <p>Immutable state machines ensuring orders transition through strictly valid states without skipping or duplicating stages.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">💳</div>
+          <strong>Escrow & Payment Gateway</strong>
+          <p>Prepaid charge capture, idempotency protection against double-charging, and automated instant refund webhooks.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">📡</div>
+          <strong>Automated Rider Dispatch</strong>
+          <p>Sequential 60-second broadcast offers to nearby riders, automated retries, and seamless fallback to manual Admin control.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">⚡</div>
+          <strong>Real-Time Synchronization</strong>
+          <p>Bi-directional live communication delivering sub-second status changes and GPS coordinates across all 4 applications.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">💵</div>
+          <strong>COD Cash Management</strong>
+          <p>Running liability tracking with a strict ₹1,000 cash threshold, UPI deposit verification, and weekly payout deductions.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">↩️</div>
+          <strong>Cancellation & Refunds</strong>
+          <p>Staged cancellation policies protecting merchant food costs while ensuring immediate automated refunds when appropriate.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">📊</div>
+          <strong>Vendor Settlements</strong>
+          <p>Weekly Monday-to-Sunday ledger calculations deducting 1% launch commission and recording bank UTR transaction references.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">🛵</div>
+          <strong>Rider Mileage Accounting</strong>
+          <p>Transparent weekly delivery earnings calculation (₹10 base + ₹2/km route distance) and ledger-backed payouts.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">🔔</div>
+          <strong>Multi-Channel Alerts</strong>
+          <p>High-priority push notifications, critical SMS OTP fallbacks, and transactional email confirmations.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">🎧</div>
+          <strong>6-State Support Desk</strong>
+          <p>Structured support ticketing with Normal vs. Urgent SLAs, photo evidence attachments, and role-bounded refund powers.</p>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-card-icon">🏛️</div>
+          <strong>Platform Governance</strong>
+          <p>Central Admin console with audit trails attributing every order change, refund, and override to the exact person or system.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 7: WHY IS THIS MORE THAN "JUST AN APP"?
+       ======================================================================== -->
+  <section class="section" id="why-more" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Business Reality</span>
+        <h2>Why Is This More Than “Just an App”?</h2>
+        <p>A simple app displays a menu. A marketplace operating platform coordinates legal liability, physical logistics, and real money.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-bottom:3.5rem;">
+        <div class="screen-card" style="padding:2rem; background:var(--bg-surface); border-color:var(--border-medium);">
+          <h3 style="color:var(--text-muted); font-size:1.2rem; margin-bottom:1rem;">What the Customer Sees:</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.75rem; color:var(--text-secondary); font-size:0.95rem;">
+            <li>• “A button to order food or groceries”</li>
+            <li>• “A menu with photos and prices”</li>
+            <li>• “A map with a scooter icon moving”</li>
+            <li>• “A payment popup”</li>
+          </ul>
+        </div>
+
+        <div class="screen-card" style="padding:2rem; background:rgba(16,185,129,0.06); border-color:var(--brand-primary-light);">
+          <h3 style="color:var(--brand-primary-light); font-size:1.2rem; margin-bottom:1rem;">What Duggu Must Coordinate 24/7:</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.75rem; color:var(--text-primary); font-size:0.95rem;">
+            <li>✓ Customer identity & delivery geofence validation</li>
+            <li>✓ Merchant acceptance timers & kitchen preparation queues</li>
+            <li>✓ Escrow payment capture & automatic refund webhooks</li>
+            <li>✓ Sequential 60-second broadcast offers to nearby riders</li>
+            <li>✓ Secret customer OTP delivery authentication</li>
+            <li>✓ Cash-on-Delivery liability & ₹1,000 threshold locks</li>
+            <li>✓ Weekly automated commission & mileage ledgers</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- The 7 Critical Questions -->
+      <div class="screen-card" style="padding:2.5rem; background:var(--bg-surface); border-radius:var(--radius-xl);">
+        <h3 style="text-align:center; margin-bottom:1.5rem; font-size:1.35rem;">
+          The 7 Unforgiving Operational Questions Duggu Answers at Every Second
+        </h3>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
+          <div class="screen-card"><strong>1. Who holds the money?</strong><p style="font-size:0.82rem; margin-top:4px;">Is it captured in escrow, with the rider as cash, or credited to the vendor ledger?</p></div>
+          <div class="screen-card"><strong>2. Who currently has custody?</strong><p style="font-size:0.82rem; margin-top:4px;">Is the food in the kitchen, in the rider's bag, or handed to the customer?</p></div>
+          <div class="screen-card"><strong>3. What if the kitchen is closed?</strong><p style="font-size:0.82rem; margin-top:4px;">How does the system prevent customer charges when a store stops taking orders?</p></div>
+          <div class="screen-card"><strong>4. What if the rider goes offline with cash?</strong><p style="font-size:0.82rem; margin-top:4px;">How is COD liability audited and recovered without physical confrontation?</p></div>
+          <div class="screen-card"><strong>5. What if 1 item is missing?</strong><p style="font-size:0.82rem; margin-top:4px;">Can the system refund ₹60 for butter without cancelling the entire ₹340 order?</p></div>
+          <div class="screen-card"><strong>6. How are vendors paid fairly?</strong><p style="font-size:0.82rem; margin-top:4px;">Is commission (1%) calculated automatically with immutable bank UTR records?</p></div>
+          <div class="screen-card"><strong>7. Who handles customer complaints?</strong><p style="font-size:0.82rem; margin-top:4px;">Are personal phone numbers protected through a central 6-state support desk?</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 8: FAILURE & EXCEPTION SIMULATOR
+       ======================================================================== -->
+  <section class="section" id="failures">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag accent">Resilient Engineering</span>
+        <h2>When Things Go Wrong: Exception Simulator</h2>
+        <p>Good software is not designed for when everything goes right—it is engineered for when things go wrong.</p>
+      </div>
+
+      <div class="failure-sim-box">
+        <div class="failure-menu-list" id="failure-menu-list">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <div class="failure-resolution-display">
+          <div class="failure-res-header">
+            <span class="section-tag accent" style="margin-bottom:0.5rem;">Simulated Real-World Case</span>
+            <h4 id="failure-display-title">1. Customer Paid Online, But App Crashed</h4>
+            <p id="failure-display-problem" style="font-size:0.92rem; color:var(--text-secondary);">
+              The customer's bank account was debited ₹340, but their phone died before order confirmation.
+            </p>
+          </div>
+
+          <div class="solution-box">
+            <strong id="failure-display-solution">Escrow Protection & Auto-Recovery</strong>
+            <p id="failure-display-resolution">
+              The payment gateway webhook confirms the capture to Duggu backend. The backend matches the idempotency token, confirms Order ORD-1049, and sends an immediate SMS confirmation with tracking link. Zero double-charges, zero lost money.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 9: WHY DEVELOPMENT COSTS WHAT IT COSTS
+       ======================================================================== -->
+  <section class="section" id="cost-breakdown" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Value Transparency</span>
+        <h2>Why Development Costs What It Costs</h2>
+        <p>You are investing in an owned commercial operating system—not just a set of mobile screens.</p>
+      </div>
+
+      <div class="cost-breakdown-grid">
+        <div class="cost-card">
+          <div class="cost-card-icon">🎨</div>
+          <h3>1. Product Design & UI/UX</h3>
+          <p>Crafting high-contrast, frictionless Android and web interfaces tailored for local customers, fast-paced kitchens, and on-road riders.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">📱</div>
+          <h3>2. Three Native Android Apps</h3>
+          <p>Building 3 separate mobile products (Customer, Merchant, Rider) with audio alerts, GPS background telemetry, and offline recovery.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">🏛️</div>
+          <h3>3. Enterprise Web Admin Hub</h3>
+          <p>The command center with live dispatch monitoring, merchant catalog approvals, COD reconciliation desks, and weekly settlement batching.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">⚙️</div>
+          <h3>4. Modular Business Engine</h3>
+          <p>13 encapsulated domain modules managing state machines, single-store cart rules, geofence polygons, and immutable audit trails.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">🔌</div>
+          <h3>5. Third-Party Integrations</h3>
+          <p>Wiring Razorpay/Cashfree payment gateways, MSG91/Twilio OTP SMS services, Google Maps Platform routing, and push notification relays.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">🛡️</div>
+          <h3>6. Security & Fraud Protection</h3>
+          <p>OTP verification, protected customer phone numbers, ±10% merchant price change guardrails, and ledger immutability triggers.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">🧪</div>
+          <h3>7. Comprehensive QA & Testing</h3>
+          <p>Validating 155 requirement scenarios, payment crash recoveries, network drop simulations, and multi-actor live concurrency.</p>
+        </div>
+
+        <div class="cost-card">
+          <div class="cost-card-icon">☁️</div>
+          <h3>8. Cloud Infrastructure & PostGIS</h3>
+          <p>Provisioning PostgreSQL 16 relational database with PostGIS spatial indexing, Redis job queues, and automated backup routines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 10: DEVELOPMENT ROADMAP
+       ======================================================================== -->
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Project Execution</span>
+        <h2>Development Roadmap & Milestones</h2>
+        <p>A structured, dependency-led execution plan from approved architecture to live launch in Hisar.</p>
+      </div>
+
+      <div class="roadmap-timeline">
+        <!-- Milestone 1 -->
+        <div class="roadmap-node completed">
+          <div class="roadmap-dot">✓</div>
+          <div class="roadmap-card">
+            <div class="roadmap-card-header">
+              <h3>Phase 1–5: Product Vision & Architecture Foundation</h3>
+              <span class="roadmap-status-tag done">COMPLETED</span>
+            </div>
+            <p>Approved 155 canonical P0 requirements across 11 lifecycle catalogs, physical 48-table relational schema, 103 REST API contracts, and decoupled frontend audit.</p>
+          </div>
+        </div>
+
+        <!-- Milestone 2 -->
+        <div class="roadmap-node current">
+          <div class="roadmap-dot">6</div>
+          <div class="roadmap-card">
+            <div class="roadmap-card-header">
+              <h3>Phase 6: Core Engine & App Implementation</h3>
+              <span class="roadmap-status-tag active">CURRENT STAGE</span>
+            </div>
+            <p>Building the TypeScript/NestJS backend modular monolith, client adapter integration layer, and adapting the 3 Android applications and Web Admin portal.</p>
+          </div>
+        </div>
+
+        <!-- Milestone 3 -->
+        <div class="roadmap-node">
+          <div class="roadmap-dot">7</div>
+          <div class="roadmap-card">
+            <div class="roadmap-card-header">
+              <h3>Phase 7: End-to-End Testing & Chaos Simulation</h3>
+              <span class="roadmap-status-tag" style="background:var(--bg-surface-raised); color:var(--text-muted);">UPCOMING</span>
+            </div>
+            <p>Simulating 500+ concurrent order cycles, payment edge cases, rider assignment timeouts, COD cash remittances, and weekly settlement batch runs.</p>
+          </div>
+        </div>
+
+        <!-- Milestone 4 -->
+        <div class="roadmap-node">
+          <div class="roadmap-dot">8</div>
+          <div class="roadmap-card">
+            <div class="roadmap-card-header">
+              <h3>Phase 8: Hisar Pilot & Commercial Launch</h3>
+              <span class="roadmap-status-tag" style="background:var(--bg-surface-raised); color:var(--text-muted);">UPCOMING</span>
+            </div>
+            <p>Onboarding initial 20+ curated Hisar restaurants and grocery stores, training the rider delivery fleet, and opening service in Sector 13 and Model Town.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 11: BUILT FOR HISAR, READY TO SCALE
+       ======================================================================== -->
+  <section class="section" id="expansion" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Regional Growth</span>
+        <h2>Built for Hisar, Ready to Scale Across Haryana</h2>
+        <p>Launch with confidence in one city without overpaying for enterprise complexity—scale to new cities with zero code rewrites.</p>
+      </div>
+
+      <div class="expansion-map-box">
+        <!-- Interactive Map Visual -->
+        <div class="haryana-map-visual">
+          <div class="city-pin hisar pin-hisar selected" data-city="hisar">
+            <div class="pin-dot"></div>
+            <span class="pin-label">★ Hisar (Launch)</span>
+          </div>
+
+          <div class="city-pin pin-hansi" data-city="hansi">
+            <div class="pin-dot"></div>
+            <span class="pin-label">Hansi</span>
+          </div>
+
+          <div class="city-pin pin-sirsa" data-city="sirsa">
+            <div class="pin-dot"></div>
+            <span class="pin-label">Sirsa</span>
+          </div>
+
+          <div class="city-pin pin-rohtak" data-city="rohtak">
+            <div class="pin-dot"></div>
+            <span class="pin-label">Rohtak</span>
+          </div>
+        </div>
+
+        <!-- Map Info Display -->
+        <div>
+          <span class="section-tag accent" style="margin-bottom:0.5rem;">Expansion Readiness</span>
+          <h3 id="map-city-name">Hisar, Haryana (Launch Hub)</h3>
+          <p id="map-city-desc" style="margin-bottom:1rem;">
+            Primary launch city: Curated restaurants, grocery stores, and Duggu rider fleet across Sector 13, Model Town, PLA, and Urban Estate II.
+          </p>
+          <div class="screen-card" style="background:var(--bg-surface); border-color:var(--border-medium);">
+            <strong style="color:var(--brand-primary-light); font-size:0.88rem;">Market Capacity:</strong>
+            <p id="map-city-stats" style="font-size:0.82rem; font-family:var(--font-mono); margin-top:4px;">
+              Population: ~350,000 • Launch Radius: 7.5 km • Ready for Pilot
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 12: SMART MVP — WHAT WE INTENTIONALLY EXCLUDE IN V1
+       ======================================================================== -->
+  <section class="section" id="scope">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Pragmatic Strategy</span>
+        <h2>What We Intentionally Exclude in V1 (And Why)</h2>
+        <p>Smart founders avoid boiling the ocean. These strategic exclusions save ₹ lakhs and 4+ months of development time.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;">
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:#fca5a5; display:block; margin-bottom:0.4rem;">❌ Dark-Store Warehouses & Picking Staff</strong>
+          <p style="font-size:0.85rem;"><strong>Why Excluded:</strong> High capital expenditure. In V1, existing local merchants pack their own food and groceries.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:#fca5a5; display:block; margin-bottom:0.4rem;">❌ Complex Multi-Store Basket Checkout</strong>
+          <p style="font-size:0.85rem;"><strong>Why Excluded:</strong> Multi-store pickups cause cold food and rider delays. V1 uses clean single-merchant ordering.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:#fca5a5; display:block; margin-bottom:0.4rem;">❌ AI Predictive Dispatch & Batching</strong>
+          <p style="font-size:0.85rem;"><strong>Why Excluded:</strong> Unnecessary at initial launch volume. Automated nearest-rider dispatch is faster and highly reliable.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:#fca5a5; display:block; margin-bottom:0.4rem;">❌ Native iOS Apps at Day 1</strong>
+          <p style="font-size:0.85rem;"><strong>Why Excluded:</strong> 95%+ of target customers and 100% of riders in Hisar use Android. iOS is planned for Phase 2 growth.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 13: DEVELOPMENT VS. OPERATING COST
+       ======================================================================== -->
+  <section class="section" id="cost-comparison" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Financial Clarity</span>
+        <h2>One-Time Build vs. Ongoing Operating Costs</h2>
+        <p>Clear distinction between what you invest to create the platform versus what it costs to keep it running.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
+        <div class="screen-card" style="padding:2rem; background:var(--bg-surface);">
+          <h3 style="color:var(--brand-primary-light); font-size:1.25rem; margin-bottom:0.75rem;">1. One-Time Product Build</h3>
+          <p style="font-size:0.88rem; margin-bottom:1.25rem;">Capital investment to design, engineer, test, and deploy the Duggu platform.</p>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.6rem; font-size:0.88rem; color:var(--text-secondary);">
+            <li>✓ 3 Android Mobile Applications (Customer, Vendor, Rider)</li>
+            <li>✓ Central Operations Web Admin Hub</li>
+            <li>✓ TypeScript / NestJS Backend Operating Engine</li>
+            <li>✓ PostgreSQL 16 Database with PostGIS Geospatial Engine</li>
+            <li>✓ Payment & SMS Gateway Integration</li>
+            <li>✓ End-to-End Quality Assurance & Launch Deployment</li>
+          </ul>
+        </div>
+
+        <div class="screen-card" style="padding:2rem; background:var(--bg-surface);">
+          <h3 style="color:var(--brand-accent); font-size:1.25rem; margin-bottom:0.75rem;">2. Monthly Operating Expenses</h3>
+          <p style="font-size:0.88rem; margin-bottom:1.25rem;">Third-party cloud infrastructure and transactional fees based on order volume.</p>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.6rem; font-size:0.88rem; color:var(--text-secondary);">
+            <li>• Cloud Server & Database Hosting (AWS / DigitalOcean)</li>
+            <li>• SMS / OTP Verification Gateway (MSG91 / Twilio)</li>
+            <li>• Google Maps API Usage (Routing & Geocoding)</li>
+            <li>• Payment Gateway Processing Fees (Razorpay / Cashfree)</li>
+            <li>• Apple / Google Developer Account Subscriptions</li>
+            <li>• Routine Software Maintenance & Monitoring SLA</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 14: MAINTENANCE & ONGOING OPERATIONS
+       ======================================================================== -->
+  <section class="section" id="maintenance">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Long-Term Reliability</span>
+        <h2>Launch Is the Beginning of Operations</h2>
+        <p>“Software is like a commercial delivery vehicle: once it takes to the road, it requires routine maintenance to stay roadworthy.”</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1.25rem;">
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light); display:block; margin-bottom:0.4rem;">📱 Android OS Updates</strong>
+          <p style="font-size:0.85rem;">Google regularly updates Android permissions and background battery rules. Maintenance ensures apps stay compliant on Google Play.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light); display:block; margin-bottom:0.4rem;">💳 Payment & Map API Upgrades</strong>
+          <p style="font-size:0.85rem;">Payment gateways and Google Maps update their APIs. Maintenance keeps webhooks and routing protocols up to date.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light); display:block; margin-bottom:0.4rem;">🛡️ Security & Patch Management</strong>
+          <p style="font-size:0.85rem;">Proactive security patches, automated database backups, SSL renewals, and vulnerability monitoring to protect client money.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light); display:block; margin-bottom:0.4rem;">⚡ Performance Optimization</strong>
+          <p style="font-size:0.85rem;">Fine-tuning database spatial indexes as order volume grows in Hisar to keep app response times under 200 milliseconds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 15: TEAM REQUIRED AFTER LAUNCH
+       ======================================================================== -->
+  <section class="section" id="team" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Human Operations</span>
+        <h2>Team Required to Run Duggu</h2>
+        <p>You do not need to hire expensive in-house software engineers from Day 1.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
+        <div class="screen-card" style="padding:2rem; background:var(--bg-surface);">
+          <span class="section-tag" style="margin-bottom:0.75rem;">Phase 1: Lean Launch Team (Hisar)</span>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.75rem; font-size:0.9rem; color:var(--text-primary); margin-top:1rem;">
+            <li><strong>1. Business Owner / General Manager:</strong> Overall strategy & commercials.</li>
+            <li><strong>2. Operations & Dispatch Lead:</strong> Monitors live admin dashboard & rider assignments.</li>
+            <li><strong>3. Merchant Onboarding Specialist:</strong> Signs up local restaurants & takes food photos.</li>
+            <li><strong>4. Customer Support Agent:</strong> Handles missing item tickets & delivery queries.</li>
+            <li><strong>5. Technology Partner (Outsourced SLA):</strong> Manages cloud hosting, backups & maintenance.</li>
+          </ul>
+        </div>
+
+        <div class="screen-card" style="padding:2rem; background:var(--bg-surface);">
+          <span class="section-tag accent" style="margin-bottom:0.75rem;">Phase 2: Growing Multi-City Structure</span>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.75rem; font-size:0.9rem; color:var(--text-secondary); margin-top:1rem;">
+            <li><strong>• City Operations Managers:</strong> Dedicated leads for Hansi, Sirsa, Rohtak.</li>
+            <li><strong>• In-House Technology Lead:</strong> Oversees feature additions and API scaling.</li>
+            <li><strong>• Finance & Reconciliation Officer:</strong> Audits weekly Monday settlements.</li>
+            <li><strong>• Growth & Digital Marketing Team:</strong> Manages local promotions and ad spend.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 16: TOTAL CLIENT ASSET OWNERSHIP
+       ======================================================================== -->
+  <section class="section" id="ownership">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Your Intellectual Property</span>
+        <h2>What Does the Client Own 100%?</h2>
+        <p>No proprietary lock-ins. You own the complete platform, source code, and commercial data.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1.25rem;">
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light);">1. Complete Source Code</strong>
+          <p style="font-size:0.85rem; margin-top:4px;">100% full repository rights to all 3 Android apps, Web Admin frontend, and NestJS backend monolith.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light);">2. Database & Data Architecture</strong>
+          <p style="font-size:0.85rem; margin-top:4px;">Full ownership of your PostgreSQL relational schema, merchant records, customer lists, and financial ledgers.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light);">3. Cloud Deployment Assets</strong>
+          <p style="font-size:0.85rem; margin-top:4px;">Docker containers, CI/CD deployment scripts, and cloud server configurations deployed to your own AWS accounts.</p>
+        </div>
+
+        <div class="screen-card" style="padding:1.5rem; background:var(--bg-surface);">
+          <strong style="color:var(--brand-primary-light);">4. Design & Brand Assets</strong>
+          <p style="font-size:0.85rem; margin-top:4px;">UI/UX components, Figma mockups, brand assets, app store icons, and comprehensive specification manuals.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 17: INVESTMENT SECTION
+       ======================================================================== -->
+  <section class="section" id="investment" style="background: rgba(15, 23, 42, 0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag accent">Commercial Proposal</span>
+        <h2>Platform Investment Framework</h2>
+        <p>Transparent, milestone-based investment structure for developing and launching Duggu.</p>
+      </div>
+
+      <div class="investment-grid">
+        <!-- Card 1 -->
+        <div class="investment-card featured">
+          <h3>Core Platform Development</h3>
+          <span class="investment-type">One-Time Milestone Investment</span>
+          <div class="investment-price-box">
+            ₹ [To be finalized]
+            <span>/ Fixed Bid</span>
+          </div>
+          <ul class="investment-features-list">
+            <li>3 Android Mobile Apps (Buyer, Vendor, Rider)</li>
+            <li>Central Web Operations Admin Platform</li>
+            <li>Complete NestJS Backend Monolith</li>
+            <li>PostgreSQL 16 & PostGIS Database Engine</li>
+            <li>Payment & SMS Gateway Integration</li>
+            <li>155 Validated P0 Business Workflows</li>
+            <li>Full Source Code & IP Handover</li>
+          </ul>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="investment-card">
+          <h3>Third-Party Setup & Accounts</h3>
+          <span class="investment-type">Initial Setup & Direct Vendor Fees</span>
+          <div class="investment-price-box">
+            ₹ [To be finalized]
+            <span>/ Direct Pass-Through</span>
+          </div>
+          <ul class="investment-features-list">
+            <li>Google Play Developer Account ($25 one-time)</li>
+            <li>Razorpay / Cashfree Merchant KYC</li>
+            <li>MSG91 / SMS Gateway DLT Registration</li>
+            <li>Domain, SSL & DNS Configuration</li>
+          </ul>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="investment-card">
+          <h3>Cloud Server Infrastructure</h3>
+          <span class="investment-type">Monthly Usage-Based Hosting</span>
+          <div class="investment-price-box">
+            ₹ [To be finalized]
+            <span>/ Month (Est. ₹3k–₹7k)</span>
+          </div>
+          <ul class="investment-features-list">
+            <li>AWS / DigitalOcean Cloud Server</li>
+            <li>Managed PostgreSQL Database</li>
+            <li>Redis BullMQ Job Queue Service</li>
+            <li>Automated Daily Backup Storage</li>
+          </ul>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="investment-card">
+          <h3>Maintenance & Support SLA</h3>
+          <span class="investment-type">Optional Monthly Support Retainer</span>
+          <div class="investment-price-box">
+            ₹ [To be finalized]
+            <span>/ Month</span>
+          </div>
+          <ul class="investment-features-list">
+            <li>Uptime & Health Monitoring (24/7)</li>
+            <li>Android OS Compatibility Updates</li>
+            <li>Payment API & Webhook Maintenance</li>
+            <li>Monthly Performance & Security Audits</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 18: EXECUTIVE FAQ (21 BUSINESS QUESTIONS)
+       ======================================================================== -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Executive FAQ</span>
+        <h2>Frequently Asked Business Questions</h2>
+        <p>Everything a founder needs to know before embarking on building Duggu.</p>
+      </div>
+
+      <div class="faq-list">
+        <!-- Q1 -->
+        <div class="faq-item active">
+          <button class="faq-question-btn">
+            <span>1. How long will full development take?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Because all 155 requirement workflows, physical database schemas, and API contracts are already 100% specified, development is estimated at 8 to 12 weeks for a production-ready Hisar launch.</p>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>2. Can we launch only in Hisar with one delivery zone first?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Yes. Duggu's PostGIS spatial engine allows you to activate a single geofence (e.g. Sector 13 and Model Town) and expand to PLA and Urban Estate as your rider fleet grows.</p>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>3. Who owns the software and intellectual property?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>You do 100%. Upon commercial completion, the complete source code, database design, admin portal, and branding assets belong entirely to your company.</p>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>4. Can another development company maintain Duggu in the future?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Yes. Duggu is built on standard industry technologies (TypeScript, NestJS, PostgreSQL, React Native) with OpenAPI documentation. Any professional engineering team can read and maintain it easily.</p>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>5. How much will cloud hosting and servers cost per month?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>For the initial Hisar launch (up to 500 orders/day), cloud servers on AWS or DigitalOcean typically range between ₹3,500 to ₹7,000 per month.</p>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>6. What third-party fees will we incur?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Standard third-party services include SMS/OTP gateways (e.g., MSG91 ~15-20 paise/SMS), Google Maps API (free tier covers initial thousands of requests), and payment gateways (~1.8-2% per online transaction).</p>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>7. Do we need full-time software developers on our payroll from Day 1?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>No. You only need operational staff (operations manager, support agent, merchant onboarding). Technical maintenance and server monitoring can be managed via an outsourced SLA retainer.</p>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>8. How are merchant partners paid their earnings?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Duggu automatically calculates net earnings every Monday (Gross sales minus 1% launch commission). The Admin reviews the ledger and executes direct bank transfers, recording the UTR reference.</p>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>9. How does Cash-on-Delivery (COD) reconciliation work?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>When a rider collects cash, customer OTP proof records the liability against the rider. If unremitted cash exceeds ₹1,000, new dispatches pause until the rider remits funds via UPI or bank deposit.</p>
+          </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>10. How are customer refunds processed when something goes wrong?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Pre-acceptance customer cancellations or vendor timeouts automatically trigger 100% payment refunds back to the customer's source account via payment gateway webhooks.</p>
+          </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>11. Can Duggu easily expand to other Haryana cities like Hansi or Sirsa?</span>
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer-content">
+            <p>Yes. The platform is designed from the ground up to support multiple city geofences. Expanding to a new town simply requires drawing a new service zone on the admin map and onboarding local merchants.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="brand-logo" style="margin-bottom:0.75rem;">
+            <div class="brand-mark">D</div>
+            <span>Duggu Platform</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--text-muted); max-width:350px;">
+            The unified hyperlocal operating system connecting local businesses, delivery fleets, and customers in Hisar, Haryana.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul class="footer-links">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#ecosystem">Ecosystem</a></li>
+            <li><a href="#products">4 Products</a></li>
+            <li><a href="#order-engine">Order Simulator</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Engineering</h4>
+          <ul class="footer-links">
+            <li><a href="#engine">Behind Duggu</a></li>
+            <li><a href="#failures">Edge Cases</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+            <li><a href="#scope">Smart MVP</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Commercials</h4>
+          <ul class="footer-links">
+            <li><a href="#investment">Investment</a></li>
+            <li><a href="#maintenance">Maintenance</a></li>
+            <li><a href="#team">Team Structure</a></li>
+            <li><a href="#ownership">IP Ownership</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Duggu Hyperlocal Technologies • Proprietary Client Presentation</span>
+        <span>Repository: <a href="https://github.com/fastestrank/duggu" target="_blank" style="color:var(--brand-primary-light);">fastestrank/duggu</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       PRESENTATION MODE CONTROLS HUD (Appears when Fullscreen)
+       ======================================================================== -->
+  <div class="presentation-controls-hud" id="presentation-hud" style="display:none;">
+    <button class="hud-btn" id="hud-prev-btn" title="Previous Slide (← / Up)">&larr;</button>
+    <span class="hud-slide-count" id="hud-slide-count">1 / 18</span>
+    <button class="hud-btn" id="hud-next-btn" title="Next Slide (→ / Space)">&rarr;</button>
+    <button class="hud-btn" id="hud-exit-btn" title="Exit Presentation (Esc)" style="background:#ef4444;">&times;</button>
+  </div>
+
+  <!-- ========================================================================
+       SCREENSHOT LIGHTBOX MODAL (Appears when clicking screenshot)
+       ======================================================================== -->
+  <div class="screenshot-lightbox-modal" id="screenshot-lightbox-modal">
+    <div class="lightbox-content-box">
+      <div class="lightbox-header">
+        <h3 id="lightbox-title-el" style="font-size:1.15rem; color:var(--text-primary);">Screenshot Preview</h3>
+        <button class="btn-tool" onclick="closeScreenshotLightbox()" style="background:#ef4444; color:white; font-weight:700;">&times; Close</button>
+      </div>
+      <div class="lightbox-body">
+        <img src="" alt="Screenshot Full View" class="lightbox-image-preview" id="lightbox-img-el">
+      </div>
+    </div>
+  </div>
+
+  <!-- Master JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -31,7 +31,7 @@ All 21 pairwise lifecycle intersections have been systematically inspected, vali
 
 ## 2. Documents Reviewed & Hierarchy of Authority
 
-The audit reviewed the entire repository specification corpus against the source of truth rules defined in [`AGENTS.md`](file:///Users/jatinbhutani/GitHub/duggu/AGENTS.md) and [`docs/MASTER-PLAN.md`](file:///Users/jatinbhutani/GitHub/duggu/docs/MASTER-PLAN.md):
+The audit reviewed the entire repository specification corpus against the source of truth rules defined in [`AGENTS.md`](../../AGENTS.md) and [`docs/MASTER-PLAN.md`](../MASTER-PLAN.md):
 
 ```text
                                  ┌───────────────────────────┐
@@ -86,8 +86,8 @@ The seven lifecycles interact through explicit state handoffs, decoupled sub-pro
 
 ### Visual Architecture
 The cross-lifecycle orchestration model is formally rendered and verified in the companion Archify diagram:
-- **Interactive Visual Artifact:** [`docs/diagrams/cross-lifecycle-orchestration.workflow.html`](file:///Users/jatinbhutani/GitHub/duggu/docs/diagrams/cross-lifecycle-orchestration.workflow.html)
-- **Authoritative JSON Specification:** [`docs/diagrams/cross-lifecycle-orchestration.workflow.json`](file:///Users/jatinbhutani/GitHub/duggu/docs/diagrams/cross-lifecycle-orchestration.workflow.json)
+- **Interactive Visual Artifact:** [`docs/diagrams/cross-lifecycle-orchestration.workflow.html`](../diagrams/cross-lifecycle-orchestration.workflow.html)
+- **Authoritative JSON Specification:** [`docs/diagrams/cross-lifecycle-orchestration.workflow.json`](../diagrams/cross-lifecycle-orchestration.workflow.json)
 
 ### End-to-End Orchestration Trace
 

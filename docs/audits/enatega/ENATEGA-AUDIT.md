@@ -37,7 +37,7 @@ The codebase has been pinned, dependencies and licensing (MIT) have been cleared
 - **Pinned Commit SHA:** `a03c9a9cca21d97c269ca742390b0bea7070a1ca`
 - **Release Version / Tag Reference:** Compatible with `v2.0.11` / `main`
 - **License:** MIT License (100% commercially permissive, zero copyleft obligations)
-- **Local Location:** `/enatega` (Reference documented in [`enatega/UPSTREAM.md`](file:///Users/jatinbhutani/GitHub/duggu/enatega/UPSTREAM.md))
+- **Local Location:** `/enatega` (Reference documented in [`enatega/UPSTREAM.md`](../../../enatega/UPSTREAM.md))
 
 ### Monorepo Application Structure
 ```text
@@ -52,8 +52,8 @@ The codebase has been pinned, dependencies and licensing (MIT) have been cleared
 
 ### Visual Architecture
 The architecture boundary and decoupling model are formally visualized in the companion Archify diagram:
-- **Interactive Visual Artifact:** [`docs/diagrams/enatega-architecture-audit.architecture.html`](file:///Users/jatinbhutani/GitHub/duggu/docs/diagrams/enatega-architecture-audit.architecture.html)
-- **JSON Specification:** [`docs/diagrams/enatega-architecture-audit.architecture.json`](file:///Users/jatinbhutani/GitHub/duggu/docs/diagrams/enatega-architecture-audit.architecture.json)
+- **Interactive Visual Artifact:** [`docs/diagrams/enatega-architecture-audit.architecture.html`](../../diagrams/enatega-architecture-audit.architecture.html)
+- **JSON Specification:** [`docs/diagrams/enatega-architecture-audit.architecture.json`](../../diagrams/enatega-architecture-audit.architecture.json)
 
 ---
 

@@ -72,3 +72,39 @@ PY
 ```
 
 Output: HTML parsed; 24 tabs map to 24 labelled tabpanels; inactive actor and screen panels hidden; no duplicate IDs
+
+## Fix Round 2 — Admin Default and Actor Anchors
+
+Updated only presentation/index.html. The Admin actor tab and Admin Today screen tab are the selected initial controls, and their corresponding tabpanels are the only visible product panels. Today KPIs remain in the visible Admin panel. The stable customer, vendor, rider, and admin anchor IDs now resolve to visible actor targets with data-actor-anchor values; the Vendor, Rider, and Admin tabpanels use dedicated actor-panel-* IDs.
+
+Verification command:
+
+```sh
+python3 - <<'PY'
+from html.parser import HTMLParser
+
+class Parser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.nodes = []
+    def handle_starttag(self, tag, attrs):
+        self.nodes.append((tag, dict(attrs)))
+
+parser = Parser()
+parser.feed(open('presentation/index.html').read())
+ids = {attrs['id']: attrs for _, attrs in parser.nodes if 'id' in attrs}
+tabs = [attrs for _, attrs in parser.nodes if attrs.get('role') == 'tab']
+panels = [attrs for _, attrs in parser.nodes if attrs.get('role') == 'tabpanel']
+assert len(ids) == sum('id' in attrs for _, attrs in parser.nodes)
+assert len(tabs) == len(panels) == 24
+assert all(tab.get('id') and tab.get('aria-controls') in ids and ids[tab['aria-controls']].get('role') == 'tabpanel' and ids[tab['aria-controls']].get('aria-labelledby') == tab['id'] for tab in tabs)
+assert {tab['id'] for tab in tabs if tab.get('aria-selected') == 'true'} == {'actor-tab-admin', 'screen-tab-admin-today'}
+visible = {panel['id'] for panel in panels if 'hidden' not in panel}
+assert visible == {'actor-panel-admin', 'screen-panel-admin-today'}
+assert all(actor in ids and ids[actor].get('data-actor-anchor') == actor and 'hidden' not in ids[actor] for actor in ('customer', 'vendor', 'rider', 'admin'))
+assert all(label in open('presentation/index.html').read() for label in ('Orders', 'GMV', 'Active vendors', 'Active riders', 'Deliveries', 'Failed / cancelled orders', 'Open support tickets'))
+print('HTML parsed; Admin Today is the visible initial panel; four actor anchors are visible; 24 tab mappings and IDs are unique')
+PY
+```
+
+Output: HTML parsed; Admin Today is the visible initial panel; four actor anchors are visible; 24 tab mappings and IDs are unique

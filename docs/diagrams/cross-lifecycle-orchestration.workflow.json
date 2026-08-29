@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Duggu — Cross-Lifecycle Orchestration (ORD · DEL · PAY · CAN · COD · SET · SUP)",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "e2e-order-delivery",
+        "label": "End-to-End Order to Settlement",
+        "focus": ["checkout", "order_engine", "vendor_prep", "dispatch_bus", "delivery_otp", "weekly_settle"],
+        "note": "Primary happy path from checkout authorization to OTP delivery and weekly settlement."
+      },
+      {
+        "id": "cancellation-recovery",
+        "label": "Cancellations & Exception Recovery",
+        "focus": ["order_engine", "cancel_refund", "vendor_prep", "vendor_timeout", "dispatch_bus", "no_rider_cutoff", "support_hub"],
+        "note": "Timeouts, no-rider auto-cancellation at T+15, and role-bounded support escalations."
+      },
+      {
+        "id": "cod-reconciliation-stream",
+        "label": "COD Cash & Dual Ledger",
+        "focus": ["delivery_otp", "cod_ledger", "weekly_settle"],
+        "note": "Running COD cash liability accumulation, ₹1,000 threshold, and weekly settlement recovery."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "buyer", "label": "Buyer & Cart" },
+    { "id": "platform", "label": "Platform Engine" },
+    { "id": "vendor", "label": "Store / Vendor" },
+    { "id": "rider", "label": "Rider Fleet" },
+    { "id": "finance", "label": "Finance & COD" },
+    { "id": "exceptions", "label": "Support & Exceptions", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "p_intake", "label": "1. Order & Pay (PAY/ORD)", "fromCol": 0, "toCol": 1 },
+    { "id": "p_dispatch", "label": "2. Fulfillment & Transit (ORD/DEL)", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "p_settle", "label": "3. Delivery, COD & Settle (COD/SET/SUP)", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "g_intake", "label": "Checkout & Intake", "lane": "buyer", "fromCol": 0, "toCol": 1, "variant": "emphasis" },
+    { "id": "g_dispatch", "label": "Dispatch & Transit", "lane": "rider", "fromCol": 3, "toCol": 4, "variant": "default" },
+    { "id": "g_reconcile", "label": "Ledgers & Support", "lane": "finance", "fromCol": 4, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": [
+    "checkout",
+    "order_engine",
+    "vendor_prep",
+    "dispatch_bus",
+    "delivery_otp",
+    "weekly_settle"
+  ],
+  "nodes": [
+    { "id": "checkout", "lane": "buyer", "col": 0, "type": "frontend", "label": "Checkout", "sublabel": "Prepaid / COD", "tag": "PAY-001", "width": 84 },
+    { "id": "order_engine", "lane": "platform", "col": 1, "type": "backend", "label": "Order Engine", "sublabel": "Auth & Ingest", "tag": "ORD-003", "width": 84 },
+    { "id": "cancel_refund", "lane": "finance", "col": 1, "type": "security", "label": "Refund Engine", "sublabel": "Auto refund", "tag": "CAN-001", "width": 84 },
+    { "id": "vendor_prep", "lane": "vendor", "col": 2, "type": "backend", "label": "Vendor Prep", "sublabel": "Accept / Ready", "tag": "ORD-004", "width": 84 },
+    { "id": "vendor_timeout", "lane": "exceptions", "col": 2, "type": "security", "label": "Non-Response", "sublabel": "10m/20m SLA", "tag": "D-032", "width": 84 },
+    { "id": "dispatch_bus", "lane": "platform", "col": 3, "type": "messagebus", "label": "Auto Dispatch", "sublabel": "T+5 3x60s offer", "tag": "DEL-002", "width": 84 },
+    { "id": "no_rider_cutoff", "lane": "exceptions", "col": 3, "type": "security", "label": "No Rider", "sublabel": "T+15 cutoff", "tag": "D-049", "width": 84 },
+    { "id": "delivery_otp", "lane": "rider", "col": 4, "type": "frontend", "label": "Delivery", "sublabel": "OTP proof done", "tag": "DEL-008", "width": 84 },
+    { "id": "cod_ledger", "lane": "finance", "col": 4, "type": "database", "label": "COD Ledger", "sublabel": "₹1k threshold", "tag": "COD-005", "width": 84 },
+    { "id": "weekly_settle", "lane": "finance", "col": 5, "type": "database", "label": "Weekly Settle", "sublabel": "Mon-Sun cycle", "tag": "SET-001", "width": 84 },
+    { "id": "support_hub", "lane": "exceptions", "col": 5, "type": "security", "label": "Support Hub", "sublabel": "10m / 4h SLA", "tag": "SUP-003", "width": 84 }
+  ],
+  "edges": [
+    { "id": "e_checkout_order", "from": "checkout", "to": "order_engine", "variant": "default", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "id": "e_order_vendor", "from": "order_engine", "to": "vendor_prep", "label": "authorized", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_order_cancel", "from": "order_engine", "to": "cancel_refund", "label": "pre-accept", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_vendor_timeout", "from": "vendor_prep", "to": "vendor_timeout", "label": ">10m alert", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_vendor_dispatch", "from": "vendor_prep", "to": "dispatch_bus", "variant": "default", "fromSide": "top", "toSide": "bottom", "route": "drop" },
+    { "id": "e_dispatch_norider", "from": "dispatch_bus", "to": "no_rider_cutoff", "label": ">15m cutoff", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDx": -45, "labelDy": 14 },
+    { "id": "e_dispatch_deliver", "from": "dispatch_bus", "to": "delivery_otp", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "id": "e_deliver_cod", "from": "delivery_otp", "to": "cod_ledger", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "id": "e_deliver_settle", "from": "delivery_otp", "to": "weekly_settle", "label": "OTP verified", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_cod_settle", "from": "cod_ledger", "to": "weekly_settle", "variant": "default" },
+    { "id": "e_settle_support", "from": "weekly_settle", "to": "support_hub", "label": "audit log", "variant": "security", "role": "async", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "State & Terminal Decoupling",
+      "items": [
+        "Order fulfillment reaches terminal state (Delivered/Cancelled/Failed) independently of sub-processes (ORD-018)",
+        "Refund processing (Pending/Succeeded/Failed) and Support tickets operate on independent state machines",
+        "Resolving a ticket or refund never reactivates closed order or delivery milestones"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Time-Bound Escalation & Cutoffs",
+      "items": [
+        "T+10 Admin alert and T+20 automatic cancellation with full prepaid refund on Vendor non-response (D-032, D-063)",
+        "Dispatch begins ~T+5 with 3x60s offers; unsecured orders auto-cancel at T+15 after Vendor acceptance (D-049)",
+        "Support first-review SLA: Urgent within 10 elapsed minutes; Normal within 4 business hours (D-068)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Financial & Dual-Ledger Governance",
+      "items": [
+        "Rider earnings (₹10 + ₹2/km) and COD cash liability remain strictly separate accounting ledgers (D-066)",
+        "COD remittance due at ₹1,000 threshold via UPI/Bank/Cash; settlement recovery logged as distinct entry (SET-008)",
+        "Weekly settlement (Mon-Sun IST) anchored to OTP delivery; payouts executed off-platform with UTR proof (SET-006)"
+      ]
+    }
+  ]
+}

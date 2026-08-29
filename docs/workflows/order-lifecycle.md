@@ -6,7 +6,7 @@
 
 ## 1. Purpose and Authority
 
-This workflow is the cross-platform reference for an immediate, single-store order from checkout to a terminal outcome. Scope is governed by `docs/02-SCOPE.md`; policy is governed by D-012, D-016 through D-021, D-032 through D-045, D-050, and D-051.
+This workflow is the cross-platform reference for an immediate, single-store order from checkout to a terminal outcome. Scope is governed by `docs/02-SCOPE.md`; policy is governed by D-012, D-016 through D-021, D-032 through D-045, D-050, D-051, D-058, D-059, D-063, D-064, and D-068.
 
 ## 2. Logical Lifecycle
 
@@ -55,7 +55,8 @@ These are logical business states. Final database/API names are later architectu
 |---|---|---|
 | Vendor rejects before acceptance | Order ends; prepaid refund is processed | D-020; payment workflow |
 | Buyer cancels before acceptance | Order ends; applicable prepaid refund is processed | D-021; cancellation/refund workflow |
-| Buyer requests cancellation after acceptance | No refund by default; support/admin handles justified exception | D-050; cancellation/refund workflow |
+| Buyer cancels after acceptance (pre-pickup) | Order ends; no refund by default; Support/Admin handles justified exception | D-021, D-050; cancellation/refund workflow |
+| Buyer requests cancellation post-pickup | In-app cancel disabled; routed to Support; no refund by default; return to Vendor where practical | D-040, D-050, D-064; cancellation/refund workflow |
 | Vendor cancels accepted order | Order ends; full automatic prepaid refund and reason record | D-051 |
 | Grocery item unavailable after placement | That item is cancelled/refunded; other items continue; no substitution | D-018 |
 | No rider after automatic/admin process | Notify Admin, Vendor, Buyer; auto-cancel at T+15 minutes after Vendor acceptance and expose the applicable prepaid refund outcome | D-033, D-049; delivery workflow |

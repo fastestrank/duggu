@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Requirements-catalog checkpoint — the Order, Delivery, Payment, Cancellation/Refund, COD Reconciliation, Settlement, and Support Tickets requirement catalogs are approved (7 approved catalogs). The next bounded task is a cross-workflow consistency audit before the formal Enatega audit.
+Cross-workflow consistency audit checkpoint — the Cross-Workflow Consistency Audit across all 7 lifecycle catalogs (`ORD → DEL → PAY → CAN → COD → SET → SUP`) is complete and approved with a 100% pass rate across all 21 lifecycle pairs ([`docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md`](audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md)). The project is officially ready for Stage 4 (Formal Enatega Audit).
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -38,6 +38,7 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Approved settlements requirement catalog in `docs/requirements/SET-SETTLEMENTS.md` with stable IDs SET-001 through SET-012, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage.
 - D-068 establishes the approved Support intake/context, six-state lifecycle, validity-based reopening, Normal/Urgent first-review SLA, role-bounded escalation, exceptional financial-remedy authority, sub-process independence, audit, and notification policy.
 - Approved support-ticket requirement catalog in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability across ORD/DEL/PAY/CAN/COD/SET, business rules, edge cases, testable acceptance criteria, and QA coverage.
+- Completed and approved canonical Cross-Workflow Consistency Audit in `docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md` verifying 100% mutual consistency across all 21 pairwise lifecycle relationships (`ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`), backed by verified Archify visual workflow diagram `docs/diagrams/cross-lifecycle-orchestration.workflow.html`, with zero unresolved P0 contradictions and confirmed readiness for Stage 4 (Formal Enatega Audit).
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
@@ -95,10 +96,9 @@ The following documents operationalize accepted policy and have passed foundatio
 
 ## Next Recommended Planning Sequence
 
-1. Perform a cross-workflow consistency audit across ORD → DEL → PAY → CAN → COD → SET → SUP, using Archify visualization where useful, before beginning the formal Enatega audit.
-2. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas before any `/enatega` product change.
-3. Draft the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
-4. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
+1. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas (`REUSE`, `MODIFY`, `REPLACE`, `DISCARD`) before any `/enatega` product change.
+2. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+3. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
 
 ## Session Handover Rule
 

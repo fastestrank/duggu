@@ -38,8 +38,8 @@ The technical authentication provider, session design, address-geocoding/routing
 
 ### Cancellation and support
 
-- Cancel freely before vendor acceptance, with the applicable prepaid refund.
-- After vendor acceptance, make a cancellation request with a clear no-refund-by-default outcome. Support/admin may handle exceptional or legal intervention (D-021, D-050).
+- Cancel freely before vendor acceptance, with the applicable prepaid refund (D-021).
+- After vendor acceptance and before pickup, cancel directly in-app with a clear no-refund-by-default outcome. Once picked up, direct cancellation is disabled and must be requested via Duggu Support with zero refund by default and return to Vendor where practical (D-021, D-040, D-050, D-064). Support/admin may handle exceptional or legal intervention.
 - Create a Duggu support ticket from a specific order or the account/help area for Order, Payment/Refund, Delivery, Product/Food, Account, or Other issues. Order tickets automatically include known order/payment/delivery/refund context; priority is Normal or Urgent; the Buyer can follow `Open`, `In Progress`, `Waiting on Buyer`, `Waiting on Vendor/Rider`, `Resolved`, and `Closed` states and valid reopening (D-024, D-044, D-068).
 - Use in-app/support communication. The Buyer does not receive the rider's direct personal number (D-056).
 

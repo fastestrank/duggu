@@ -421,13 +421,12 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The Order, Delivery, Payment, Cancellation/Refund, COD Reconciliation, Settlement, and Support Tickets lifecycle requirement catalogs are approved (7 approved catalogs). D-068 closes the Support lifecycle, first-review SLA, escalation, reopening/closure, and exceptional-remedy authority blockers. Payment/refund behavior remains provider-agnostic; implementation-issue linkage occurs later during architecture and implementation planning.
+The Order, Delivery, Payment, Cancellation/Refund, COD Reconciliation, Settlement, and Support Tickets lifecycle requirement catalogs are approved (7 approved catalogs). The Cross-Workflow Consistency Audit across all 7 catalogs is complete and approved in `docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md`, with 100% mutual consistency across all 21 lifecycle pairs and an accompanying verified Archify diagram (`docs/diagrams/cross-lifecycle-orchestration.workflow.html`).
 
 The exact next canonical tasks are:
-1. Perform a cross-workflow consistency audit across ORD → DEL → PAY → CAN → COD → SET → SUP, using Archify visualization where useful, before beginning the formal Enatega audit.
-2. Perform the formal Enatega audit and pin/classify the exact frontend areas before any `/enatega` product change.
-3. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
-4. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
+1. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas (`REUSE`, `MODIFY`, `REPLACE`, `DISCARD`) before any `/enatega` product change.
+2. Author the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
+3. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.
 
 The formal Enatega audit remains the required gate before any product implementation changes inside `/enatega`. Do not begin screen-level implementation or technical architecture merely because a capability appears in a scope or workflow document.
 

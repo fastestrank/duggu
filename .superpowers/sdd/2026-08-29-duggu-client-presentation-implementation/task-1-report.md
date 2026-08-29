@@ -39,3 +39,36 @@ This task intentionally did not modify presentation/styles.css or presentation/a
 ## Commit
 
 See Git history for the commit that contains this report.
+
+## Fix Round 1 — Tab Accessibility
+
+Updated only presentation/index.html. Actor and product-screen tabs now each have stable IDs and aria-controls relationships to a matching role=tabpanel element. The inactive actor and screen panels carry hidden; the initially selected customer actor and serviceability screen panels remain visible. Existing section IDs and Task 3 data hooks are preserved.
+
+Verification command:
+
+```sh
+python3 - <<'PY'
+from html.parser import HTMLParser
+
+class Parser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.nodes = []
+    def handle_starttag(self, tag, attrs):
+        self.nodes.append((tag, dict(attrs)))
+
+parser = Parser()
+parser.feed(open('presentation/index.html').read())
+ids = {attrs['id']: attrs for _, attrs in parser.nodes if 'id' in attrs}
+tabs = [attrs for _, attrs in parser.nodes if attrs.get('role') == 'tab']
+panels = [attrs for _, attrs in parser.nodes if attrs.get('role') == 'tabpanel']
+assert len(ids) == sum('id' in attrs for _, attrs in parser.nodes)
+assert len(tabs) == len(panels) == 24
+assert all(tab.get('id') and tab.get('aria-controls') in ids and ids[tab['aria-controls']].get('role') == 'tabpanel' and ids[tab['aria-controls']].get('aria-labelledby') == tab['id'] for tab in tabs)
+visible = {panel['id'] for panel in panels if 'hidden' not in panel}
+assert visible == {'actor-panel-customer', 'screen-panel-customer-location'}
+print('HTML parsed; 24 tabs map to 24 labelled tabpanels; inactive actor and screen panels hidden; no duplicate IDs')
+PY
+```
+
+Output: HTML parsed; 24 tabs map to 24 labelled tabpanels; inactive actor and screen panels hidden; no duplicate IDs

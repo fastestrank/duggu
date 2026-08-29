@@ -2,7 +2,9 @@
 
 ## Current Stage
 
-P0 Core Buyer Journey Requirement Catalogs (AUTH, SVC, CAT, CART) are complete and approved ([`docs/requirements/AUTH-AUTHENTICATION.md`](requirements/AUTH-AUTHENTICATION.md), [`docs/requirements/SVC-SERVICEABILITY.md`](requirements/SVC-SERVICEABILITY.md), [`docs/requirements/CAT-CATALOG-DISCOVERY.md`](requirements/CAT-CATALOG-DISCOVERY.md), [`docs/requirements/CART-CART.md`](requirements/CART-CART.md)). Together with the 7 approved lifecycle catalogs (`ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`) and the completed Stage 4 Enatega audit, all P0 product and workflow requirements are 100% defined, testable, and approved. The repository is officially ready for Stage 5 (Technical Architecture).
+**Stage 5A (Domain Model & Core Technical Architecture Foundation)** is complete and approved. The repository contains the canonical Domain Model ([`docs/architecture/01-DOMAIN-MODEL.md`](architecture/01-DOMAIN-MODEL.md)), Backend Architecture & Technology Decisions ([`docs/architecture/02-BACKEND-ARCHITECTURE.md`](architecture/02-BACKEND-ARCHITECTURE.md)), Frontend Client Adapter Boundary ([`docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`](architecture/03-CLIENT-ADAPTER-BOUNDARY.md)), 6 Architecture Decision Records ([`docs/decisions/architecture/`](decisions/architecture/)), and the verified Archify System Architecture Diagram ([`docs/diagrams/system-architecture.architecture.html`](diagrams/system-architecture.architecture.html)).
+
+The repository is now officially ready for **Stage 5B: Detailed Relational Database Schema & OpenAPI Specification**.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -11,14 +13,14 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Repository role and contributor routing established in `README.md` and `AGENTS.md`.
 - Project mental model and master planning map established.
 - Product vision approved in `docs/01-PRODUCT-VISION.md`.
-- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-068.
+- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-074.
 - MVP scope reconciled and approved in `docs/02-SCOPE.md`.
 - Explicit MVP non-goals approved in `docs/03-NON-GOALS.md`.
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Buyer product-area specification approved in `docs/product/buyer/01-BUYER-SPEC.md` and linked to canonical requirement catalogs.
 - Draft Vendor, Rider, and Admin product-area specifications created.
 - Draft order, delivery, payment, cancellation/refund, COD reconciliation, and settlements workflows created; the support-ticket workflow is approved under D-068.
-- Actor and workflow drafts validated against D-012 through D-068: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was silently changed.
+- Actor and workflow drafts validated against D-012 through D-074: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was silently changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
@@ -40,12 +42,17 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - D-068 establishes the approved Support intake/context, six-state lifecycle, validity-based reopening, Normal/Urgent first-review SLA, role-bounded escalation, exceptional financial-remedy authority, sub-process independence, audit, and notification policy.
 - Approved support-ticket requirement catalog in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability across ORD/DEL/PAY/CAN/COD/SET, business rules, edge cases, testable acceptance criteria, and QA coverage.
 - Completed and approved canonical Cross-Workflow Consistency Audit in `docs/audits/CROSS-WORKFLOW-CONSISTENCY-AUDIT.md` verifying 100% mutual consistency across all 21 pairwise lifecycle relationships (`ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`), backed by verified Archify visual workflow diagram `docs/diagrams/cross-lifecycle-orchestration.workflow.html`, with zero unresolved P0 contradictions and confirmed readiness for Stage 4 (Formal Enatega Audit).
-- Completed and approved canonical Stage 4 Formal Enatega Repository Architecture & Gap Audit in `docs/audits/enatega/ENATEGA-AUDIT.md`, `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, and `docs/audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md` with companion Archify visual architecture diagram `docs/diagrams/enatega-architecture-audit.architecture.html`: pinned upstream commit `a03c9a9cca21d97c269ca742390b0bea7070a1ca`, verified MIT licensing, classified 48 component/functional areas (REUSE: 11, MODIFY: 21, REPLACE: 9, DISCARD: 7), established strict backend decoupling rules (Enatega proprietary backend/MongoDB/GraphQL completely discarded), and confirmed readiness for Stage 5 (Technical Architecture).
+- Completed and approved canonical Stage 4 Formal Enatega Repository Architecture & Gap Audit in `docs/audits/enatega/ENATEGA-AUDIT.md`, `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, and `docs/audits/enatega/ENATEGA-DEPENDENCY-LICENSE-AUDIT.md` with companion Archify visual architecture diagram `docs/diagrams/enatega-architecture-audit.architecture.html`: pinned upstream commit `a03c9a9cca21d97c269ca742390b0bea7070a1ca`, verified MIT licensing, classified 48 component/functional areas (REUSE: 11, MODIFY: 21, REPLACE: 9, DISCARD: 7), established strict backend decoupling rules (Enatega proprietary backend/MongoDB/GraphQL completely discarded).
 - Approved authentication requirement catalog in `docs/requirements/AUTH-AUTHENTICATION.md` with stable IDs AUTH-001 through AUTH-015, mobile OTP identity, session continuity, account suspension, privacy enforcement, Enatega adaptation (`MODIFY`), testable acceptance criteria, and QA coverage.
 - Approved serviceability requirement catalog in `docs/requirements/SVC-SERVICEABILITY.md` with stable IDs SVC-001 through SVC-013, Hisar geofence boundary, address CRUD, store reachability, in-flight address change governance, pre-checkout revalidation, Enatega adaptation (`REUSE`), testable acceptance criteria, and QA coverage.
 - Approved catalog and store discovery requirement catalog in `docs/requirements/CAT-CATALOG-DISCOVERY.md` with stable IDs CAT-001 through CAT-015, multi-category discovery, operational open/close presentation, Admin catalog ownership, Vendor availability toggle, ±10% vendor price guard and audit log, availability-only grocery inventory, basic restaurant modifiers, Enatega adaptation, testable acceptance criteria, and QA coverage.
 - Approved cart and pre-checkout requirement catalog in `docs/requirements/CART-CART.md` with stable IDs CART-001 through CART-015, strict single-store cart enforcement, cross-store conflict modal dialog, transparent price breakdown, minimum order validation, pre-checkout revalidation gate, clean handoff to ORD/PAY, Enatega adaptation, testable acceptance criteria, and QA coverage.
-- Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
+- Completed and approved **Stage 5A Technical Architecture Foundation**:
+  - `docs/architecture/01-DOMAIN-MODEL.md`: 13 core domain boundaries, aggregate roots, command/event contracts, and 8 state machines.
+  - `docs/architecture/02-BACKEND-ARCHITECTURE.md`: Modular Monolith architecture, 13 modules, TypeScript/NestJS stack, PostgreSQL 16+ with PostGIS, Prisma ORM, REST/OpenAPI + WebSockets, and BullMQ/Redis durable job queues.
+  - `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`: Typed `@duggu/client-adapter` layer mediating all Enatega frontend interactions.
+  - Accepted Architecture Decision Records (`ADR-001` through `ADR-006`) and recorded formal decisions `D-069` through `D-074`.
+  - Authored, validated, delivered, and visually checked Archify Canonical System Architecture Diagram in `docs/diagrams/system-architecture.architecture.html`.
 
 ## Locked MVP Direction
 
@@ -63,8 +70,9 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - 1% vendor commission, ₹10 + ₹2/km rider earnings, zero launch customer delivery fee, weekly system-calculated/manual vendor and rider settlements, and running COD liability with ₹1,000 threshold, UPI/bank/cash remittance, Admin verification, and settlement recovery ledgers;
 - admin-owned initial catalogs/product images, vendor availability controls, and ±10% auditable vendor price changes;
 - permanent order audit history, configuration boundaries for later white-label reuse, and no multi-tenant SaaS requirement;
-- mandatory future GST/invoice compliance specification before production release; and
-- no `/enatega` product changes until the formal audit approves the affected area.
+- mandatory future GST/invoice compliance specification before production release;
+- no `/enatega` product changes until the formal audit approves the affected area; and
+- owned Modular Monolith backend in TypeScript/NestJS, PostgreSQL 16+ PostGIS database, Prisma ORM, REST OpenAPI + WebSockets, and `@duggu/client-adapter` frontend boundary (D-069 through D-074).
 
 ## Validated Drafts Requiring Requirements and Acceptance Definition
 
@@ -93,17 +101,29 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/requirements/SET-SETTLEMENTS.md` — Approved (SET-001 through SET-012).
 - `docs/requirements/SUP-SUPPORT-TICKETS.md` — Approved (SUP-001 through SUP-014).
 
+## Architecture Specifications (Stage 5A)
+
+- `docs/architecture/01-DOMAIN-MODEL.md` — Approved Canonical Domain Model & Aggregate Boundaries.
+- `docs/architecture/02-BACKEND-ARCHITECTURE.md` — Approved Modular Monolith, Module Map & Technology Stack.
+- `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md` — Approved Frontend Client Adapter Boundary.
+- `docs/decisions/architecture/` — Approved ADR-001 through ADR-006 (D-069 through D-074).
+- `docs/diagrams/system-architecture.architecture.html` — Approved Archify Canonical System Architecture Diagram.
+
 ## Remaining Open Parameters — Not Foundation Blockers
 
-- Detailed Hisar geofence/service boundary coordinates.
+- Detailed Hisar geofence/service boundary coordinate vertices (D-031).
 - Exact GST/tax/invoice ownership and document flows (D-048).
-- Route-specific cancellation/refund notification recipients and timing outside the approved no-rider route.
-- Payment gateway, maps/routing, SMS/OTP, hosting, and backend/database/API technical choices.
+- Payment gateway provider(s) (Razorpay, Cashfree, etc.) — evaluated during payment module specification.
+- SMS/OTP gateway provider(s) (Twilio, MSG91, Gupshup, etc.) (D-042).
+- Maps/routing provider(s) (Google Maps Platform, Mapbox, Ola Maps).
+- Cloud hosting platform (AWS RDS/ECS, Railway, GCP Cloud SQL, etc.).
 - White-label deployment/configuration packaging beyond one client/deployment.
 
 ## Next Recommended Planning Sequence
 
-1. Proceed to Stage 5 (Technical Architecture): author domain model, PostgreSQL relational schema design, owned backend service plane architecture, dispatch matching state machine, dual payment rails (Razorpay UPI + COD), and frontend client adapter layer specifications.
+1. **Stage 5B — Relational Schema & API Contracts:**
+   - Author `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`: Complete PostgreSQL relational table definitions, fields, data types, primary/foreign keys, indexes, PostGIS spatial columns, JSONB structures, and Prisma schema definitions.
+   - Author `docs/architecture/05-API-SPECIFICATION.md`: Complete RESTful OpenAPI endpoint contracts for all 13 modules, request/response DTO schemas, and WebSocket event specifications.
 
 ## Session Handover Rule
 

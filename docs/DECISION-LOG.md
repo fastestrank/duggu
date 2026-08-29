@@ -550,21 +550,46 @@ This decision adds the detailed Support operating model and refines the generic 
 6. **Closure and sub-process independence:** A ticket becomes `Resolved` when Support reaches and communicates its outcome. It becomes `Closed` when acknowledged or operationally complete, or when remaining work is clearly handed off to an independently tracked process. Ticket, order, delivery, payment/refund, COD, and settlement states remain separate: for example, a ticket may be `Resolved` while a refund is `Pending`, and the Buyer-facing history must show both accurately. Ticket closure/reopening never reactivates a terminal order or delivery or changes a financial state by implication.
 7. **Audit and notifications:** The permanent ticket chronology retains creation, category, priority/SLA, status/assignment, Buyer responses, Vendor/Rider coordination, internal escalation, exceptional actions, resolution, closure, and reopening. Meaningful Buyer notifications include creation, public Support response, request for Buyer information, resolution, and relevant closure/reopening under D-042/D-056. Provider, UI, backend, attachment, and telephony implementation choices are not decided here.
 
+## D-069 — Backend Architecture Style: Modular Monolith
+**Status:** Accepted (ADR-001)
+
+The Duggu owned backend is architected as a Modular Monolith. The codebase is organized into thirteen (13) encapsulated domain modules sharing a single PostgreSQL relational database, unified TypeScript type system, and in-process event bus. Direct cross-module database table access is prohibited; modules communicate via typed interfaces and domain events. Distributed microservices are rejected as premature for MVP (`03-NON-GOALS.md` §7).
+
+## D-070 — Backend Runtime and Framework: TypeScript on Node.js (NestJS)
+**Status:** Accepted (ADR-002)
+
+The backend runtime is TypeScript 5.x on Node.js (LTS) using the NestJS enterprise framework. NestJS provides native module encapsulation (`@Module`), dependency injection, declarative validation (`class-validator`), automated OpenAPI 3.0 generation (`@nestjs/swagger`), WebSocket gateways (`@nestjs/websockets`), and Redis job queue processing (`@nestjs/bullmq`).
+
+## D-071 — Primary Database: PostgreSQL 16+ with PostGIS
+**Status:** Accepted (ADR-003)
+
+The primary database is PostgreSQL 16+ with the PostGIS geospatial extension. PostgreSQL provides ACID transactional guarantees for multi-table order placement and dual financial ledgers (COD liability vs weekly earnings), native spatial indexing (`ST_Contains`, `ST_DWithin`, `ST_Distance`) for Hisar geofence and store-to-customer route distance evaluation (`D-023`, `SVC-001`), GIN-indexed JSONB for audit snapshots, and `SELECT ... FOR UPDATE` row locks for concurrency. Enatega's legacy MongoDB database is discarded.
+
+## D-072 — ORM and Data Access: Prisma ORM with PostGIS Extensions
+**Status:** Accepted (ADR-004)
+
+Prisma ORM is selected as the primary data access and migration layer (`schema.prisma`, `prisma migrate`), supplemented with typed raw SQL queries (`$queryRaw`) for complex PostGIS spatial evaluations.
+
+## D-073 — API Protocol: RESTful APIs with OpenAPI 3.0 & WebSockets
+**Status:** Accepted (ADR-005)
+
+Duggu exposes resource-oriented RESTful HTTP APIs documented via live OpenAPI 3.0 / Swagger specifications (`/api/v1/*`), supplemented by dedicated WebSockets (`/ws/v1`) for real-time operational event streaming (Vendor new-order audio alerts, Rider 60s countdown offer popups, Buyer milestone progression). Enatega's legacy Apollo GraphQL API is completely discarded.
+
+## D-074 — Frontend Client Adapter Boundary
+**Status:** Accepted (ADR-006)
+
+The `@duggu/client-adapter` typed TypeScript client package is the mandatory architectural boundary between Enatega-derived frontend views and Duggu-owned backend REST/WebSocket contracts. It encapsulates HTTP/WebSocket network transport, transforms relational REST DTOs to view-models, maps Duggu 7-step order milestones (`D-059`, `ORD-009`), normalizes domain error codes into actionable UI events, and manages auth session tokens. Frontend screens never make direct unadapted API calls.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:
 
-- Final backend framework and detailed stack
-- PostgreSQL/ORM choice
-- REST vs GraphQL boundaries
-- Exact Enatega code reuse strategy
-- Payment provider(s)
-- Maps/geolocation/routing provider(s)
-- Authentication implementation/provider details
-- Hosting/cloud provider
+- Payment gateway provider(s) (e.g. Razorpay, Cashfree, PhonePe) — evaluated in Stage 5B / Payment specification
+- SMS/OTP gateway provider(s) (e.g. Twilio, MSG91, Gupshup, AWS SNS) (D-042)
+- Maps/geolocation/routing provider(s) (Google Maps Platform, Mapbox, OpenStreetMap, Ola Maps)
+- Hosting/cloud infrastructure platform (e.g. AWS, GCP, DigitalOcean, Railway)
 - Exact GST/tax/invoice ownership and compliance implementation (D-048)
-- Exact basic restaurant modifier model and grocery variant representation after Enatega audit (D-038)
-- Detailed Hisar geofence/service boundary (D-031)
+- Detailed Hisar geofence coordinate vertices (D-031)
 - White-label deployment/config packaging beyond the single-client MVP (D-029, D-046)
 
-These should be resolved in the appropriate workflow, compliance, Enatega-audit, or architecture stage rather than through more foundation-level feature expansion.
+These should be resolved in the appropriate workflow, compliance, or detailed architecture sub-stage rather than through speculative feature expansion.

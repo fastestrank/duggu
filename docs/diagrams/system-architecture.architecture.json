@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Duggu Canonical System Architecture",
+    "output": "system-architecture.architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "primary-request-flow",
+        "label": "Primary Commerce Flow",
+        "focus": ["clients", "adapter", "api_gateway", "commerce_engine", "database"],
+        "note": "Trace customer discovery, single-store cart, checkout, and order placement to PostgreSQL."
+      },
+      {
+        "id": "dispatch-and-operations",
+        "label": "Dispatch & Operational Flow",
+        "focus": ["api_gateway", "dispatch_engine", "job_queue", "database"],
+        "note": "Follow sequential 60s rider offers, customer OTP verification, and dual COD ledger updates."
+      },
+      {
+        "id": "governance-and-audit",
+        "label": "Support, Audit & Integration",
+        "focus": ["api_gateway", "support_audit", "ext_gateways", "database"],
+        "note": "Inspect centralized support tickets, immutable order audit timeline, and external gateways."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "clients",
+      "type": "external",
+      "label": "Client Applications",
+      "sublabel": "Mobile & Web Apps",
+      "pos": [40, 260],
+      "size": [140, 64]
+    },
+    {
+      "id": "adapter",
+      "type": "frontend",
+      "label": "Client Adapter Layer",
+      "sublabel": "@duggu/client-adapter",
+      "pos": [240, 260],
+      "size": [150, 64],
+      "tag": "DTO & WS"
+    },
+    {
+      "id": "api_gateway",
+      "type": "backend",
+      "label": "API Gateway & Router",
+      "sublabel": "REST OpenAPI + WS",
+      "pos": [450, 260],
+      "size": [150, 64],
+      "tag": "NestJS"
+    },
+    {
+      "id": "commerce_engine",
+      "type": "backend",
+      "label": "Commerce Modules",
+      "sublabel": "Auth, SVC, Catalog, Orders",
+      "pos": [670, 110],
+      "size": [160, 64]
+    },
+    {
+      "id": "dispatch_engine",
+      "type": "backend",
+      "label": "Fulfillment Modules",
+      "sublabel": "Delivery, COD, Settlements",
+      "pos": [670, 260],
+      "size": [160, 64]
+    },
+    {
+      "id": "support_audit",
+      "type": "backend",
+      "label": "Governance Modules",
+      "sublabel": "Support, Notifications, Audit",
+      "pos": [670, 410],
+      "size": [160, 64]
+    },
+    {
+      "id": "database",
+      "type": "database",
+      "label": "PostgreSQL 16+",
+      "sublabel": "Relational + PostGIS",
+      "pos": [900, 160],
+      "size": [150, 64],
+      "tag": "Dual Ledgers"
+    },
+    {
+      "id": "job_queue",
+      "type": "messagebus",
+      "label": "Redis 7+ / BullMQ",
+      "sublabel": "Durable Job Queues",
+      "pos": [900, 340],
+      "size": [150, 64],
+      "tag": "60s / T+15"
+    },
+    {
+      "id": "ext_gateways",
+      "type": "cloud",
+      "label": "External Gateways",
+      "sublabel": "Payments / SMS / Maps",
+      "pos": [450, 420],
+      "size": [150, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Duggu Owned Backend Plane (Modular Monolith)",
+      "wraps": ["api_gateway", "commerce_engine", "dispatch_engine", "support_audit"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Durable Persistence & Cache Tier",
+      "wraps": ["database", "job_queue"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "clients-to-adapter",
+      "from": "clients",
+      "to": "adapter",
+      "label": "Typed APIs",
+      "labelDy": -18,
+      "variant": "emphasis"
+    },
+    {
+      "id": "adapter-to-gateway",
+      "from": "adapter",
+      "to": "api_gateway",
+      "label": "REST / WS",
+      "labelDy": -18,
+      "variant": "emphasis"
+    },
+    {
+      "id": "gateway-to-commerce",
+      "from": "api_gateway",
+      "to": "commerce_engine",
+      "label": "Orders",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "gateway-to-dispatch",
+      "from": "api_gateway",
+      "to": "dispatch_engine",
+      "label": "Dispatch",
+      "labelDy": -18
+    },
+    {
+      "id": "gateway-to-support",
+      "from": "api_gateway",
+      "to": "support_audit",
+      "label": "Tickets",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "commerce-to-db",
+      "from": "commerce_engine",
+      "to": "database",
+      "label": "ACID State",
+      "labelDy": 18,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dispatch-to-db",
+      "from": "dispatch_engine",
+      "to": "database",
+      "label": "Dual Ledgers",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dispatch-to-queue",
+      "from": "dispatch_engine",
+      "to": "job_queue",
+      "label": "SLA Timers",
+      "fromSide": "right",
+      "toSide": "top",
+      "variant": "dashed"
+    },
+    {
+      "id": "support-to-queue",
+      "from": "support_audit",
+      "to": "job_queue",
+      "label": "Queue Jobs",
+      "fromSide": "right",
+      "toSide": "bottom",
+      "variant": "dashed"
+    },
+    {
+      "id": "gateway-to-ext",
+      "from": "api_gateway",
+      "to": "ext_gateways",
+      "label": "Webhooks",
+      "labelDx": -35,
+      "labelDy": 20,
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Client Tier",
+      "items": [
+        "Enatega-derived React Native mobile & React web screens",
+        "@duggu/client-adapter mediates all REST DTOs and WebSocket events"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Modular Monolith Backend",
+      "items": [
+        "TypeScript on Node.js using NestJS enterprise modular framework",
+        "13 strictly encapsulated domain modules communicating via typed events"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Data & Persistence",
+      "items": [
+        "PostgreSQL 16+ with PostGIS for spatial geofencing & dual ledgers",
+        "Redis 7+ with BullMQ for durable sequential 60s & T+15 SLA timers"
+      ]
+    }
+  ]
+}

@@ -320,18 +320,18 @@ Work should proceed in this order unless a recorded decision changes it.
 
 ### Stage 5 — Technical Architecture
 
-27. Domain model
-28. Backend architecture
-29. Database design
-30. API contract strategy
-31. real-time architecture
-32. authentication/RBAC
-33. maps/location
-34. payments
-35. notifications
-36. storage/jobs/cache
-37. security/observability
-38. deployment/backup
+27. Domain model — approved in `docs/architecture/01-DOMAIN-MODEL.md` (13 core domains, aggregates, 8 state machines)
+28. Backend architecture — approved in `docs/architecture/02-BACKEND-ARCHITECTURE.md` (Modular Monolith, 13 modules, TypeScript/NestJS, BullMQ/Redis jobs)
+29. Database design — PostgreSQL 16+ with PostGIS approved in `ADR-003` (D-071) & Prisma ORM in `ADR-004` (D-072); full relational schema design in Stage 5B
+30. API contract strategy — RESTful HTTP with OpenAPI 3.0 / Swagger and WebSockets approved in `ADR-005` (D-073); client adapter boundary approved in `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md` (ADR-006, D-074)
+31. real-time architecture — WebSocket gateways specified for order alerts, 60s rider offers, and milestone tracking
+32. authentication/RBAC — Mobile OTP + NestJS guards specified in `01-DOMAIN-MODEL.md` & `02-BACKEND-ARCHITECTURE.md`
+33. maps/location — PostGIS geofence evaluation and route-distance basis specified
+34. payments — payment attempts, reconciliation recovery, dual payment rails, and refund architecture specified; provider evaluated in payment module
+35. notifications — durable BullMQ notification queues specified
+36. storage/jobs/cache — Redis 7+ and BullMQ durable delayed queues specified for 60s/T+15 SLAs
+37. security/observability — immutable audit event store and role-bounded access control specified
+38. deployment/backup — single modular monolith deployable artifact with PITR database backups
 
 ### Stage 6 — Requirements and Acceptance
 
@@ -384,18 +384,14 @@ Avoid premature implementation details until the product rule is clear.
 
 ## 10. Engineering Philosophy
 
-Current preferred direction, subject to formal architecture review:
+Formally accepted technical architecture decisions:
 
-- modular architecture
-- strong domain boundaries
-- one owned backend
-- relational-first data modeling where appropriate
-- real-time capability where operationally required
-- avoid premature microservices
-- avoid architecture driven by third-party frontend assumptions
-- design for maintainability by human developers and AI coding agents
-
-A modular monolith is currently preferred over microservices for the initial backend, but this is not yet a frozen technical decision.
+- **Modular Monolith architecture** (`ADR-001`, `D-069`): 13 encapsulated domain modules communicating via typed interfaces and domain events.
+- **Backend Runtime & Framework** (`ADR-002`, `D-070`): TypeScript 5.x on Node.js (LTS) with NestJS.
+- **Primary Database** (`ADR-003`, `D-071`): PostgreSQL 16+ with PostGIS geospatial extension and JSONB semi-structured storage.
+- **ORM & Data Layer** (`ADR-004`, `D-072`): Prisma ORM with typed raw SQL for PostGIS queries.
+- **API Protocol & Contracts** (`ADR-005`, `D-073`): RESTful APIs with OpenAPI 3.0 / Swagger and WebSockets.
+- **Frontend Client Adapter** (`ADR-006`, `D-074`): `@duggu/client-adapter` layer mediating all Enatega frontend views.
 
 ---
 
@@ -421,12 +417,12 @@ Do not distort the technical/product plan merely to make the client presentation
 
 ## 12. Current Immediate Task
 
-The 11 core requirement catalogs (`AUTH`, `SVC`, `CAT`, `CART`, `ORD`, `DEL`, `PAY`, `CAN`, `COD`, `SET`, `SUP`), the Cross-Workflow Consistency Audit, and the Stage 4 Formal Enatega Repository Architecture & Gap Audit are complete and approved.
+**Stage 5A (Domain Model & Core Technical Architecture Foundation)** is complete and approved in `docs/architecture/01-DOMAIN-MODEL.md`, `docs/architecture/02-BACKEND-ARCHITECTURE.md`, `docs/architecture/03-CLIENT-ADAPTER-BOUNDARY.md`, `docs/decisions/architecture/ADR-001..006`, and `docs/diagrams/system-architecture.architecture.html`.
 
 The exact next canonical task is:
-1. Proceed to owned-backend technical architecture (Stage 5) — specifying Duggu's domain model, PostgreSQL relational schema, dispatch matching state machine, dual payment rails (Razorpay UPI + COD), real-time event infrastructure, and frontend client adapter layer.
+1. **Stage 5B — Relational Database Schema & API Contracts:** Author the complete PostgreSQL table schema (`docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`) and OpenAPI REST/WebSocket endpoint specifications (`docs/architecture/05-API-SPECIFICATION.md`).
 
-Do not begin screen-level implementation inside `/enatega` until the Stage 5 technical architecture and client adapter specifications are authoritative.
+Do not begin screen-level implementation inside `/enatega` until the Stage 5B relational schema and API specifications are authoritative.
 
 ---
 

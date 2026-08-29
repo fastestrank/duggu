@@ -14,12 +14,13 @@ Support launch-required Cash on Delivery (COD) without conflating customer deliv
 Buyer selects COD at checkout
 → order records COD basis (no prepaid charge)
 → fulfillment progresses
-→ rider collects cash upon confirmed delivery (verified by customer OTP)
+→ delivery confirmed via customer OTP proof (verifying delivery completion)
+→ COD payable amount becomes Rider COD liability (rider collects cash)
 → delivered COD order accumulates in running `COD Cash Owed to Duggu` balance
 → rider visibility (running balance, contributing orders, remittance history)
 → remittance becomes due upon reaching ₹1,000 threshold (or any prior amount)
-→ rider remits via UPI (Duggu QR/account in app) or Bank Transfer
-→ remittance recorded in `Pending Verification` with UTR/reference evidence
+→ rider remits via UPI (preferred/default in app), Bank Transfer, or Physical Cash (direct deposit to Admin)
+→ remittance recorded in `Pending Verification` with UTR/reference/receipt evidence
 → Finance Admin verifies, rejects, corrects, or reconciles remittance
 → verified remittance reduces running COD liability
 → outstanding COD liability may be recovered during weekly settlement with a distinct ledger entry
@@ -28,10 +29,10 @@ Buyer selects COD at checkout
 ## 3. Remittance Threshold & Evidence
 
 1. **Threshold:** The default COD remittance threshold is **₹1,000** (D-066). When outstanding COD liability reaches ₹1,000, remittance becomes due. A Rider may remit any amount before reaching ₹1,000. Reaching ₹1,000 does not automatically suspend the Rider.
-2. **Primary Channel:** UPI to the Duggu-designated account or QR code displayed directly in the Rider app. Bank transfer is also supported.
+2. **Supported Channels:** Supported remittance methods for MVP are **UPI (preferred/default)** via the Duggu-designated account or QR code displayed directly in the Rider app, **Bank transfer (supported)**, and **Physical cash remittance (supported)** via direct cash deposit/handover to Admin/Hub (D-053, D-066).
 3. **Partial Remittance:** Remittance does not need to equal the total liability; partial remittances are permitted. Verified remittances reduce liability by the verified amount, and remaining differences continue as outstanding liability.
 4. **Remittance Statuses:**
-   - `Pending Verification` — Remittance submitted with transaction reference (UTR, timestamp, amount).
+   - `Pending Verification` — Remittance submitted with transaction/deposit reference (UTR, receipt, timestamp, amount).
    - `Verified` — Finance Admin confirmed receipt; liability balance reduced.
    - `Rejected` — Remittance invalid/unconfirmed; liability unchanged.
    - `Corrected` — Entry corrected by Admin with mandatory reason, timestamp, and audit trail without overwriting history.
@@ -68,10 +69,10 @@ The Rider and Admin COD workflow must show:
 
 ## 8. Acceptance Checks
 
-1. A delivered COD order appears in the rider's cash owed and contributing-order records only upon confirmed delivery with customer OTP.
+1. A delivered COD order appears in the rider's cash owed and contributing-order records only upon confirmed delivery verified by customer OTP proof (which verifies delivery completion; OTP does not independently verify physical cash amount/denomination or remittance).
 2. The running balance accumulates until remitted, with remittance due at ₹1,000 threshold.
-3. Rider can submit UPI/bank remittance with transaction reference; record enters `Pending Verification`.
-4. Finance Admin can verify, reject, or correct remittances, updating liability auditably.
+3. Rider can submit UPI, bank transfer, or physical cash remittance with transaction/deposit reference; record enters `Pending Verification`.
+4. Finance Admin can verify, reject, or correct remittances across all supported channels, updating liability auditably.
 5. Corrections retain full audit history without overwriting previous records.
 6. Outstanding COD liability can be recovered from earnings during settlement via a distinct `COD Recovery from Rider Earnings` ledger entry.
 7. A COD refusal/unavailable case follows escalation and does not appear as successful cash collection.

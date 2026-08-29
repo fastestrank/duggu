@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Duggu — Order Lifecycle & Fulfillment Workflow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "main-flow",
+        "label": "End-to-End Fulfillment",
+        "focus": ["checkout", "order_created", "vendor_review", "vendor_prep", "dispatch", "rider_pickup", "settlement"],
+        "note": "Follow standard order progression from checkout through OTP delivery and settlement."
+      },
+      {
+        "id": "vendor-gates",
+        "label": "Vendor SLA & Exceptions",
+        "focus": ["order_created", "vendor_review", "vendor_timeout", "vendor_prep"],
+        "note": "Vendor acceptance window with 10-minute non-response warning and 20-minute auto-cancellation."
+      },
+      {
+        "id": "dispatch-sla",
+        "label": "Rider Dispatch & Handover",
+        "focus": ["vendor_prep", "dispatch", "no_rider_timeout", "rider_pickup"],
+        "note": "T+5m dispatch broadcast and T+15m fail-safe cutoff before rider pickup and OTP handoff."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "buyer", "label": "Buyer Surface" },
+    { "id": "platform", "label": "Platform Engine" },
+    { "id": "vendor", "label": "Store / Restaurant" },
+    { "id": "rider", "label": "Rider Fleet" },
+    { "id": "exceptions", "label": "Exceptions & Escalations", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "Order Intake", "fromCol": 0, "toCol": 1 },
+    { "id": "vendor_phase", "label": "Vendor Fulfillment", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "delivery_phase", "label": "Dispatch & Delivery", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "kitchen_prep", "label": "Store Prep & Assembly", "lane": "vendor", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "last_mile", "label": "Last-Mile Delivery", "lane": "rider", "fromCol": 4, "toCol": 5, "variant": "dashed" },
+    { "id": "sla_gates", "label": "Fail-Safe Timeouts", "lane": "exceptions", "fromCol": 2, "toCol": 4, "variant": "security" }
+  ],
+  "mainPath": [
+    "checkout",
+    "order_created",
+    "vendor_review",
+    "vendor_prep",
+    "dispatch",
+    "rider_pickup",
+    "settlement"
+  ],
+  "nodes": [
+    { "id": "checkout", "lane": "buyer", "col": 0, "type": "frontend", "label": "Checkout", "sublabel": "Prepaid or COD", "width": 84 },
+    { "id": "order_created", "lane": "platform", "col": 1, "type": "backend", "label": "Order Ingest", "sublabel": "Audit log & event", "tag": "D-012", "width": 84 },
+    { "id": "vendor_review", "lane": "vendor", "col": 2, "type": "backend", "label": "Vendor Review", "sublabel": "Accept / Reject", "width": 84 },
+    { "id": "vendor_timeout", "lane": "exceptions", "col": 2, "type": "security", "label": "Non-Response", "sublabel": "10m/20m timeout", "width": 84 },
+    { "id": "vendor_prep", "lane": "vendor", "col": 3, "type": "backend", "label": "Preparation", "sublabel": "Fulfill & pack", "tag": "D-018", "width": 84 },
+    { "id": "dispatch", "lane": "platform", "col": 4, "type": "messagebus", "label": "Dispatch", "sublabel": "T+5m broadcast", "tag": "D-034", "width": 84 },
+    { "id": "no_rider_timeout", "lane": "exceptions", "col": 4, "type": "security", "label": "No Rider", "sublabel": "T+15m auto-refund", "width": 84 },
+    { "id": "rider_pickup", "lane": "rider", "col": 5, "type": "frontend", "label": "Delivery", "sublabel": "Pickup & OTP", "tag": "D-040", "width": 84 },
+    { "id": "settlement", "lane": "platform", "col": 5, "type": "database", "label": "Settlement", "sublabel": "COD & payout ledger", "width": 84 }
+  ],
+  "edges": [
+    { "id": "e_place", "from": "checkout", "to": "order_created", "variant": "default", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "id": "e_notify_vendor", "from": "order_created", "to": "vendor_review", "label": "notify store", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_vendor_accept", "from": "vendor_review", "to": "vendor_prep", "variant": "default" },
+    { "id": "e_vendor_sla", "from": "vendor_review", "to": "vendor_timeout", "label": ">10m alert", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_prep_dispatch", "from": "vendor_prep", "to": "dispatch", "label": "T+5m prep", "variant": "emphasis" },
+    { "id": "e_no_rider", "from": "dispatch", "to": "no_rider_timeout", "label": ">15m cutoff", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDx": -45, "labelDy": 14 },
+    { "id": "e_assign_pickup", "from": "dispatch", "to": "rider_pickup", "variant": "emphasis" },
+    { "id": "e_complete_settle", "from": "rider_pickup", "to": "settlement", "label": "handover done", "variant": "dashed", "role": "return", "fromSide": "top", "toSide": "bottom", "route": "drop", "labelDy": -14 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Core Operational SLAs",
+      "items": [
+        "Vendor response window with 10-minute warning and 20-minute auto-cancel (D-032)",
+        "Rider dispatch broadcast initiates T+5m post-acceptance (D-034)",
+        "Terminal no-rider auto-cancellation cutoff enforced at T+15m (D-049)",
+        "Mandatory customer OTP verification required before completing handover"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Exception & Refund Policies",
+      "items": [
+        "Buyer cancellation before vendor acceptance receives full refund (D-021)",
+        "Unavailable grocery items refund item price while remainder proceeds (D-018)",
+        "Vendor rejections trigger immediate automated payment reversal (D-020)",
+        "Delivery failure states captured in audit trail for dispute resolution (D-040)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Platform Governance",
+      "items": [
+        "Strict single-store cart enforcement per checkout transaction (D-012)",
+        "Dual-rail payment support for online prepaid and cash-on-delivery (D-015, D-020)",
+        "Comprehensive chronological event auditing across all four actors (D-045)",
+        "Automated rider cash collection reconciliation and vendor payout batching"
+      ]
+    }
+  ]
+}

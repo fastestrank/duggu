@@ -514,18 +514,28 @@ Once an order reaches `Picked Up` or `Out for delivery` status (actual Rider phy
 ## D-066 — COD threshold remittance, verification, and recovery from rider earnings
 **Status:** Accepted
 
-1. A COD order becomes Rider COD liability only after successful delivery and COD collection verified by customer OTP.
+1. Customer OTP verifies successful delivery. Once a COD order reaches confirmed `Delivered` status using the required customer OTP proof, the COD payable amount becomes Rider COD liability. Customer OTP does not independently verify currency denomination, physical cash amount collected, or subsequent remittance evidence.
 2. COD cash collected by a Rider accumulates as a running `COD Cash Owed to Duggu` balance; the Rider is not required to remit after every individual order.
 3. The default COD remittance threshold is **₹1,000**. When outstanding COD liability reaches ₹1,000, remittance becomes due. A Rider may remit any amount before reaching ₹1,000. Reaching ₹1,000 makes remittance due but does not automatically suspend the Rider. Any future hard COD exposure limit that restricts new COD orders remains admin-configurable and is not approved in this decision.
-4. The primary remittance method is UPI to the Duggu-designated account/QR exposed through the Rider app. Bank transfer may also be supported.
+4. COD remittance methods for MVP are: **UPI (preferred/default)** to the Duggu-designated account/QR exposed in the Rider app; **Bank transfer (supported)**; and **Physical cash remittance (supported)** (direct cash deposit to Admin/Hub, recorded and verified manually by Finance Admin per D-053).
 5. A remittance does not need to equal the total liability; partial remittances are permitted. Verified remittances reduce the Rider's COD liability by the verified amount; any remaining difference continues as outstanding COD liability.
 6. Outstanding COD liability may be recovered from eligible Rider earnings/wallet during settlement. Rider earnings and COD liability remain separate accounting concepts even when earnings are used to settle COD liability. Any deduction from Rider earnings for COD must generate a separate auditable ledger entry such as `COD Recovery from Rider Earnings`.
-7. Each remittance must retain transaction evidence (amount, timestamp, Rider, transaction/UTR reference, and verification status). Remittance statuses are:
+7. Each remittance must retain transaction evidence (amount, timestamp, Rider, transaction/UTR reference or deposit receipt, and verification status). Remittance statuses are:
    - `Pending Verification`
    - `Verified`
    - `Rejected`
    - `Corrected`
 8. Finance Admin may verify, reject, correct, or reconcile a remittance entry. Corrections must never silently overwrite financial history: original entry, correction, actor, reason, timestamp, and resulting balance must remain permanently auditable.
+
+## D-067 — Settlement cycle, cutoff, dispute governance, and manual payout evidence
+**Status:** Accepted
+
+1. **Weekly Cycle Cadence:** The standard weekly settlement cycle for both Vendors and Riders is Monday 00:00:00 IST to Sunday 23:59:59 IST. System calculations run automatically after cycle close.
+2. **Delivery Qualification Anchor:** Qualification for a cycle is strictly anchored to the confirmed customer-OTP `Delivered` timestamp. Deliveries completed after Sunday 23:59:59 IST roll into the subsequent weekly cycle.
+3. **Calculation Immutability & Disputes:** Settlement calculation records consume immutable upstream delivery and order records. Calculations are auditable snapshots; disputes are investigated by Finance Admin, and any exceptional adjustments must record mandatory reason, timestamp, and Admin ID without silently mutating historical records.
+4. **Manual Payout Evidence:** Marking a settlement `Paid` requires a valid non-empty external payment reference (e.g., bank UTR / transaction ID), timestamp, and Finance Admin attribution (D-054, D-055). No automated electronic fund transfer is initiated by the system.
+5. **Rate Changes:** Changes to vendor commission or rider compensation rates apply prospectively to subsequent calculation cycles without altering past closed/paid records (D-045).
+6. **COD Recovery & Delinquency Withholding:** In accordance with D-066, outstanding COD liability may be recovered from eligible earnings during weekly settlement via distinct `COD Recovery from Rider Earnings` ledger entries. If unremitted COD liability exceeds threshold or remains delinquent, Finance Admin may withhold manual off-platform payout with an attributable reason recorded in the settlement audit log.
 
 ## Open Decisions
 
@@ -543,7 +553,6 @@ The following remain deliberately open for later focused specifications:
 - Exact basic restaurant modifier model and grocery variant representation after Enatega audit (D-038)
 - Detailed Hisar geofence/service boundary (D-031)
 - Detailed support-ticket SLA/escalation rules (D-044)
-- Weekly settlement cutoff timing, dispute governance, and offline payout proof formats (D-054, D-055)
 - White-label deployment/config packaging beyond the single-client MVP (D-029, D-046)
 
 These should be resolved in the appropriate workflow, compliance, Enatega-audit, or architecture stage rather than through more foundation-level feature expansion.

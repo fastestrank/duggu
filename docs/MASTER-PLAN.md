@@ -425,10 +425,15 @@ Do not distort the technical/product plan merely to make the client presentation
 
 **Stage 5B.1 (Physical PostgreSQL Relational Schema & Prisma Data Model)** is complete and approved in `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`, `docs/architecture/database/schema.prisma`, `docs/architecture/database/postgres-constraints.sql`, `docs/decisions/architecture/ADR-007..010` (D-075 through D-078), and 3 Archify visual persistence diagrams in `docs/diagrams/`.
 
-The exact next canonical task is:
-1. **Stage 5B.2 — OpenAPI 3.0 REST Endpoints & WebSocket Event Specifications:** Author the complete RESTful OpenAPI endpoint contracts for all 13 modules, request/response DTO schemas, HTTP status codes, domain error codes, and WebSocket event specifications (`docs/architecture/05-API-SPECIFICATION.md`).
+**Stage 5B.2 (REST/OpenAPI & WebSocket Contract Architecture)** is complete and approved in `docs/architecture/05-API-SPECIFICATION.md`, machine-readable `docs/api/openapi.yaml` (103 endpoints, fully validated with `@redocly/cli`), and `docs/decisions/architecture/ADR-011..013` (D-079 through D-081).
 
-Do not begin screen-level implementation inside `/enatega` until the Stage 5B relational schema and API specifications are authoritative.
+The exact next canonical task is:
+1. **Stage 6 — Implementation & Enatega Frontend Adaptation:**
+   - **Phase 6.1 (Client Adapter Build):** Implement the `@duggu/client-adapter` TypeScript library implementing all DTOs, REST clients, WebSocket listener rooms, and error handling.
+   - **Phase 6.2 (Backend Modular Monolith Scaffolding):** Scaffold the NestJS backend repository structure with Prisma ORM client, BullMQ queues, REST controllers, and WebSocket gateway.
+   - **Phase 6.3 (Enatega Frontend Refactoring):** Adapt Enatega screens (Buyer, Vendor, Rider, Admin) according to the classifications in `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, wiring them strictly through `@duggu/client-adapter`.
+
+Do not make unadapted changes inside `/enatega` without wiring them through `@duggu/client-adapter`.
 
 ---
 

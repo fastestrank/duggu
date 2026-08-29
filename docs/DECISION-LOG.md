@@ -600,6 +600,21 @@ All fixed domain state machines and categorical attributes are persisted as nati
 
 Rider COD cash liability is strictly segregated from weekly delivery earnings into independent append-only ledgers (`cod_order_liability_entries`, `cod_remittances`, `settlement_line_items`). Cached balances on `rider_cod_wallets` are derived summary projections, verifiable against append-only entries. Database triggers (`postgres-constraints.sql`) actively prevent `UPDATE` and `DELETE` queries against finalized historical ledger and audit tables (`order_event_timeline`, `payment_webhook_events`, `cod_order_liability_entries`, `cod_remittance_corrections`, `settlement_line_items`, `settlement_adjustments`, `exceptional_remedy_records`, `price_change_logs`, `audit_log_entries`).
 
+## D-079 — API Error Envelope & Validation Standards
+**Status:** Accepted (ADR-011)
+
+All Duggu REST APIs adhere to a single canonical JSON error envelope schema (`statusCode`, `errorCode`, `message`, `timestamp`, `path`, `requestId`, `details`, `validationErrors`). Error codes are strictly namespaced by domain module (`AUTH_*`, `SVC_*`, `STORE_*`, `CAT_*`, `CART_*`, `ORD_*`, `DEL_*`, `PAY_*`, `COD_*`, `SET_*`, `SUP_*`, `NOTIF_*`, `SYS_*`). Collection endpoints adhere to a standardized pagination envelope (`data`, `pagination: { page, limit, totalItems, totalPages, hasNextPage, hasPrevPage }`). Field-level input validation failures return `422 Unprocessable Entity` with an array of typed violation descriptors.
+
+## D-080 — Real-Time WebSocket Protocol & Event Catalog
+**Status:** Accepted (ADR-012)
+
+Real-time bidirectional event streaming is provided via Socket.io / Native WebSockets at `/ws/v1`. All WebSocket messages use a standardized typed envelope (`event`, `timestamp`, `correlationId`, `data`). Subscriptions are partitioned into strict authorized room channels (`store:{storeId}`, `rider:{riderId}`, `order:{orderReference}`, `admin:ops`, `admin:finance`, `admin:support`). Heartbeat ping/pong intervals are fixed at 25s ping with a 60s timeout cutoff. Reconnection relies on WebSocket room re-join with client-side state reconciliation via REST.
+
+## D-081 — Distributed Idempotency & Concurrency Control
+**Status:** Accepted (ADR-013)
+
+All state-mutating command endpoints (`POST /orders`, `POST /payments/intent`, `POST /payments/verify`, `POST /rider/cod/remit`, `POST /admin/settlements/calculate`, etc.) require an `Idempotency-Key: <UUID>` header. Idempotency records are cached in Redis / PostgreSQL for 24 hours across lifecycle states (`PROCESSING`, `COMPLETED`, `FAILED`). Concurrent requests on the same key return `409 IDEMPOTENCY_CONCURRENT_REQUEST`. Competitive state transitions (such as Rider 60s offer claims) enforce PostgreSQL pessimistic row-level locking (`SELECT ... FOR UPDATE`) inside ACID transactions to strictly prevent double assignment and race conditions.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:

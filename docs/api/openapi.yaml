@@ -1,0 +1,6556 @@
+openapi: 3.0.3
+info:
+  title: Duggu Hyperlocal Delivery Platform API
+  description: |
+    Canonical RESTful API specification for the Duggu hyperlocal food, grocery, and multi-vendor delivery platform in Hisar, Haryana.
+    
+    ### Architecture Standards
+    - **Base URL:** `/api/v1`
+    - **Real-Time Gateway:** `/ws/v1` (WebSockets)
+    - **Authentication:** Bearer JWT tokens (`Authorization: Bearer <token>`)
+    - **Monetary Unit:** Integer Minor Units (Paise for INR, e.g., ₹299.00 = `29900` paise)
+    - **Timestamps:** ISO 8601 UTC (`YYYY-MM-DDTHH:mm:ss.sssZ`)
+    - **Identifiers:** Internal `UUIDv7` primary keys; Decoupled public references (`ORD-...`, `REF-...`, `SUP-...`, `REM-...`, `SET-...`)
+    - **Idempotency:** Mutating endpoints require `Idempotency-Key: <UUID>` header
+  version: 1.0.0
+  license:
+    name: Proprietary - Duggu Hyperlocal Delivery
+    url: https://duggu.in/terms
+  contact:
+    name: Duggu Engineering Team
+    email: engineering@duggu.in
+
+servers:
+  - url: https://api.duggu.in/api/v1
+    description: Production Environment (Hisar)
+  - url: http://127.0.0.1:3000/api/v1
+    description: Local Development Environment
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Auth
+    description: Identity & Access Management, Mobile OTP, Sessions, RBAC
+  - name: Serviceability
+    description: Geographic boundaries, Hisar PostGIS geofence, address management, reachability
+  - name: Stores
+    description: Merchant vendor accounts, physical storefronts, operational open/closed toggles
+  - name: Catalog
+    description: Store menus, products, categories, variants, addons, vendor ±10% price guardrails
+  - name: Cart
+    description: Single-store basket management, cross-store conflict detection, pre-checkout revalidation
+  - name: Orders
+    description: Order lifecycle, vendor acceptance/rejection, milestone tracking, timeline audit
+  - name: Delivery
+    description: Rider dispatch queue, 60s offers, customer OTP proof-of-delivery verification
+  - name: Payments
+    description: Payment attempts, gateway intents, webhook ingestion, automatic and manual refunds
+  - name: COD
+    description: Cash on Delivery running liability, ₹1,000 threshold, remittance verification
+  - name: Settlements
+    description: Weekly merchant/rider settlements, commission deduction, manual payout recording with UTR
+  - name: Support
+    description: Built-in support tickets, Normal (4h) & Urgent (10m) SLAs, activity logs, exceptional remedies
+  - name: Notifications
+    description: Operational push tokens, in-app notification feed, system broadcast
+  - name: Audit
+    description: Immutable platform event audit trail and entity history queries
+
+paths:
+  # =========================================================================
+  # 1. AUTH MODULE
+  # =========================================================================
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      summary: Request 6-digit SMS OTP
+      description: Initiates mobile authentication by sending a 6-digit OTP via SMS. Rate limited to 3 requests per 10 minutes.
+      operationId: requestOtp
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestOtpDto'
+      responses:
+        '200':
+          description: OTP dispatched successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpRequestedResponseDto'
+        '400':
+          description: Invalid phone number format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '429':
+          description: Rate limit exceeded or resend cooldown active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Verify SMS OTP & Create Session
+      description: Verifies submitted OTP code. If valid, provisions or retrieves user and returns JWT access and refresh tokens.
+      operationId: verifyOtp
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOtpDto'
+      responses:
+        '200':
+          description: Verification successful, session established
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponseDto'
+        '400':
+          description: OTP expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Invalid OTP code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '429':
+          description: Max failed attempts exceeded (15-minute lockout)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /auth/token/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh Access Token
+      description: Exchanges a valid long-lived refresh token for a fresh short-lived JWT access token.
+      operationId: refreshToken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenDto'
+      responses:
+        '200':
+          description: Token pair refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponseDto'
+        '401':
+          description: Invalid or revoked refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke Active Session
+      description: Explicitly invalidates the active auth session and revokes refresh tokens.
+      operationId: logout
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Session successfully terminated
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get Current User Profile
+      description: Returns profile, role claims, and account status for the authenticated user.
+      operationId: getMe
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /auth/profile:
+    patch:
+      tags: [Auth]
+      summary: Update Buyer Profile
+      description: Updates customer full name and optional email address.
+      operationId: updateBuyerProfile
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBuyerProfileDto'
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuyerProfileDto'
+        '400':
+          description: Invalid input format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/auth/staff-login:
+    post:
+      tags: [Auth]
+      summary: Admin Staff Login
+      description: Authenticates admin operations staff via email and password credentials.
+      operationId: staffLogin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffLoginDto'
+      responses:
+        '200':
+          description: Staff authenticated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponseDto'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/users:
+    get:
+      tags: [Auth]
+      summary: List Platform Users
+      description: Returns paginated directory of users filtered by role, status, or search query.
+      operationId: listUsers
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userType
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserType'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserStatus'
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated user list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden - Admin privileges required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/users/{userId}/suspend:
+    post:
+      tags: [Auth]
+      summary: Suspend User Account
+      description: Suspends a user account with mandatory reason, immediately invalidating active JWT sessions.
+      operationId: suspendUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountStatusChangeDto'
+      responses:
+        '200':
+          description: User suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummaryDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/users/{userId}/reactivate:
+    post:
+      tags: [Auth]
+      summary: Reactivate User Account
+      description: Restores a suspended user account to active status with mandatory reason.
+      operationId: reactivateUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountStatusChangeDto'
+      responses:
+        '200':
+          description: User reactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummaryDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 2. SERVICEABILITY MODULE
+  # =========================================================================
+  /serviceability/check-location:
+    post:
+      tags: [Serviceability]
+      summary: Check Coordinate Serviceability
+      description: Evaluates geographic coordinates against the active Hisar municipal PostGIS service polygon.
+      operationId: checkLocationServiceability
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckLocationDto'
+      responses:
+        '200':
+          description: Serviceability evaluation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceabilityResultDto'
+        '400':
+          description: Invalid coordinates format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /serviceability/zones:
+    get:
+      tags: [Serviceability]
+      summary: List Active Service Zones
+      description: Returns active city delivery zones with boundary metadata.
+      operationId: listServiceZones
+      security: []
+      responses:
+        '200':
+          description: Active service zones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServiceZoneDto'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /serviceability/addresses:
+    get:
+      tags: [Serviceability]
+      summary: List Saved Delivery Addresses
+      description: Returns saved addresses for the authenticated buyer with serviceability tags.
+      operationId: listAddresses
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of saved addresses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DeliveryAddressDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    post:
+      tags: [Serviceability]
+      summary: Create Delivery Address
+      description: Saves a new delivery address with coordinates, validating geofence serviceability.
+      operationId: createAddress
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAddressDto'
+      responses:
+        '201':
+          description: Address created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '422':
+          description: Coordinates outside serviceable area
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /serviceability/addresses/{addressId}:
+    get:
+      tags: [Serviceability]
+      summary: Get Delivery Address
+      description: Fetches a single delivery address by UUID.
+      operationId: getAddress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Address details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    put:
+      tags: [Serviceability]
+      summary: Update Delivery Address
+      description: Updates an existing saved delivery address, re-evaluating PostGIS geofence.
+      operationId: updateAddress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAddressDto'
+      responses:
+        '200':
+          description: Address updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    delete:
+      tags: [Serviceability]
+      summary: Delete Delivery Address
+      description: Deletes a saved customer delivery address.
+      operationId: deleteAddress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Address deleted
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /serviceability/addresses/{addressId}/set-default:
+    post:
+      tags: [Serviceability]
+      summary: Set Default Delivery Address
+      description: Marks the specified address as default for the authenticated buyer.
+      operationId: setDefaultAddress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Default address updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /serviceability/check-store-reachability:
+    post:
+      tags: [Serviceability]
+      summary: Check Store Reachability & Distance
+      description: Verifies store can service the target address and computes store-to-customer route distance in km.
+      operationId: checkStoreReachability
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckStoreReachabilityDto'
+      responses:
+        '200':
+          description: Reachability and route distance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreReachabilityResultDto'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Store or address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 3. STORES MODULE
+  # =========================================================================
+  /stores:
+    get:
+      tags: [Stores]
+      summary: Discover Serviceable Stores
+      description: Returns directory of serviceable stores in Hisar filtered by store type, search term, and open status.
+      operationId: listStores
+      security: []
+      parameters:
+        - name: latitude
+          in: query
+          schema:
+            type: number
+            format: float
+        - name: longitude
+          in: query
+          schema:
+            type: number
+            format: float
+        - name: storeType
+          in: query
+          schema:
+            $ref: '#/components/schemas/StoreType'
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated store directory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStoreListDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /stores/{storeId}:
+    get:
+      tags: [Stores]
+      summary: Get Store Public Profile
+      description: Fetches public details for a physical store including operational status, preparation time, and address.
+      operationId: getStore
+      security: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store public details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreDetailDto'
+        '404':
+          description: Store not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/store:
+    get:
+      tags: [Stores]
+      summary: Get Vendor Store Profile
+      description: Fetches operational profile for the authenticated vendor staff user's bound store.
+      operationId: getVendorStore
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Vendor store profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorStoreProfileDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden - Vendor role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/store/status:
+    post:
+      tags: [Stores]
+      summary: Toggle Store Operational Status
+      description: Manually updates store operational state (OPEN, CLOSED, PAUSED) with mandatory audit reason.
+      operationId: updateStoreStatus
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStoreStatusDto'
+      responses:
+        '200':
+          description: Store operational status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorStoreProfileDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden - Vendor role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/stores:
+    get:
+      tags: [Stores]
+      summary: Admin List Stores
+      description: Admin overview of all physical stores with commercial parameters and statuses.
+      operationId: adminListStores
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated admin store list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStoreListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden - Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/stores/{storeId}/commercials:
+    patch:
+      tags: [Stores]
+      summary: Configure Store Commercials
+      description: Updates store percentage commission (default 1.00%) and minimum order threshold in paise.
+      operationId: updateStoreCommercials
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStoreCommercialsDto'
+      responses:
+        '200':
+          description: Commercial parameters updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorStoreProfileDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden - Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Store not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 4. CATALOG MODULE
+  # =========================================================================
+  /stores/{storeId}/catalog:
+    get:
+      tags: [Catalog]
+      summary: Get Store Catalog & Menu
+      description: Fetches hierarchical catalog tree for a store (categories, products, variants, add-ons, prices in paise).
+      operationId: getStoreCatalog
+      security: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store catalog tree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreCatalogTreeDto'
+        '404':
+          description: Store catalog not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /catalog/products/{productId}:
+    get:
+      tags: [Catalog]
+      summary: Get Product Details
+      description: Returns product details, dietary indicators, pack sizes, variants, and add-ons.
+      operationId: getProduct
+      security: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDto'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /catalog/search:
+    get:
+      tags: [Catalog]
+      summary: Search Products Across Stores
+      description: Searches items across serviceable stores in Hisar with optional food type and category filters.
+      operationId: searchCatalog
+      security: []
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: latitude
+          in: query
+          schema:
+            type: number
+            format: float
+        - name: longitude
+          in: query
+          schema:
+            type: number
+            format: float
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductSearchDto'
+        '400':
+          description: Invalid search parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/catalog:
+    get:
+      tags: [Catalog]
+      summary: Get Vendor Catalog View
+      description: Fetches catalog tree with vendor controls (availability status, price adjustment deltas).
+      operationId: getVendorCatalog
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Vendor catalog management tree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreCatalogTreeDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/catalog/products/{productId}/availability:
+    patch:
+      tags: [Catalog]
+      summary: Toggle Item Availability
+      description: Sets boolean item availability (In Stock / Out of Stock) without stock quantity tracking.
+      operationId: updateProductAvailability
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAvailabilityDto'
+      responses:
+        '200':
+          description: Product availability updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/catalog/products/{productId}/price:
+    patch:
+      tags: [Catalog]
+      summary: Update Product Selling Price (±10% Guardrail)
+      description: Updates product selling price within strict ±10% limit of Admin-approved base price, recording audit log.
+      operationId: updateProductPrice
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductPriceDto'
+      responses:
+        '200':
+          description: Price updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '422':
+          description: Price change exceeds permitted ±10% boundary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/catalog/categories:
+    post:
+      tags: [Catalog]
+      summary: Admin Create Category
+      description: Creates a master product category under a store catalog.
+      operationId: createCategory
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryDto'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/catalog/products:
+    post:
+      tags: [Catalog]
+      summary: Admin Create Product
+      description: Creates master catalog product with Admin-approved base price, image URL, and food type.
+      operationId: createProduct
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductDto'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/catalog/price-change-logs:
+    get:
+      tags: [Catalog]
+      summary: Audit Price Change Logs
+      description: Returns immutable historical record of all vendor and admin product price changes.
+      operationId: listPriceChangeLogs
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: productId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated price change logs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPriceChangeLogsDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 5. CART MODULE
+  # =========================================================================
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Get Active Cart
+      description: Fetches current active single-store cart with line item calculations, ₹0 launch delivery fee, and totals in paise.
+      operationId: getCart
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Active cart details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    delete:
+      tags: [Cart]
+      summary: Clear Cart
+      description: Clears all items from the active cart and removes store binding.
+      operationId: clearCart
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Cart cleared
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cart/items:
+    post:
+      tags: [Cart]
+      summary: Add Item to Cart
+      description: Adds a product to the cart. Enforces strict single-store cart; returns 409 STORE_CONFLICT if different store.
+      operationId: addCartItem
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItemDto'
+      responses:
+        '200':
+          description: Item added to existing cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '201':
+          description: Fresh cart created with item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '409':
+          description: Cross-store conflict (item from different store)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cart/items/{cartItemId}:
+    patch:
+      tags: [Cart]
+      summary: Update Cart Item
+      description: Updates line item quantity (1-99) or item preparation note. Quantity 0 removes the item.
+      operationId: updateCartItem
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cartItemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemDto'
+      responses:
+        '200':
+          description: Cart item updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Cart item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    delete:
+      tags: [Cart]
+      summary: Remove Cart Item
+      description: Removes a specific line item from the cart.
+      operationId: removeCartItem
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cartItemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Line item removed, updated cart returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Cart item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cart/replace-store:
+    post:
+      tags: [Cart]
+      summary: Replace Cart Store
+      description: Atomically discards items from previous store and adds the new store's item upon buyer conflict confirmation.
+      operationId: replaceCartStore
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItemDto'
+      responses:
+        '201':
+          description: Cart replaced with new store item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Store or product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cart/delivery-instruction:
+    patch:
+      tags: [Cart]
+      summary: Set Delivery Instruction Note
+      description: Sets delivery instruction note (max 200 characters) for the driver.
+      operationId: setDeliveryInstruction
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDeliveryInstructionDto'
+      responses:
+        '200':
+          description: Delivery instruction saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cart/validate:
+    post:
+      tags: [Cart]
+      summary: Pre-Checkout Revalidation Gate
+      description: Mandatory pre-checkout check verifying store open status, item availability, price changes, min order value, and address reachability.
+      operationId: validateCart
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateCartDto'
+      responses:
+        '200':
+          description: Cart validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartValidationResultDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 6. ORDERS MODULE
+  # =========================================================================
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Create Order from Cart
+      description: Places an order from the active validated cart. Requires Idempotency-Key header. Initializes payment intent if ONLINE_PREPAID.
+      operationId: createOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderDto'
+      responses:
+        '201':
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCreatedResponseDto'
+        '400':
+          description: Invalid order payload or address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '409':
+          description: Price changed during checkout or store closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    get:
+      tags: [Orders]
+      summary: List Buyer Orders
+      description: Returns paginated past and active orders for the authenticated buyer.
+      operationId: listBuyerOrders
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated buyer orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /orders/{orderReference}:
+    get:
+      tags: [Orders]
+      summary: Get Order Details & Tracking
+      description: Returns comprehensive order information with 7-step milestone mapping and delivery status.
+      operationId: getOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+            example: ORD-20260829-00142
+      responses:
+        '200':
+          description: Order tracking details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /orders/{orderReference}/cancel:
+    post:
+      tags: [Orders]
+      summary: Buyer Cancel Order
+      description: Cancels order. Full automatic refund if PLACED. No refund by default if post-acceptance. Locked post-pickup.
+      operationId: cancelOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelOrderDto'
+      responses:
+        '200':
+          description: Order cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCancelledResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '409':
+          description: Cancellation locked post-pickup
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /orders/{orderReference}/timeline:
+    get:
+      tags: [Orders]
+      summary: Get Order Audit Timeline
+      description: Returns permanent chronological audit event history for the order.
+      operationId: getOrderTimeline
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Chronological event timeline
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderEventTimelineDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/orders:
+    get:
+      tags: [Orders]
+      summary: Vendor Order Dashboard
+      description: Real-time vendor order dashboard with status filters (PLACED, ACCEPTED, PREPARING, READY_FOR_PICKUP).
+      operationId: listVendorOrders
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated vendor orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/orders/{orderReference}/accept:
+    post:
+      tags: [Orders]
+      summary: Vendor Accept Order
+      description: Vendor accepts incoming order. Advances state to ACCEPTED and schedules T+5 dispatch timer.
+      operationId: acceptOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '409':
+          description: Order not in PLACED status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/orders/{orderReference}/reject:
+    post:
+      tags: [Orders]
+      summary: Vendor Reject Order
+      description: Vendor declines order with mandatory reason code, triggering full automatic prepaid refund.
+      operationId: rejectOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectOrderDto'
+      responses:
+        '200':
+          description: Order rejected and refund initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/orders/{orderReference}/cancel-item:
+    post:
+      tags: [Orders]
+      summary: Cancel Unavailable Line Item
+      description: Cancels an out-of-stock item post-order, issuing partial refund. Auto-cancels whole order if 0 items remain.
+      operationId: cancelOrderItem
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelOrderItemDto'
+      responses:
+        '200':
+          description: Item cancelled and partial refund triggered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderItemCancelledResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order or item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/orders/{orderReference}/ready:
+    post:
+      tags: [Orders]
+      summary: Vendor Mark Ready for Pickup
+      description: Vendor declares preparation complete (READY_FOR_PICKUP), notifying assigned rider.
+      operationId: markOrderReady
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order marked ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/orders:
+    get:
+      tags: [Orders]
+      summary: Admin Search Orders
+      description: Comprehensive admin order search with status, store, and SLA alert filters.
+      operationId: adminListOrders
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated admin order list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/orders/{orderReference}/cancel:
+    post:
+      tags: [Orders]
+      summary: Admin Cancel Order
+      description: Operations Admin emergency cancellation with mandatory reason (e.g. during T+10..T+20 vendor timeout).
+      operationId: adminCancelOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCancelOrderDto'
+      responses:
+        '200':
+          description: Order cancelled by Admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 7. DELIVERY MODULE
+  # =========================================================================
+  /rider/offers/active:
+    get:
+      tags: [Delivery]
+      summary: Get Active 60s Delivery Offer
+      description: Returns active delivery offer countdown for the authenticated rider with earnings and pickup/dropoff info.
+      operationId: getActiveRiderOffer
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Active delivery offer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveRiderOfferDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/offers/{offerId}/accept:
+    post:
+      tags: [Delivery]
+      summary: Rider Accept 60s Offer
+      description: Accepts 60s offer using transactional row lock, transitioning delivery to ASSIGNED.
+      operationId: acceptOffer
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Offer accepted and delivery assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryTaskDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '409':
+          description: Offer expired (>60s) or claimed by another rider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/offers/{offerId}/reject:
+    post:
+      tags: [Delivery]
+      summary: Rider Reject Offer
+      description: Rejects offer, immediately dispatching offer to next candidate rider.
+      operationId: rejectOffer
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectOfferDto'
+      responses:
+        '200':
+          description: Offer rejected
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Offer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/deliveries/active:
+    get:
+      tags: [Delivery]
+      summary: Get Active Assigned Delivery
+      description: Returns full delivery task details for the rider's active delivery.
+      operationId: getActiveDelivery
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Active delivery task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryTaskDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/deliveries/{deliveryId}/arrived-store:
+    post:
+      tags: [Delivery]
+      summary: Mark Arrival at Store
+      description: Rider confirms physical arrival at the merchant storefront (ARRIVED_AT_STORE).
+      operationId: markArrivedStore
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated to ARRIVED_AT_STORE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryTaskDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Delivery not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/deliveries/{deliveryId}/pickup:
+    post:
+      tags: [Delivery]
+      summary: Confirm Physical Pickup
+      description: Rider confirms physical handover from merchant (PICKED_UP). Authoritative physical collection event.
+      operationId: confirmPickup
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated to PICKED_UP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryTaskDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Delivery not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/deliveries/{deliveryId}/out-for-delivery:
+    post:
+      tags: [Delivery]
+      summary: Start Delivery Navigation
+      description: Rider departs merchant and begins dropoff navigation to customer (OUT_FOR_DELIVERY).
+      operationId: startOutForDelivery
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated to OUT_FOR_DELIVERY
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryTaskDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Delivery not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/deliveries/{deliveryId}/deliver:
+    post:
+      tags: [Delivery]
+      summary: Complete Delivery with Customer OTP
+      description: Verifies mandatory 4-digit Customer Delivery OTP. Marks order DELIVERED, accrues COD liability if COD, and records settlement line item.
+      operationId: completeDelivery
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyDeliveryOtpDto'
+      responses:
+        '200':
+          description: Delivery completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryCompletedResultDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '422':
+          description: Invalid 4-digit customer delivery OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/deliveries/{deliveryId}/escalate-unreachable:
+    post:
+      tags: [Delivery]
+      summary: Escalate Customer Unreachable
+      description: Starts 15-minute customer wait timer when customer is unreachable, alerting support.
+      operationId: escalateUnreachable
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 15-minute wait timer started
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Delivery not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/telemetry:
+    post:
+      tags: [Delivery]
+      summary: Ingest GPS Telemetry
+      description: Updates rider real-time GPS coordinates for map smoothing.
+      operationId: updateTelemetry
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderTelemetryDto'
+      responses:
+        '200':
+          description: Telemetry recorded
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/status:
+    post:
+      tags: [Delivery]
+      summary: Toggle Rider Duty Status
+      description: Toggles rider availability (online/offline) for dispatch offer selection.
+      operationId: updateRiderStatus
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRiderDutyStatusDto'
+      responses:
+        '200':
+          description: Duty status updated
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/deliveries:
+    get:
+      tags: [Delivery]
+      summary: Admin Dispatch Monitoring Queue
+      description: Live dispatch queue monitoring unassigned, offering, assigned, and delayed deliveries.
+      operationId: listDeliveries
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DeliveryStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated delivery queue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDeliveryListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/deliveries/{deliveryId}/assign:
+    post:
+      tags: [Delivery]
+      summary: Admin Manual Rider Assignment
+      description: Manual rider assignment override during T+8..T+15 window or breakdown recovery.
+      operationId: adminAssignRider
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAssignRiderDto'
+      responses:
+        '200':
+          description: Rider manually assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryTaskDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Delivery not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/deliveries/{deliveryId}/fail:
+    post:
+      tags: [Delivery]
+      summary: Admin Mark Delivery Failed
+      description: Marks delivery failed after 15m customer wait or COD refusal. Goods returned to store where practical.
+      operationId: adminFailDelivery
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminFailDeliveryDto'
+      responses:
+        '200':
+          description: Delivery marked failed
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 8. PAYMENTS MODULE
+  # =========================================================================
+  /payments/intent:
+    post:
+      tags: [Payments]
+      summary: Create Payment Intent
+      description: Initializes payment intent with Razorpay/Cashfree gateway for checkout. Requires Idempotency-Key.
+      operationId: createPaymentIntent
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentIntentDto'
+      responses:
+        '201':
+          description: Payment intent initialized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentResponseDto'
+        '400':
+          description: Invalid order or payment already captured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /payments/verify:
+    post:
+      tags: [Payments]
+      summary: Verify Payment Signature
+      description: Verifies client-side payment completion signature and marks payment CAPTURED.
+      operationId: verifyPayment
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyPaymentDto'
+      responses:
+        '200':
+          description: Payment verified and captured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentVerificationResultDto'
+        '400':
+          description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Signature verification failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /webhooks/payments/{provider}:
+    post:
+      tags: [Payments]
+      summary: Ingest Gateway Webhook
+      description: Ingests asynchronous gateway webhooks with HMAC SHA-256 signature verification and replay protection.
+      operationId: ingestPaymentWebhook
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [razorpay, cashfree]
+        - name: X-Razorpay-Signature
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Webhook acknowledged
+        '400':
+          description: Invalid webhook payload or signature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /orders/{orderReference}/refunds:
+    get:
+      tags: [Payments]
+      summary: Get Order Refund History
+      description: Returns refund status, amount in paise, and gateway refund references for an order.
+      operationId: getOrderRefunds
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of refund records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RefundRecordDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/payments:
+    get:
+      tags: [Payments]
+      summary: Admin List Payments
+      description: Platform payment transactions ledger with status, method, and gateway transaction filters.
+      operationId: listPayments
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated payment transactions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/refunds:
+    get:
+      tags: [Payments]
+      summary: Admin List Refunds
+      description: Platform refund ledger with status, type, and order reference filters.
+      operationId: listRefunds
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RefundStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated refund records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRefundListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/refunds/{refundReference}/retry:
+    post:
+      tags: [Payments]
+      summary: Retry Failed Refund
+      description: Manually retries failed gateway refund execution.
+      operationId: retryRefund
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: refundReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Refund retry initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundRecordDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Refund record not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 9. COD MODULE
+  # =========================================================================
+  /rider/cod/wallet:
+    get:
+      tags: [COD]
+      summary: Get Rider COD Liability Wallet
+      description: Returns rider running COD liability balance in paise and ₹1,000 threshold status.
+      operationId: getRiderCodWallet
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Rider COD wallet summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderCodWalletDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/cod/orders:
+    get:
+      tags: [COD]
+      summary: List Contributing COD Orders
+      description: Itemized list of delivered COD orders contributing to running liability with OTP delivery timestamps.
+      operationId: listCodOrders
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/CodLiabilityStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated COD order liabilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCodOrderListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/cod/remit:
+    post:
+      tags: [COD]
+      summary: Submit COD Remittance
+      description: Submits COD cash remittance entry (UPI/Bank/Cash) with bank UTR proof for Admin verification.
+      operationId: submitCodRemittance
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitCodRemittanceDto'
+      responses:
+        '201':
+          description: Remittance submitted for verification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodRemittanceDto'
+        '400':
+          description: Invalid remittance payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/cod/remittances:
+    get:
+      tags: [COD]
+      summary: List Rider Remittance History
+      description: Returns past remittance submissions and verification statuses for the authenticated rider.
+      operationId: listRiderRemittances
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of remittances
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CodRemittanceDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/cod/wallets:
+    get:
+      tags: [COD]
+      summary: Admin Fleet-Wide COD Wallets
+      description: Finance Admin overview of all rider COD liabilities and threshold alerts.
+      operationId: adminListCodWallets
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated rider COD wallets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCodWalletListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/cod/remittances/{remittanceReference}/verify:
+    post:
+      tags: [COD]
+      summary: Verify COD Remittance
+      description: Confirms bank credit/cash receipt, marking remittance VERIFIED and atomically reducing running liability.
+      operationId: verifyCodRemittance
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: remittanceReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Remittance verified and liability balance updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyRemittanceResultDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Remittance not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/cod/remittances/{remittanceReference}/reject:
+    post:
+      tags: [COD]
+      summary: Reject COD Remittance
+      description: Rejects invalid remittance submission with mandatory explanation.
+      operationId: rejectCodRemittance
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: remittanceReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectRemittanceDto'
+      responses:
+        '200':
+          description: Remittance rejected
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Remittance not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/cod/remittances/{remittanceReference}/correct:
+    post:
+      tags: [COD]
+      summary: Correct Remittance Amount
+      description: Non-overwriting correction of remittance amount with mandatory audit reason.
+      operationId: correctCodRemittance
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: remittanceReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectRemittanceDto'
+      responses:
+        '200':
+          description: Remittance corrected with append-only audit record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemittanceCorrectionResultDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Remittance not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 10. SETTLEMENTS MODULE
+  # =========================================================================
+  /vendor/settlements:
+    get:
+      tags: [Settlements]
+      summary: List Vendor Weekly Settlements
+      description: Returns weekly settlement statements for the authenticated vendor (gross sales minus 1% commission).
+      operationId: listVendorSettlements
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of vendor weekly statements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VendorSettlementDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /vendor/settlements/{settlementReference}:
+    get:
+      tags: [Settlements]
+      summary: Get Vendor Settlement Details
+      description: Returns detailed vendor settlement statement with itemized order line items.
+      operationId: getVendorSettlement
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: settlementReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vendor settlement details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSettlementDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Settlement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/settlements:
+    get:
+      tags: [Settlements]
+      summary: List Rider Weekly Settlements
+      description: Returns weekly earnings statements for the authenticated rider (base ₹10 + ₹2/km minus COD recovery).
+      operationId: listRiderSettlements
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of rider weekly statements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RiderSettlementDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /rider/settlements/{settlementReference}:
+    get:
+      tags: [Settlements]
+      summary: Get Rider Settlement Details
+      description: Returns detailed rider settlement statement with itemized trip line items.
+      operationId: getRiderSettlement
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: settlementReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rider settlement details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderSettlementDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Settlement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/settlements/calculate:
+    post:
+      tags: [Settlements]
+      summary: Run Weekly Settlement Batch
+      description: Calculates immutable weekly settlement statements for a closed cycle (Mon 00:00:00 to Sun 23:59:59 IST).
+      operationId: calculateSettlements
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculateSettlementBatchDto'
+      responses:
+        '200':
+          description: Settlement batch calculation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementBatchSummaryDto'
+        '400':
+          description: Invalid settlement cycle code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/settlements/vendor/{settlementReference}/payout:
+    post:
+      tags: [Settlements]
+      summary: Record Vendor Manual Payout
+      description: Records manual off-platform bank payout with mandatory UTR reference, marking statement PAID.
+      operationId: recordVendorPayout
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: settlementReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordVendorPayoutDto'
+      responses:
+        '200':
+          description: Vendor payout recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorPayoutConfirmationDto'
+        '400':
+          description: Missing or invalid UTR reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Settlement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/settlements/rider/{settlementReference}/payout:
+    post:
+      tags: [Settlements]
+      summary: Record Rider Manual Payout
+      description: Records manual off-platform rider payout with mandatory bank UTR reference and optional COD recovery deduction.
+      operationId: recordRiderPayout
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: settlementReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordRiderPayoutDto'
+      responses:
+        '200':
+          description: Rider payout recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderPayoutConfirmationDto'
+        '400':
+          description: Missing or invalid UTR reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Settlement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/settlements/rider/{settlementReference}/withhold:
+    post:
+      tags: [Settlements]
+      summary: Withhold Delinquent Rider Payout
+      description: Withholds rider payout due to delinquent unremitted COD balance.
+      operationId: withholdRiderPayout
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: settlementReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithholdPayoutDto'
+      responses:
+        '200':
+          description: Rider payout withheld
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Settlement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/settlements/{settlementReference}/adjust:
+    post:
+      tags: [Settlements]
+      summary: Add Settlement Adjustment
+      description: Adds signed dispute adjustment record with mandatory reason, without mutating historical line items.
+      operationId: adjustSettlement
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: settlementReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddSettlementAdjustmentDto'
+      responses:
+        '200':
+          description: Adjustment recorded and net payout recalculated
+        '400':
+          description: Invalid adjustment amount or reason
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Settlement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 11. SUPPORT MODULE
+  # =========================================================================
+  /support/tickets:
+    post:
+      tags: [Support]
+      summary: Create Support Ticket
+      description: Creates a support ticket from an order context or account inquiry. Urgent for active orders (10m SLA), Normal otherwise (4h SLA).
+      operationId: createSupportTicket
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSupportTicketDto'
+      responses:
+        '201':
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicketDetailDto'
+        '400':
+          description: Invalid ticket payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    get:
+      tags: [Support]
+      summary: List Buyer Support Tickets
+      description: Returns active and resolved support tickets for the authenticated buyer.
+      operationId: listBuyerTickets
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of buyer support tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SupportTicketSummaryDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /support/tickets/{ticketReference}:
+    get:
+      tags: [Support]
+      summary: Get Ticket Details
+      description: Returns ticket details, SLA status, and public message thread (internal notes hidden from buyer).
+      operationId: getTicket
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Support ticket details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicketDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /support/tickets/{ticketReference}/messages:
+    post:
+      tags: [Support]
+      summary: Post Message to Ticket Thread
+      description: Appends customer message to ticket conversation thread.
+      operationId: postTicketMessage
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostTicketMessageDto'
+      responses:
+        '201':
+          description: Message posted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketActivityDto'
+        '400':
+          description: Empty message text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets:
+    get:
+      tags: [Support]
+      summary: Admin Support Inbox
+      description: Central admin support inbox with priority queues, category filters, and SLA countdowns.
+      operationId: adminListTickets
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/SupportTicketStatus'
+        - name: priority
+          in: query
+          schema:
+            $ref: '#/components/schemas/SupportTicketPriority'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated support tickets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTicketListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets/{ticketReference}/claim:
+    post:
+      tags: [Support]
+      summary: Claim Support Ticket
+      description: Support Admin claims ticket, recording first-review SLA completion timestamp.
+      operationId: claimTicket
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ticket claimed and SLA clock stopped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicketDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets/{ticketReference}/reply:
+    post:
+      tags: [Support]
+      summary: Post Public Support Reply
+      description: Support Admin posts public response message visible to customer, optionally updating status.
+      operationId: replyTicket
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminReplyTicketDto'
+      responses:
+        '201':
+          description: Public reply posted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketActivityDto'
+        '400':
+          description: Invalid reply message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets/{ticketReference}/internal-note:
+    post:
+      tags: [Support]
+      summary: Add Internal Staff Note
+      description: Adds private investigation comment to ticket thread (hidden from customer).
+      operationId: addInternalNote
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalNoteDto'
+      responses:
+        '201':
+          description: Internal note saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketActivityDto'
+        '400':
+          description: Invalid note text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets/{ticketReference}/escalate:
+    post:
+      tags: [Support]
+      summary: Escalate Support Ticket
+      description: Escalates ticket to Operations Admin (for rider reassignment) or Finance Admin (for refund review).
+      operationId: escalateTicket
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EscalateTicketDto'
+      responses:
+        '200':
+          description: Ticket escalated
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets/{ticketReference}/remedy:
+    post:
+      tags: [Support]
+      summary: Authorize Exceptional Financial Remedy
+      description: Finance Admin executes exceptional refund up to captured amount; Super Admin approves goodwill payout.
+      operationId: authorizeRemedy
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecuteExceptionalRemedyDto'
+      responses:
+        '201':
+          description: Exceptional remedy authorized and refund initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExceptionalRemedyResponseDto'
+        '400':
+          description: Remedy amount exceeds captured limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden - Finance Admin or Super Admin required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/support/tickets/{ticketReference}/resolve:
+    post:
+      tags: [Support]
+      summary: Resolve Support Ticket
+      description: Marks ticket RESOLVED with outcome summary communicated to customer.
+      operationId: resolveTicket
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: ticketReference
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveTicketDto'
+      responses:
+        '200':
+          description: Ticket marked resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicketDetailDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 12. NOTIFICATIONS MODULE
+  # =========================================================================
+  /notifications/push-token:
+    post:
+      tags: [Notifications]
+      summary: Register Device Push Token
+      description: Registers or updates FCM/APNS push notification device token for the authenticated user.
+      operationId: registerPushToken
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPushTokenDto'
+      responses:
+        '200':
+          description: Push token registered
+        '400':
+          description: Invalid token payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    delete:
+      tags: [Notifications]
+      summary: Unregister Push Token
+      description: Unregisters device push token upon user logout.
+      operationId: unregisterPushToken
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Push token unregistered
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: Get In-App Notifications
+      description: Returns in-app notification history for the authenticated user.
+      operationId: listNotifications
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationListDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /notifications/{notificationId}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark Notification as Read
+      description: Updates delivery status of in-app notification to read.
+      operationId: markNotificationRead
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification marked read
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/notifications/broadcast:
+    post:
+      tags: [Notifications]
+      summary: Dispatch Operational Broadcast
+      description: Sends city-wide operational system push/SMS announcement (e.g. weather alerts, operating hours).
+      operationId: broadcastNotification
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BroadcastNotificationDto'
+      responses:
+        '200':
+          description: Broadcast queued for dispatch
+        '400':
+          description: Invalid broadcast payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  # =========================================================================
+  # 13. AUDIT MODULE
+  # =========================================================================
+  /admin/audit/logs:
+    get:
+      tags: [Audit]
+      summary: Query Platform Audit Trail
+      description: Queries platform-wide immutable audit trail with domain, actor, and date filters.
+      operationId: queryAuditLogs
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain
+          in: query
+          schema:
+            type: string
+            enum: [ORD, DEL, PAY, CAN, COD, SET, SUP, AUTH, CAT]
+        - name: aggregateId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Paginated audit trail entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/audit/aggregates/{domain}/{aggregateId}:
+    get:
+      tags: [Audit]
+      summary: Get Entity Audit Stream
+      description: Returns chronological event history for a specific business entity.
+      operationId: getAggregateAudit
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: aggregateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Chronological entity event stream
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLogEntryDto'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Aggregate not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+# =========================================================================
+# COMPONENTS & DATA SCHEMAS
+# =========================================================================
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Bearer JWT token issued by Duggu Authentication module.
+
+  schemas:
+    # -----------------------------------------------------------------------
+    # ENUMS
+    # -----------------------------------------------------------------------
+    UserType:
+      type: string
+      enum: [BUYER, VENDOR_USER, RIDER, ADMIN]
+
+    UserStatus:
+      type: string
+      enum: [ACTIVE, SUSPENDED, DISABLED]
+
+    AdminRole:
+      type: string
+      enum: [SUPER_ADMIN, OPS_ADMIN, SUPPORT_ADMIN, CATALOG_ADMIN, FINANCE_ADMIN]
+
+    StoreType:
+      type: string
+      enum: [RESTAURANT, GROCERY, BAKERY, GENERAL]
+
+    StoreOperationalStatus:
+      type: string
+      enum: [OPEN, CLOSED, PAUSED]
+
+    FoodType:
+      type: string
+      enum: [VEG, NON_VEG, EGG, NOT_APPLICABLE]
+
+    OrderStatus:
+      type: string
+      enum: [PLACED, ACCEPTED, PREPARING, READY_FOR_PICKUP, PICKED_UP, OUT_FOR_DELIVERY, DELIVERED, CANCELLED, REJECTED, FAILED]
+
+    OrderItemStatus:
+      type: string
+      enum: [FULFILLABLE, CANCELLED_OUT_OF_STOCK]
+
+    PaymentMethod:
+      type: string
+      enum: [ONLINE_PREPAID, COD]
+
+    PaymentStatus:
+      type: string
+      enum: [PENDING, CAPTURED, FAILED, RECONCILED]
+
+    DeliveryStatus:
+      type: string
+      enum: [UNASSIGNED, OFFERING, ASSIGNED, ARRIVED_AT_STORE, PICKED_UP, OUT_FOR_DELIVERY, DELIVERED, FAILED, CANCELLED]
+
+    RefundType:
+      type: string
+      enum: [FULL_ORDER_CANCELLATION, PARTIAL_ITEM_UNAVAILABLE, EXCEPTIONAL_ADMIN_REMEDY]
+
+    RefundStatus:
+      type: string
+      enum: [PENDING, SUCCEEDED, FAILED_ADMIN_FALLBACK]
+
+    CodPaymentChannel:
+      type: string
+      enum: [UPI, BANK_TRANSFER, PHYSICAL_CASH_DEPOSIT]
+
+    CodRemittanceStatus:
+      type: string
+      enum: [PENDING_VERIFICATION, VERIFIED, REJECTED, CORRECTED]
+
+    CodLiabilityStatus:
+      type: string
+      enum: [OUTSTANDING, REMITTED, RECOVERED_IN_SETTLEMENT]
+
+    SettlementCycleStatus:
+      type: string
+      enum: [OPEN, PROCESSING, CALCULATED, CLOSED]
+
+    VendorSettlementStatus:
+      type: string
+      enum: [PENDING_PAYOUT, PAID, DISPUTED]
+
+    RiderSettlementStatus:
+      type: string
+      enum: [PENDING_PAYOUT, PAID, WITHHELD_DELINQUENT]
+
+    SupportTicketCategory:
+      type: string
+      enum: [ORDER, PAYMENT_REFUND, DELIVERY, PRODUCT_FOOD, ACCOUNT, OTHER]
+
+    SupportTicketPriority:
+      type: string
+      enum: [NORMAL, URGENT]
+
+    SupportTicketStatus:
+      type: string
+      enum: [OPEN, IN_PROGRESS, WAITING_ON_BUYER, WAITING_ON_VENDOR_RIDER, RESOLVED, CLOSED]
+
+    SupportSlaStatus:
+      type: string
+      enum: [WITHIN_TARGET, APPROACHING_BREACH, BREACHED]
+
+    TicketActivityType:
+      type: string
+      enum: [BUYER_MESSAGE, SUPPORT_PUBLIC_REPLY, INTERNAL_NOTE, STATUS_CHANGE, ESCALATION_REQUEST, REMEDY_RECOMMENDATION, REOPEN_EVENT]
+
+    # -----------------------------------------------------------------------
+    # COMMON & ERROR SCHEMAS
+    # -----------------------------------------------------------------------
+    PaginationMeta:
+      type: object
+      required: [page, limit, totalItems, totalPages, hasNextPage, hasPrevPage]
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        totalItems:
+          type: integer
+          example: 45
+        totalPages:
+          type: integer
+          example: 3
+        hasNextPage:
+          type: boolean
+          example: true
+        hasPrevPage:
+          type: boolean
+          example: false
+
+    ValidationErrorItem:
+      type: object
+      required: [field, rule, message]
+      properties:
+        field:
+          type: string
+          example: latitude
+        rule:
+          type: string
+          example: isLatitude
+        message:
+          type: string
+          example: latitude must be a valid latitude coordinate (-90 to +90)
+
+    ErrorResponseDto:
+      type: object
+      required: [statusCode, errorCode, message, timestamp, path, requestId]
+      properties:
+        statusCode:
+          type: integer
+          example: 409
+        errorCode:
+          type: string
+          example: CART_STORE_CONFLICT
+        message:
+          type: string
+          example: Cart contains items from another store.
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-08-29T12:00:00.000Z'
+        path:
+          type: string
+          example: /api/v1/cart/items
+        requestId:
+          type: string
+          example: req_01953f9a-8b2c-7e11-8000-123456789abc
+        details:
+          type: object
+          nullable: true
+        validationErrors:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
+
+    # -----------------------------------------------------------------------
+    # AUTH DTOS
+    # -----------------------------------------------------------------------
+    RequestOtpDto:
+      type: object
+      required: [phoneNumber]
+      properties:
+        phoneNumber:
+          type: string
+          pattern: '^\+91[6-9]\d{9}$'
+          example: '+919876543210'
+        userType:
+          $ref: '#/components/schemas/UserType'
+
+    OtpRequestedResponseDto:
+      type: object
+      required: [requestId, expiresInSeconds, cooldownSeconds, message]
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: 01953f9a-8b2c-7e11-8000-123456789abc
+        expiresInSeconds:
+          type: integer
+          example: 300
+        cooldownSeconds:
+          type: integer
+          example: 60
+        message:
+          type: string
+          example: OTP sent successfully to registered phone number.
+
+    VerifyOtpDto:
+      type: object
+      required: [phoneNumber, otpCode]
+      properties:
+        phoneNumber:
+          type: string
+          pattern: '^\+91[6-9]\d{9}$'
+          example: '+919876543210'
+        otpCode:
+          type: string
+          pattern: '^\d{6}$'
+          example: '582910'
+        deviceId:
+          type: string
+          example: dev_android_998877
+        fcmToken:
+          type: string
+          example: fcm_token_sample_12345
+
+    RefreshTokenDto:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          example: ref_01953f9a...
+
+    AuthTokenResponseDto:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds]
+      properties:
+        accessToken:
+          type: string
+          example: eyJhbGciOiJIUzI1Ni...
+        refreshToken:
+          type: string
+          example: ref_01953f9a...
+        expiresInSeconds:
+          type: integer
+          example: 900
+
+    UserSummaryDto:
+      type: object
+      required: [id, phoneNumber, userType, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        phoneNumber:
+          type: string
+          example: '+919876543210'
+        userType:
+          $ref: '#/components/schemas/UserType'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    BuyerProfileDto:
+      type: object
+      required: [id, userId, fullName, isPhoneVerified]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+          example: Aarav Sharma
+        email:
+          type: string
+          nullable: true
+          example: aarav.sharma@example.com
+        isPhoneVerified:
+          type: boolean
+          example: true
+
+    UserProfileResponseDto:
+      type: object
+      required: [id, phoneNumber, userType, status, profile]
+      properties:
+        id:
+          type: string
+          format: uuid
+        phoneNumber:
+          type: string
+          example: '+919876543210'
+        userType:
+          $ref: '#/components/schemas/UserType'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        adminRole:
+          $ref: '#/components/schemas/AdminRole'
+        storeId:
+          type: string
+          format: uuid
+          nullable: true
+        profile:
+          $ref: '#/components/schemas/BuyerProfileDto'
+
+    AuthSessionResponseDto:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds, user]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+          example: 900
+        user:
+          $ref: '#/components/schemas/UserProfileResponseDto'
+
+    UpdateBuyerProfileDto:
+      type: object
+      properties:
+        fullName:
+          type: string
+          example: Aarav Sharma
+        email:
+          type: string
+          format: email
+          example: aarav.sharma@example.com
+
+    StaffLoginDto:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: ops.admin@duggu.in
+        password:
+          type: string
+          format: password
+          example: SecurePassword123!
+
+    AccountStatusChangeDto:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          example: Suspected fraudulent COD abuse
+
+    PaginatedUserListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserSummaryDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # SERVICEABILITY DTOS
+    # -----------------------------------------------------------------------
+    CheckLocationDto:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: float
+          example: 29.1492
+        longitude:
+          type: number
+          format: float
+          example: 75.7217
+
+    ServiceabilityResultDto:
+      type: object
+      required: [isServiceable]
+      properties:
+        isServiceable:
+          type: boolean
+          example: true
+        zoneId:
+          type: string
+          format: uuid
+          nullable: true
+        zoneName:
+          type: string
+          nullable: true
+          example: Hisar Urban Zone
+        message:
+          type: string
+          nullable: true
+
+    ServiceZoneDto:
+      type: object
+      required: [id, cityName, zoneName, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cityName:
+          type: string
+          example: Hisar
+        zoneName:
+          type: string
+          example: Hisar Urban Zone
+        status:
+          type: string
+          example: ACTIVE
+        boundaryGeoJson:
+          type: object
+
+    DeliveryAddressDto:
+      type: object
+      required: [id, label, addressLine1, latitude, longitude, contactName, contactPhone, isDefault, isServiceable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          enum: [HOME, WORK, OTHER]
+          example: HOME
+        addressLine1:
+          type: string
+          example: Flat 402, Green Valley Apartments
+        addressLine2:
+          type: string
+          nullable: true
+          example: Sector 14
+        landmark:
+          type: string
+          nullable: true
+          example: Near Town Park
+        latitude:
+          type: number
+          format: float
+          example: 29.1492
+        longitude:
+          type: number
+          format: float
+          example: 75.7217
+        contactName:
+          type: string
+          example: Aarav Sharma
+        contactPhone:
+          type: string
+          example: '+919876543210'
+        isDefault:
+          type: boolean
+          example: true
+        isServiceable:
+          type: boolean
+          example: true
+
+    CreateAddressDto:
+      type: object
+      required: [label, addressLine1, latitude, longitude, contactName, contactPhone]
+      properties:
+        label:
+          type: string
+          enum: [HOME, WORK, OTHER]
+        addressLine1:
+          type: string
+          example: Flat 402, Green Valley Apartments
+        addressLine2:
+          type: string
+          example: Sector 14
+        landmark:
+          type: string
+          example: Near Town Park
+        latitude:
+          type: number
+          format: float
+          example: 29.1492
+        longitude:
+          type: number
+          format: float
+          example: 75.7217
+        contactName:
+          type: string
+          example: Aarav Sharma
+        contactPhone:
+          type: string
+          example: '+919876543210'
+        isDefault:
+          type: boolean
+          default: false
+
+    CheckStoreReachabilityDto:
+      type: object
+      required: [storeId, deliveryAddressId]
+      properties:
+        storeId:
+          type: string
+          format: uuid
+        deliveryAddressId:
+          type: string
+          format: uuid
+
+    StoreReachabilityResultDto:
+      type: object
+      required: [isReachable, routeDistanceKm, deliveryFeePaise]
+      properties:
+        isReachable:
+          type: boolean
+          example: true
+        routeDistanceKm:
+          type: number
+          format: float
+          example: 4.25
+        estimatedDeliveryMinutes:
+          type: integer
+          example: 35
+        deliveryFeePaise:
+          type: integer
+          example: 0
+
+    # -----------------------------------------------------------------------
+    # STORES DTOS
+    # -----------------------------------------------------------------------
+    StoreDetailDto:
+      type: object
+      required: [id, vendorId, name, storeType, operationalStatus, preparationTimeMinutes, minOrderValuePaise, addressText, latitude, longitude]
+      properties:
+        id:
+          type: string
+          format: uuid
+        vendorId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Bikaner Sweets & Restaurant
+        storeType:
+          $ref: '#/components/schemas/StoreType'
+        operationalStatus:
+          $ref: '#/components/schemas/StoreOperationalStatus'
+        preparationTimeMinutes:
+          type: integer
+          example: 25
+        minOrderValuePaise:
+          type: integer
+          example: 15000
+        addressText:
+          type: string
+          example: Shop 12, Urban Estate II, Hisar
+        latitude:
+          type: number
+          format: float
+          example: 29.1450
+        longitude:
+          type: number
+          format: float
+          example: 75.7200
+        distanceKm:
+          type: number
+          format: float
+          example: 2.1
+        bannerImageUrl:
+          type: string
+          nullable: true
+
+    VendorStoreProfileDto:
+      type: object
+      required: [id, vendorId, name, storeType, operationalStatus, commissionPercentage, minOrderValuePaise]
+      properties:
+        id:
+          type: string
+          format: uuid
+        vendorId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Bikaner Sweets & Restaurant
+        storeType:
+          $ref: '#/components/schemas/StoreType'
+        operationalStatus:
+          $ref: '#/components/schemas/StoreOperationalStatus'
+        commissionPercentage:
+          type: number
+          format: float
+          example: 1.00
+        minOrderValuePaise:
+          type: integer
+          example: 15000
+
+    UpdateStoreStatusDto:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/StoreOperationalStatus'
+        reason:
+          type: string
+          example: Kitchen closing early
+
+    UpdateStoreCommercialsDto:
+      type: object
+      properties:
+        commissionPercentage:
+          type: number
+          format: float
+          example: 1.00
+        minOrderValuePaise:
+          type: integer
+          example: 15000
+        preparationTimeMinutes:
+          type: integer
+          example: 20
+
+    PaginatedStoreListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoreDetailDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # CATALOG DTOS
+    # -----------------------------------------------------------------------
+    ProductVariantDto:
+      type: object
+      required: [id, name, priceDeltaPaise, isAvailable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Full (500g)
+        priceDeltaPaise:
+          type: integer
+          example: 0
+        isAvailable:
+          type: boolean
+          example: true
+
+    ProductAddonDto:
+      type: object
+      required: [id, name, pricePaise, isAvailable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Extra Butter
+        pricePaise:
+          type: integer
+          example: 3000
+        isAvailable:
+          type: boolean
+          example: true
+
+    ProductDto:
+      type: object
+      required: [id, name, foodType, mrpPaise, currentSellingPricePaise, isAvailable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Paneer Butter Masala
+        description:
+          type: string
+          nullable: true
+          example: Rich tomato gravy with fresh cottage cheese
+        imageUrl:
+          type: string
+          nullable: true
+        foodType:
+          $ref: '#/components/schemas/FoodType'
+        packSizeUnit:
+          type: string
+          nullable: true
+          example: 500g
+        mrpPaise:
+          type: integer
+          example: 32000
+        baseApprovedPricePaise:
+          type: integer
+          example: 29900
+        currentSellingPricePaise:
+          type: integer
+          example: 29900
+        isAvailable:
+          type: boolean
+          example: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantDto'
+        addons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAddonDto'
+
+    CategoryDto:
+      type: object
+      required: [id, name, sortOrder, products]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Main Course
+        sortOrder:
+          type: integer
+          example: 1
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductDto'
+
+    StoreCatalogTreeDto:
+      type: object
+      required: [storeId, categories]
+      properties:
+        storeId:
+          type: string
+          format: uuid
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryDto'
+
+    UpdateAvailabilityDto:
+      type: object
+      required: [isAvailable]
+      properties:
+        isAvailable:
+          type: boolean
+          example: false
+
+    UpdateProductPriceDto:
+      type: object
+      required: [newSellingPricePaise]
+      properties:
+        newSellingPricePaise:
+          type: integer
+          example: 31500
+
+    CreateCategoryDto:
+      type: object
+      required: [catalogId, name]
+      properties:
+        catalogId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Main Course
+        sortOrder:
+          type: integer
+          default: 0
+
+    CreateProductDto:
+      type: object
+      required: [catalogId, categoryId, name, mrpPaise, baseApprovedPricePaise]
+      properties:
+        catalogId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Paneer Butter Masala
+        description:
+          type: string
+        imageUrl:
+          type: string
+        foodType:
+          $ref: '#/components/schemas/FoodType'
+        packSizeUnit:
+          type: string
+          example: 500g
+        mrpPaise:
+          type: integer
+          example: 32000
+        baseApprovedPricePaise:
+          type: integer
+          example: 29900
+
+    PriceChangeLogDto:
+      type: object
+      required: [id, productId, previousPricePaise, newPricePaise, percentageDelta, actorType, timestamp]
+      properties:
+        id:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        previousPricePaise:
+          type: integer
+          example: 29900
+        newPricePaise:
+          type: integer
+          example: 31500
+        percentageDelta:
+          type: number
+          format: float
+          example: 5.35
+        actorType:
+          type: string
+          enum: [VENDOR, ADMIN]
+        timestamp:
+          type: string
+          format: date-time
+
+    PaginatedProductSearchDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PaginatedPriceChangeLogsDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceChangeLogDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # CART DTOS
+    # -----------------------------------------------------------------------
+    CartItemDto:
+      type: object
+      required: [id, productId, productName, quantity, unitPricePaise, itemSubtotalPaise]
+      properties:
+        id:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+          example: Paneer Butter Masala
+        quantity:
+          type: integer
+          example: 2
+        unitPricePaise:
+          type: integer
+          example: 29900
+        itemSubtotalPaise:
+          type: integer
+          example: 59800
+        itemNote:
+          type: string
+          nullable: true
+          example: Make it spicy
+        selectedVariant:
+          $ref: '#/components/schemas/ProductVariantDto'
+        selectedAddons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAddonDto'
+
+    CartDto:
+      type: object
+      required: [id, buyerId, subtotalPaise, deliveryFeePaise, taxesPaise, totalPayablePaise]
+      properties:
+        id:
+          type: string
+          format: uuid
+        buyerId:
+          type: string
+          format: uuid
+        store:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            minOrderValuePaise:
+              type: integer
+            isOpen:
+              type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemDto'
+        deliveryInstructionNote:
+          type: string
+          nullable: true
+        subtotalPaise:
+          type: integer
+          example: 59800
+        deliveryFeePaise:
+          type: integer
+          example: 0
+        taxesPaise:
+          type: integer
+          example: 2990
+        totalPayablePaise:
+          type: integer
+          example: 62790
+        isMinOrderMet:
+          type: boolean
+          example: true
+        updatedAt:
+          type: string
+          format: date-time
+
+    AddCartItemDto:
+      type: object
+      required: [storeId, productId, quantity]
+      properties:
+        storeId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+          example: 1
+        selectedVariantId:
+          type: string
+          format: uuid
+        selectedAddonIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        itemNote:
+          type: string
+          maxLength: 200
+          example: Extra napkins please
+
+    UpdateCartItemDto:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 99
+          example: 2
+        itemNote:
+          type: string
+          maxLength: 200
+
+    SetDeliveryInstructionDto:
+      type: object
+      required: [deliveryInstructionNote]
+      properties:
+        deliveryInstructionNote:
+          type: string
+          maxLength: 200
+          example: Please ring bell and leave at gate
+
+    ValidateCartDto:
+      type: object
+      required: [deliveryAddressId]
+      properties:
+        deliveryAddressId:
+          type: string
+          format: uuid
+
+    CartValidationResultDto:
+      type: object
+      required: [isValid, storeStatus, isAddressServiceable, isMinOrderMet, recalculatedTotalPayablePaise]
+      properties:
+        isValid:
+          type: boolean
+          example: true
+        storeStatus:
+          $ref: '#/components/schemas/StoreOperationalStatus'
+        isAddressServiceable:
+          type: boolean
+          example: true
+        isMinOrderMet:
+          type: boolean
+          example: true
+        priceChanges:
+          type: array
+          items:
+            type: object
+        unavailableItems:
+          type: array
+          items:
+            type: object
+        recalculatedTotalPayablePaise:
+          type: integer
+          example: 62790
+
+    # -----------------------------------------------------------------------
+    # ORDERS DTOS
+    # -----------------------------------------------------------------------
+    CreateOrderDto:
+      type: object
+      required: [deliveryAddressId, paymentMethod]
+      properties:
+        deliveryAddressId:
+          type: string
+          format: uuid
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        deliveryInstructionNote:
+          type: string
+          maxLength: 200
+
+    OrderCreatedResponseDto:
+      type: object
+      required: [orderReference, fulfillmentStatus, paymentMethod, paymentStatus, itemsSubtotalPaise, deliveryFeePaise, taxesPaise, totalPayablePaise, currency, placedAt]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        fulfillmentStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        itemsSubtotalPaise:
+          type: integer
+          example: 59800
+        deliveryFeePaise:
+          type: integer
+          example: 0
+        taxesPaise:
+          type: integer
+          example: 2990
+        totalPayablePaise:
+          type: integer
+          example: 62790
+        currency:
+          type: string
+          example: INR
+        placedAt:
+          type: string
+          format: date-time
+        paymentIntent:
+          type: object
+          properties:
+            gatewayOrderId:
+              type: string
+              example: order_Hsr987654321
+            amountPaise:
+              type: integer
+              example: 62790
+            currency:
+              type: string
+              example: INR
+            keyId:
+              type: string
+              example: rzp_test_duggu123
+
+    OrderItemDto:
+      type: object
+      required: [id, productId, productName, quantity, unitPricePaise, totalPricePaise, itemStatus]
+      properties:
+        id:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+          example: Paneer Butter Masala
+        quantity:
+          type: integer
+          example: 2
+        unitPricePaise:
+          type: integer
+          example: 29900
+        totalPricePaise:
+          type: integer
+          example: 59800
+        itemStatus:
+          $ref: '#/components/schemas/OrderItemStatus'
+        cancellationReason:
+          type: string
+          nullable: true
+
+    OrderDetailDto:
+      type: object
+      required: [orderReference, fulfillmentStatus, paymentMethod, paymentStatus, itemsSubtotalPaise, deliveryFeePaise, taxesPaise, totalPayablePaise, items, placedAt]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        fulfillmentStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        itemsSubtotalPaise:
+          type: integer
+          example: 59800
+        deliveryFeePaise:
+          type: integer
+          example: 0
+        taxesPaise:
+          type: integer
+          example: 2990
+        totalPayablePaise:
+          type: integer
+          example: 62790
+        deliveryInstructionNote:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemDto'
+        delivery:
+          $ref: '#/components/schemas/DeliveryTaskDto'
+        placedAt:
+          type: string
+          format: date-time
+        vendorAcceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        vendorReadyAt:
+          type: string
+          format: date-time
+          nullable: true
+        pickedUpAt:
+          type: string
+          format: date-time
+          nullable: true
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
+        terminalAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CancelOrderDto:
+      type: object
+      required: [cancellationReason]
+      properties:
+        cancellationReason:
+          type: string
+          example: Changed mind / Placed by mistake
+
+    OrderCancelledResponseDto:
+      type: object
+      required: [orderReference, fulfillmentStatus, cancellationReason, cancelledBy, refundEligible, refundAmountPaise, cancelledAt]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        fulfillmentStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        cancellationReason:
+          type: string
+        cancelledBy:
+          type: string
+          example: BUYER
+        refundEligible:
+          type: boolean
+          example: true
+        refundAmountPaise:
+          type: integer
+          example: 62790
+        refundStatus:
+          $ref: '#/components/schemas/RefundStatus'
+        cancelledAt:
+          type: string
+          format: date-time
+
+    OrderEventTimelineDto:
+      type: object
+      required: [id, eventName, fromStatus, toStatus, actorRole, timestamp]
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventName:
+          type: string
+          example: ORDER_ACCEPTED
+        fromStatus:
+          type: string
+          example: PLACED
+        toStatus:
+          type: string
+          example: ACCEPTED
+        actorRole:
+          type: string
+          example: VENDOR_USER
+        reasonOrTrigger:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+
+    RejectOrderDto:
+      type: object
+      required: [rejectionReasonCode, rejectionReasonText]
+      properties:
+        rejectionReasonCode:
+          type: string
+          example: KITCHEN_OVERLOADED
+        rejectionReasonText:
+          type: string
+          example: Too many pending orders in kitchen
+
+    CancelOrderItemDto:
+      type: object
+      required: [orderItemId, cancellationReason]
+      properties:
+        orderItemId:
+          type: string
+          format: uuid
+        cancellationReason:
+          type: string
+          example: Item ran out of stock
+
+    OrderItemCancelledResponseDto:
+      type: object
+      required: [orderReference, cancelledOrderItemId, remainingFulfillableItemsCount, orderStatus, partialRefundAmountPaise, isEntireOrderCancelled]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        cancelledOrderItemId:
+          type: string
+          format: uuid
+        remainingFulfillableItemsCount:
+          type: integer
+          example: 1
+        orderStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        partialRefundAmountPaise:
+          type: integer
+          example: 29900
+        isEntireOrderCancelled:
+          type: boolean
+          example: false
+
+    AdminCancelOrderDto:
+      type: object
+      required: [cancellationReason]
+      properties:
+        cancellationReason:
+          type: string
+          example: Vendor unreachable via phone after 10m alert
+
+    PaginatedOrderListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderDetailDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # DELIVERY DTOS
+    # -----------------------------------------------------------------------
+    ActiveRiderOfferDto:
+      type: object
+      required: [hasActiveOffer]
+      properties:
+        hasActiveOffer:
+          type: boolean
+          example: true
+        offer:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            deliveryId:
+              type: string
+              format: uuid
+            orderReference:
+              type: string
+              example: ORD-20260829-00142
+            storeName:
+              type: string
+              example: Bikaner Sweets & Restaurant
+            storeAddress:
+              type: string
+              example: Shop 12, Urban Estate II, Hisar
+            storeLatitude:
+              type: number
+              format: float
+              example: 29.1450
+            storeLongitude:
+              type: number
+              format: float
+              example: 75.7200
+            customerAddress:
+              type: string
+              example: Flat 402, Green Valley Apartments, Sector 14, Hisar
+            customerLatitude:
+              type: number
+              format: float
+              example: 29.1492
+            customerLongitude:
+              type: number
+              format: float
+              example: 75.7217
+            routeDistanceKm:
+              type: number
+              format: float
+              example: 4.25
+            estimatedEarningsPaise:
+              type: integer
+              example: 1850
+            offerSequence:
+              type: integer
+              example: 1
+            offeredAt:
+              type: string
+              format: date-time
+            expiresAt:
+              type: string
+              format: date-time
+            remainingSeconds:
+              type: integer
+              example: 48
+
+    DeliveryTaskDto:
+      type: object
+      required: [id, orderReference, deliveryStatus, routeDistanceKm]
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        deliveryStatus:
+          $ref: '#/components/schemas/DeliveryStatus'
+        riderId:
+          type: string
+          format: uuid
+          nullable: true
+        routeDistanceKm:
+          type: number
+          format: float
+          example: 4.25
+        customerDeliveryOtp:
+          type: string
+          example: '4829'
+          description: Visible only to Buyer client
+
+    RejectOfferDto:
+      type: object
+      properties:
+        rejectionReason:
+          type: string
+          example: Vehicle low fuel
+
+    VerifyDeliveryOtpDto:
+      type: object
+      required: [customerDeliveryOtp]
+      properties:
+        customerDeliveryOtp:
+          type: string
+          pattern: '^\d{4}$'
+          example: '4829'
+
+    DeliveryCompletedResultDto:
+      type: object
+      required: [deliveryId, orderReference, deliveryStatus, orderStatus, deliveredAt, codLiabilityAccruedPaise, riderEarningsPaise]
+      properties:
+        deliveryId:
+          type: string
+          format: uuid
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        deliveryStatus:
+          $ref: '#/components/schemas/DeliveryStatus'
+        orderStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        deliveredAt:
+          type: string
+          format: date-time
+        codLiabilityAccruedPaise:
+          type: integer
+          example: 62790
+        riderEarningsPaise:
+          type: integer
+          example: 1850
+
+    RiderTelemetryDto:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: float
+          example: 29.1478
+        longitude:
+          type: number
+          format: float
+          example: 75.7210
+        heading:
+          type: number
+          format: float
+          example: 180.5
+        speedKmh:
+          type: number
+          format: float
+          example: 24.2
+
+    UpdateRiderDutyStatusDto:
+      type: object
+      required: [isOnline]
+      properties:
+        isOnline:
+          type: boolean
+          example: true
+
+    AdminAssignRiderDto:
+      type: object
+      required: [riderUserId, overrideReason]
+      properties:
+        riderUserId:
+          type: string
+          format: uuid
+        overrideReason:
+          type: string
+          example: Manual dispatch intervention during T+8 window
+
+    AdminFailDeliveryDto:
+      type: object
+      required: [failureReason]
+      properties:
+        failureReason:
+          type: string
+          example: Customer phone unreachable after 15m wait
+
+    PaginatedDeliveryListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryTaskDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # PAYMENTS & REFUNDS DTOS
+    # -----------------------------------------------------------------------
+    CreatePaymentIntentDto:
+      type: object
+      required: [orderReference]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+
+    PaymentIntentResponseDto:
+      type: object
+      required: [paymentId, orderReference, gatewayOrderId, amountPaise, currency, keyId, attemptNumber, status]
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        gatewayOrderId:
+          type: string
+          example: order_Hsr987654321
+        amountPaise:
+          type: integer
+          example: 62790
+        currency:
+          type: string
+          example: INR
+        keyId:
+          type: string
+          example: rzp_test_duggu123
+        attemptNumber:
+          type: integer
+          example: 1
+        status:
+          type: string
+          example: INITIATED
+
+    VerifyPaymentDto:
+      type: object
+      required: [orderReference, gatewayOrderId, gatewayPaymentId, gatewaySignature]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        gatewayOrderId:
+          type: string
+          example: order_Hsr987654321
+        gatewayPaymentId:
+          type: string
+          example: pay_Hsr123456789
+        gatewaySignature:
+          type: string
+          example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+    PaymentVerificationResultDto:
+      type: object
+      required: [orderReference, paymentStatus, amountPaise, currency, gatewayPaymentId, capturedAt]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        amountPaise:
+          type: integer
+          example: 62790
+        currency:
+          type: string
+          example: INR
+        gatewayPaymentId:
+          type: string
+          example: pay_Hsr123456789
+        capturedAt:
+          type: string
+          format: date-time
+
+    RefundRecordDto:
+      type: object
+      required: [refundReference, orderReference, amountPaise, currency, refundType, refundStatus, reason, createdAt]
+      properties:
+        refundReference:
+          type: string
+          example: REF-20260829-00041
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        amountPaise:
+          type: integer
+          example: 62790
+        currency:
+          type: string
+          example: INR
+        refundType:
+          $ref: '#/components/schemas/RefundType'
+        refundStatus:
+          $ref: '#/components/schemas/RefundStatus'
+        gatewayRefundId:
+          type: string
+          nullable: true
+          example: rfnd_Hsr987654321
+        reason:
+          type: string
+          example: Store rejected order
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    PaymentTransactionDto:
+      type: object
+      required: [id, orderReference, paymentMethod, amountPaise, currency, paymentStatus, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        amountPaise:
+          type: integer
+          example: 62790
+        currency:
+          type: string
+          example: INR
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    PaginatedPaymentListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentTransactionDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PaginatedRefundListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefundRecordDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # COD DTOS
+    # -----------------------------------------------------------------------
+    RiderCodWalletDto:
+      type: object
+      required: [runningCodLiabilityPaise, remittanceThresholdPaise, isRemittanceDue, currency]
+      properties:
+        runningCodLiabilityPaise:
+          type: integer
+          example: 185000
+        remittanceThresholdPaise:
+          type: integer
+          example: 100000
+        isRemittanceDue:
+          type: boolean
+          example: true
+        currency:
+          type: string
+          example: INR
+        lastRemittanceAt:
+          type: string
+          format: date-time
+          nullable: true
+        remittanceDueMessage:
+          type: string
+          example: Remittance is due (liability exceeds ₹1,000 threshold)
+
+    CodOrderLiabilityDto:
+      type: object
+      required: [id, orderReference, amountPaise, currency, status, customerOtpVerifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        amountPaise:
+          type: integer
+          example: 62790
+        currency:
+          type: string
+          example: INR
+        status:
+          $ref: '#/components/schemas/CodLiabilityStatus'
+        customerOtpVerifiedAt:
+          type: string
+          format: date-time
+
+    SubmitCodRemittanceDto:
+      type: object
+      required: [amountPaise, paymentChannel, transactionUtrRef]
+      properties:
+        amountPaise:
+          type: integer
+          minimum: 1
+          example: 150000
+        paymentChannel:
+          $ref: '#/components/schemas/CodPaymentChannel'
+        transactionUtrRef:
+          type: string
+          example: UPI/20260829/987654321012
+        proofDocumentUrl:
+          type: string
+          nullable: true
+
+    CodRemittanceDto:
+      type: object
+      required: [remittanceReference, amountPaise, paymentChannel, transactionUtrRef, verificationStatus, submittedAt]
+      properties:
+        remittanceReference:
+          type: string
+          example: REM-20260829-00018
+        amountPaise:
+          type: integer
+          example: 150000
+        paymentChannel:
+          $ref: '#/components/schemas/CodPaymentChannel'
+        transactionUtrRef:
+          type: string
+          example: UPI/20260829/987654321012
+        proofDocumentUrl:
+          type: string
+          nullable: true
+        verificationStatus:
+          $ref: '#/components/schemas/CodRemittanceStatus'
+        verifiedByAdminId:
+          type: string
+          format: uuid
+          nullable: true
+        verifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+
+    VerifyRemittanceResultDto:
+      type: object
+      required: [remittanceReference, verificationStatus, verifiedAmountPaise, verifiedByAdminId, verifiedAt, newRunningCodLiabilityPaise]
+      properties:
+        remittanceReference:
+          type: string
+          example: REM-20260829-00018
+        verificationStatus:
+          $ref: '#/components/schemas/CodRemittanceStatus'
+        verifiedAmountPaise:
+          type: integer
+          example: 150000
+        verifiedByAdminId:
+          type: string
+          format: uuid
+        verifiedAt:
+          type: string
+          format: date-time
+        newRunningCodLiabilityPaise:
+          type: integer
+          example: 35000
+
+    RejectRemittanceDto:
+      type: object
+      required: [rejectionReason]
+      properties:
+        rejectionReason:
+          type: string
+          example: UTR not found in Duggu current account statement
+
+    CorrectRemittanceDto:
+      type: object
+      required: [correctedAmountPaise, correctionReason]
+      properties:
+        correctedAmountPaise:
+          type: integer
+          minimum: 1
+          example: 120000
+        correctionReason:
+          type: string
+          example: Bank statement confirmed ₹1,200 credited instead of ₹1,500 claimed
+
+    RemittanceCorrectionResultDto:
+      type: object
+      required: [remittanceReference, verificationStatus, previousAmountPaise, correctedAmountPaise, correctedByAdminId, correctedAt, newRunningCodLiabilityPaise]
+      properties:
+        remittanceReference:
+          type: string
+          example: REM-20260829-00018
+        verificationStatus:
+          $ref: '#/components/schemas/CodRemittanceStatus'
+        previousAmountPaise:
+          type: integer
+          example: 150000
+        correctedAmountPaise:
+          type: integer
+          example: 120000
+        correctedByAdminId:
+          type: string
+          format: uuid
+        correctedAt:
+          type: string
+          format: date-time
+        newRunningCodLiabilityPaise:
+          type: integer
+          example: 65000
+
+    PaginatedCodOrderListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CodOrderLiabilityDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PaginatedCodWalletListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderCodWalletDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # SETTLEMENTS DTOS
+    # -----------------------------------------------------------------------
+    VendorSettlementDto:
+      type: object
+      required: [settlementReference, cycleCode, cycleStartUtc, cycleEndUtc, grossOrderValuePaise, commissionRateBps, commissionDeductedPaise, netPayablePaise, currency, status]
+      properties:
+        settlementReference:
+          type: string
+          example: SET-V-2026W35-0012
+        cycleCode:
+          type: string
+          example: 2026-W35-IST
+        cycleStartUtc:
+          type: string
+          format: date-time
+        cycleEndUtc:
+          type: string
+          format: date-time
+        grossOrderValuePaise:
+          type: integer
+          example: 4500000
+        commissionRateBps:
+          type: integer
+          example: 100
+        commissionDeductedPaise:
+          type: integer
+          example: 45000
+        netPayablePaise:
+          type: integer
+          example: 4455000
+        currency:
+          type: string
+          example: INR
+        status:
+          $ref: '#/components/schemas/VendorSettlementStatus'
+        payoutUtrRef:
+          type: string
+          nullable: true
+          example: HDFC20260901009988
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    VendorSettlementDetailDto:
+      allOf:
+        - $ref: '#/components/schemas/VendorSettlementDto'
+        - type: object
+          properties:
+            lineItems:
+              type: array
+              items:
+                type: object
+
+    RiderSettlementDto:
+      type: object
+      required: [settlementReference, cycleCode, totalCompletedTrips, totalRouteKm, baseEarningsPaise, distanceEarningsPaise, grossEarningsPaise, codLiabilityRecoveredPaise, netPayoutPaise, currency, status]
+      properties:
+        settlementReference:
+          type: string
+          example: SET-R-2026W35-0008
+        cycleCode:
+          type: string
+          example: 2026-W35-IST
+        totalCompletedTrips:
+          type: integer
+          example: 42
+        totalRouteKm:
+          type: number
+          format: float
+          example: 168.5
+        baseEarningsPaise:
+          type: integer
+          example: 42000
+        distanceEarningsPaise:
+          type: integer
+          example: 33700
+        grossEarningsPaise:
+          type: integer
+          example: 75700
+        codLiabilityRecoveredPaise:
+          type: integer
+          example: 25000
+        netPayoutPaise:
+          type: integer
+          example: 50700
+        currency:
+          type: string
+          example: INR
+        status:
+          $ref: '#/components/schemas/RiderSettlementStatus'
+        payoutUtrRef:
+          type: string
+          nullable: true
+          example: ICIC20260901005544
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    RiderSettlementDetailDto:
+      allOf:
+        - $ref: '#/components/schemas/RiderSettlementDto'
+        - type: object
+          properties:
+            lineItems:
+              type: array
+              items:
+                type: object
+
+    CalculateSettlementBatchDto:
+      type: object
+      required: [cycleCode]
+      properties:
+        cycleCode:
+          type: string
+          pattern: '^\d{4}-W\d{2}-IST$'
+          example: 2026-W35-IST
+
+    SettlementBatchSummaryDto:
+      type: object
+      required: [cycleCode, status, vendorSettlementsCount, riderSettlementsCount, totalVendorGrossPaise, totalVendorNetPaise, totalRiderGrossPaise, totalCodRecoveredPaise, calculatedAt]
+      properties:
+        cycleCode:
+          type: string
+          example: 2026-W35-IST
+        status:
+          $ref: '#/components/schemas/SettlementCycleStatus'
+        vendorSettlementsCount:
+          type: integer
+          example: 18
+        riderSettlementsCount:
+          type: integer
+          example: 12
+        totalVendorGrossPaise:
+          type: integer
+          example: 82000000
+        totalVendorNetPaise:
+          type: integer
+          example: 81180000
+        totalRiderGrossPaise:
+          type: integer
+          example: 980000
+        totalCodRecoveredPaise:
+          type: integer
+          example: 180000
+        calculatedAt:
+          type: string
+          format: date-time
+
+    RecordVendorPayoutDto:
+      type: object
+      required: [payoutUtrRef]
+      properties:
+        payoutUtrRef:
+          type: string
+          minLength: 6
+          example: HDFC20260901009988
+
+    VendorPayoutConfirmationDto:
+      type: object
+      required: [settlementReference, status, netPayablePaise, payoutUtrRef, paidAt]
+      properties:
+        settlementReference:
+          type: string
+          example: SET-V-2026W35-0012
+        status:
+          $ref: '#/components/schemas/VendorSettlementStatus'
+        netPayablePaise:
+          type: integer
+          example: 4455000
+        payoutUtrRef:
+          type: string
+          example: HDFC20260901009988
+        paidAt:
+          type: string
+          format: date-time
+
+    RecordRiderPayoutDto:
+      type: object
+      required: [payoutUtrRef]
+      properties:
+        payoutUtrRef:
+          type: string
+          minLength: 6
+          example: ICIC20260901005544
+        codRecoveryPaise:
+          type: integer
+          default: 0
+          example: 25000
+
+    RiderPayoutConfirmationDto:
+      type: object
+      required: [settlementReference, status, grossEarningsPaise, codLiabilityRecoveredPaise, netPayoutPaise, payoutUtrRef, paidAt]
+      properties:
+        settlementReference:
+          type: string
+          example: SET-R-2026W35-0008
+        status:
+          $ref: '#/components/schemas/RiderSettlementStatus'
+        grossEarningsPaise:
+          type: integer
+          example: 75700
+        codLiabilityRecoveredPaise:
+          type: integer
+          example: 25000
+        netPayoutPaise:
+          type: integer
+          example: 50700
+        payoutUtrRef:
+          type: string
+          example: ICIC20260901005544
+        paidAt:
+          type: string
+          format: date-time
+
+    WithholdPayoutDto:
+      type: object
+      required: [withholdReason]
+      properties:
+        withholdReason:
+          type: string
+          example: Delinquent unremitted COD liability exceeds ₹5,000
+
+    AddSettlementAdjustmentDto:
+      type: object
+      required: [adjustmentAmountPaise, reason]
+      properties:
+        adjustmentAmountPaise:
+          type: integer
+          example: 50000
+        reason:
+          type: string
+          example: Reimbursement for missed vendor item credit
+
+    # -----------------------------------------------------------------------
+    # SUPPORT DTOS
+    # -----------------------------------------------------------------------
+    CreateSupportTicketDto:
+      type: object
+      required: [category, subject, initialMessage]
+      properties:
+        orderReference:
+          type: string
+          example: ORD-20260829-00142
+        category:
+          $ref: '#/components/schemas/SupportTicketCategory'
+        subject:
+          type: string
+          example: Rider arrived at wrong address
+        initialMessage:
+          type: string
+          example: The rider is marked delivered but I have not received the food.
+
+    SupportTicketSummaryDto:
+      type: object
+      required: [ticketReference, category, priority, status, slaStatus, createdAt]
+      properties:
+        ticketReference:
+          type: string
+          example: SUP-20260829-00031
+        category:
+          $ref: '#/components/schemas/SupportTicketCategory'
+        priority:
+          $ref: '#/components/schemas/SupportTicketPriority'
+        status:
+          $ref: '#/components/schemas/SupportTicketStatus'
+        orderReference:
+          type: string
+          nullable: true
+          example: ORD-20260829-00142
+        slaStatus:
+          $ref: '#/components/schemas/SupportSlaStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    SupportTicketDetailDto:
+      type: object
+      required: [ticketReference, category, priority, status, slaFirstReviewDueAt, slaStatus, createdAt, activities]
+      properties:
+        ticketReference:
+          type: string
+          example: SUP-20260829-00031
+        category:
+          $ref: '#/components/schemas/SupportTicketCategory'
+        priority:
+          $ref: '#/components/schemas/SupportTicketPriority'
+        status:
+          $ref: '#/components/schemas/SupportTicketStatus'
+        orderReference:
+          type: string
+          nullable: true
+          example: ORD-20260829-00142
+        assignedAdminId:
+          type: string
+          format: uuid
+          nullable: true
+        slaFirstReviewDueAt:
+          type: string
+          format: date-time
+        slaFirstReviewCompletedAt:
+          type: string
+          format: date-time
+          nullable: true
+        slaStatus:
+          $ref: '#/components/schemas/SupportSlaStatus'
+        createdAt:
+          type: string
+          format: date-time
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketActivityDto'
+
+    TicketActivityDto:
+      type: object
+      required: [id, activityType, authorRole, messageText, isPublicToBuyer, timestamp]
+      properties:
+        id:
+          type: string
+          format: uuid
+        activityType:
+          $ref: '#/components/schemas/TicketActivityType'
+        authorRole:
+          type: string
+          example: BUYER
+        messageText:
+          type: string
+          example: I am standing at the building gate now.
+        isPublicToBuyer:
+          type: boolean
+          example: true
+        timestamp:
+          type: string
+          format: date-time
+
+    PostTicketMessageDto:
+      type: object
+      required: [messageText]
+      properties:
+        messageText:
+          type: string
+          example: I am standing at the building gate now.
+
+    AdminReplyTicketDto:
+      type: object
+      required: [messageText]
+      properties:
+        messageText:
+          type: string
+          example: We have contacted the rider who is turning back now.
+        newStatus:
+          $ref: '#/components/schemas/SupportTicketStatus'
+
+    InternalNoteDto:
+      type: object
+      required: [noteText]
+      properties:
+        noteText:
+          type: string
+          example: Rider GPS shows location at Sector 14 market
+
+    EscalateTicketDto:
+      type: object
+      required: [targetDepartment, escalationReason]
+      properties:
+        targetDepartment:
+          type: string
+          enum: [OPS, FINANCE]
+        escalationReason:
+          type: string
+          example: Requires rider reassignment
+
+    ExecuteExceptionalRemedyDto:
+      type: object
+      required: [remedyType, amountPaise, justificationReason]
+      properties:
+        remedyType:
+          type: string
+          enum: [REFUND_CHARGE_EXCEPTION, GOODWILL_PAYOUT_SUPERADMIN]
+        amountPaise:
+          type: integer
+          minimum: 1
+          example: 62790
+        justificationReason:
+          type: string
+          example: Food delivered completely damaged; full refund authorized
+
+    ExceptionalRemedyResponseDto:
+      type: object
+      required: [remedyId, ticketReference, remedyType, amountPaise, refundReference, authorizedByAdminId, createdAt]
+      properties:
+        remedyId:
+          type: string
+          format: uuid
+        ticketReference:
+          type: string
+          example: SUP-20260829-00031
+        remedyType:
+          type: string
+          example: REFUND_CHARGE_EXCEPTION
+        amountPaise:
+          type: integer
+          example: 62790
+        refundReference:
+          type: string
+          example: REF-20260829-00042
+        authorizedByAdminId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    ResolveTicketDto:
+      type: object
+      required: [resolutionSummary]
+      properties:
+        resolutionSummary:
+          type: string
+          example: Rider reached gate and handover completed
+
+    PaginatedTicketListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportTicketSummaryDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # NOTIFICATIONS DTOS
+    # -----------------------------------------------------------------------
+    RegisterPushTokenDto:
+      type: object
+      required: [token, deviceType]
+      properties:
+        token:
+          type: string
+          example: fcm_xyz123...
+        deviceType:
+          type: string
+          enum: [ANDROID, IOS, WEB]
+          example: ANDROID
+
+    NotificationItemDto:
+      type: object
+      required: [id, channel, templateKey, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          enum: [PUSH, SMS, EMAIL]
+        templateKey:
+          type: string
+          example: ORDER_ACCEPTED
+        payload:
+          type: object
+        status:
+          type: string
+          enum: [QUEUED, SENT, FAILED, DELIVERED]
+        createdAt:
+          type: string
+          format: date-time
+
+    BroadcastNotificationDto:
+      type: object
+      required: [targetCity, title, body]
+      properties:
+        targetCity:
+          type: string
+          example: Hisar
+        title:
+          type: string
+          example: Severe Rain Alert
+        body:
+          type: string
+          example: Delivery times may be extended
+
+    PaginatedNotificationListDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationItemDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    # -----------------------------------------------------------------------
+    # AUDIT DTOS
+    # -----------------------------------------------------------------------
+    AuditLogEntryDto:
+      type: object
+      required: [id, domain, aggregateId, eventType, initiatorRole, actionReason, timestamp]
+      properties:
+        id:
+          type: string
+          format: uuid
+        domain:
+          type: string
+          example: ORD
+        aggregateId:
+          type: string
+          example: 01953f9a-8b2c-7e11-8000-123456789abc
+        eventType:
+          type: string
+          example: ORDER_CANCELLED
+        initiatorUserId:
+          type: string
+          format: uuid
+          nullable: true
+        initiatorRole:
+          type: string
+          example: BUYER
+        actionReason:
+          type: string
+          example: Changed mind before acceptance
+        beforeState:
+          type: object
+          nullable: true
+        afterState:
+          type: object
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+
+    PaginatedAuditLogDto:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogEntryDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'

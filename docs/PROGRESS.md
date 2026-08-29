@@ -2,9 +2,9 @@
 
 ## Current Stage
 
-**Stage 5B.1 (Physical PostgreSQL Relational Schema & Prisma Data Model)** is complete and approved. The repository contains the canonical Relational Schema Specification ([`docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md`](architecture/04-RELATIONAL-DATABASE-SCHEMA.md)), authoritative Prisma Schema ([`docs/architecture/database/schema.prisma`](architecture/database/schema.prisma)), PostgreSQL/PostGIS Constraints and Triggers ([`docs/architecture/database/postgres-constraints.sql`](architecture/database/postgres-constraints.sql)), 4 new Architecture Decision Records ([`ADR-007`](decisions/architecture/ADR-007-identifier-strategy.md) through [`ADR-010`](decisions/architecture/ADR-010-financial-ledger-integrity.md) for decisions `D-075` through `D-078`), and 3 verified Archify visual persistence diagrams (`relational-persistence-model`, `orders-fulfillment-persistence`, `financial-ledgers-persistence`).
+**Stage 5B.2 (REST/OpenAPI & WebSocket Contract Architecture)** is complete and approved. The repository contains the canonical API Specification ([`docs/architecture/05-API-SPECIFICATION.md`](architecture/05-API-SPECIFICATION.md)), validated machine-readable OpenAPI 3.0 contract ([`docs/api/openapi.yaml`](../docs/api/openapi.yaml)), 3 new Architecture Decision Records ([`ADR-011`](decisions/architecture/ADR-011-api-error-envelope-standards.md) through [`ADR-013`](decisions/architecture/ADR-013-idempotency-and-concurrency-control.md) for decisions `D-079` through `D-081`), covering 103 REST endpoints across all 13 modules, full DTO definitions in integer minor units (paise), real-time WebSocket protocol (`/ws/v1`), domain error namespaces, and 100% traceability across all 155 P0 requirements.
 
-The repository is now officially ready for **Stage 5B.2: Complete REST/OpenAPI 3.0 Endpoint Contracts & WebSocket Event Catalog (`docs/architecture/05-API-SPECIFICATION.md`)**.
+The repository is now officially ready for **Stage 6: Implementation & Enatega Frontend Adaptation (`@duggu/client-adapter` build & NestJS backend scaffolding)**.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -114,7 +114,9 @@ All cross-platform workflows (`docs/workflows/`) are canonical and approved unde
 - `docs/architecture/04-RELATIONAL-DATABASE-SCHEMA.md` — Approved Physical PostgreSQL Relational Schema Specification.
 - `docs/architecture/database/schema.prisma` — Approved Authoritative Prisma Schema (48 models, enums, relations).
 - `docs/architecture/database/postgres-constraints.sql` — Approved PostgreSQL/PostGIS Constraints, Indexes & Immutability Triggers.
-- `docs/decisions/architecture/` — Approved ADR-001 through ADR-010 (D-069 through D-078).
+- `docs/architecture/05-API-SPECIFICATION.md` — Approved Canonical API Specification & WebSocket Event Catalog.
+- `docs/api/openapi.yaml` — Approved Machine-Readable OpenAPI 3.0 Contract (103 endpoints, fully validated).
+- `docs/decisions/architecture/` — Approved ADR-001 through ADR-013 (D-069 through D-081).
 - `docs/diagrams/system-architecture.architecture.html` — Approved Archify Canonical System Architecture Diagram.
 - `docs/diagrams/relational-persistence-model.architecture.html` — Approved Archify Overall Relational Persistence Model.
 - `docs/diagrams/orders-fulfillment-persistence.architecture.html` — Approved Archify Orders & Fulfillment Persistence Subsystem.
@@ -132,8 +134,10 @@ All cross-platform workflows (`docs/workflows/`) are canonical and approved unde
 
 ## Next Recommended Planning Sequence
 
-1. **Stage 5B.2 — OpenAPI 3.0 REST Endpoints & WebSocket Event Specifications:**
-   - Author `docs/architecture/05-API-SPECIFICATION.md`: Complete RESTful OpenAPI endpoint contracts for all 13 modules, request/response DTO schemas, HTTP status codes, error codes, and WebSocket event specifications (`/ws/v1`).
+1. **Stage 6 — Implementation & Enatega Frontend Adaptation:**
+   - **Phase 6.1 (Client Adapter Build):** Implement the `@duggu/client-adapter` TypeScript package implementing the contracts defined in `docs/architecture/05-API-SPECIFICATION.md` and `docs/api/openapi.yaml`.
+   - **Phase 6.2 (Backend Modular Monolith Scaffolding):** Scaffold the NestJS backend repository structure with Prisma ORM client, BullMQ queues, REST controllers, and WebSocket gateway.
+   - **Phase 6.3 (Enatega Frontend Refactoring):** Adapt Enatega screens (Buyer, Vendor, Rider, Admin) according to the classifications in `docs/audits/enatega/ENATEGA-REUSE-MATRIX.md`, wiring them strictly through `@duggu/client-adapter`.
 
 ## Session Handover Rule
 

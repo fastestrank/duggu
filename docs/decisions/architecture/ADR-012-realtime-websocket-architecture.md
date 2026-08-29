@@ -15,8 +15,8 @@ In Stage 4, Enatega's legacy `subscriptions-transport-ws` implementation was dis
 ## Decision
 1. **WebSocket Protocol & Endpoint:**
    - Real-time gateway is hosted at `/ws/v1`.
-   - Transport: Standard WebSockets (WSS) powered by NestJS `@nestjs/websockets` with `ws` or Socket.IO engine.
-   - Authentication: JWT access token passed via query parameter (`wss://api.duggu.in/ws/v1?token=<JWT>`) or authorization connection header during handshake.
+   - Transport: Standard WebSockets (WSS) powered by NestJS `@nestjs/websockets` with Socket.IO engine.
+   - Authentication: Authenticated exclusively during connection handshake via Socket.IO `auth: { token: "<JWT>" }` or HTTP Upgrade `Authorization: Bearer <JWT>` header. Passing JWT tokens in query parameters (e.g. `?token=...`) is strictly prohibited to prevent credential leakage in access logs, proxy traces, and browser histories.
 2. **Canonical Event Envelope:** All inbound and outbound WebSocket messages adhere to a typed envelope:
    ```json
    {
@@ -35,10 +35,10 @@ In Stage 4, Enatega's legacy `subscriptions-transport-ws` implementation was dis
    ```
 3. **Room & Channel Subscription Model:**
    - **Buyer Rooms:**
-     - `user:{buyerUserId}`: Personal account updates, push sync.
-     - `order:{orderReference}`: Live milestone stepper and delivery updates for active order.
+     - `buyer:user:{userId}`: Personal account updates, push sync.
+     - `buyer:order:{orderReference}`: Live milestone stepper and delivery updates for active order.
    - **Vendor Rooms:**
-     - `store:{storeId}`: Store-specific order events (`order.new_placed`, `order.cancelled_by_buyer`, `delivery.rider_assigned`, `delivery.rider_arrived`).
+     - `vendor:store:{storeId}`: Store-specific order events (`order.new_placed`, `order.cancelled_by_buyer`, `delivery.rider_assigned`, `delivery.rider_arrived`).
    - **Rider Rooms:**
      - `rider:{riderUserId}`: Targeted 60s delivery offers (`dispatch.new_offer`, `dispatch.offer_expired`), assignment notices, order readiness alerts, cancellation aborts.
    - **Admin Rooms:**

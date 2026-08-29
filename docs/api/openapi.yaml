@@ -2566,7 +2566,7 @@ paths:
     post:
       tags: [Payments]
       summary: Ingest Gateway Webhook
-      description: Ingests asynchronous gateway webhooks with HMAC SHA-256 signature verification and replay protection.
+      description: Ingests asynchronous gateway webhooks with HMAC SHA-256 signature verification and database (provider, provider_event_id) deduplication in payment_webhook_events table.
       operationId: ingestPaymentWebhook
       security: []
       parameters:

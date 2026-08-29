@@ -51,9 +51,10 @@ This document defines the authoritative, production-grade RESTful API endpoints,
 - **Actor Identity Injection:** The NestJS `AuthGuard` extracts token claims into a strongly typed `RequestContext` available to all controller handlers.
 
 ### 2.3 Idempotency Protocol (ADR-013, D-081)
-- **Header:** `Idempotency-Key: <UUIDv7 | UUIDv4>`.
-- **Enforcement:** Required on critical state-changing endpoints (`POST /api/v1/orders`, `POST /api/v1/payments/intent`, `POST /api/v1/payments/verify`, `POST /api/v1/webhooks/payments/*`, `POST /api/v1/rider/offers/{id}/accept`, `POST /api/v1/rider/deliveries/{id}/deliver`, `POST /api/v1/rider/cod/remit`, `POST /api/v1/admin/settlements/calculate`, `POST /api/v1/admin/settlements/*/*/payout`).
-- **TTL:** Idempotency keys are maintained in `idempotency_keys` for 24 hours. Concurrent identical requests return `409 Conflict` (`IDEMPOTENCY_CONFLICT`).
+- **Client Header:** `Idempotency-Key: <UUIDv7 | UUIDv4>`.
+- **Enforcement:** Required on client-initiated state-changing mutations (`POST /api/v1/orders`, `POST /api/v1/payments/intent`, `POST /api/v1/payments/verify`, `POST /api/v1/rider/offers/{id}/accept`, `POST /api/v1/rider/deliveries/{id}/deliver`, `POST /api/v1/rider/cod/remit`, `POST /api/v1/admin/settlements/calculate`, `POST /api/v1/admin/settlements/*/*/payout`).
+- **TTL:** Idempotency keys are maintained in `idempotency_keys` table and Redis cache for 24 hours. Concurrent identical requests return `409 Conflict` (`IDEMPOTENCY_CONFLICT`).
+- **Payment Webhook Deduplication:** Asynchronous payment gateway webhooks (`POST /api/v1/webhooks/payments/{provider}`) enforce idempotency via HMAC SHA-256 signature verification and a database `UNIQUE (provider, provider_event_id)` constraint on `payment_webhook_events` rather than client-generated headers.
 
 ### 2.4 Timestamps & Timezones
 - **Format:** All timestamps are strictly formatted in ISO 8601 UTC with millisecond precision: `YYYY-MM-DDTHH:mm:ss.sssZ` (e.g. `2026-08-29T06:30:00.000Z`).
@@ -384,8 +385,9 @@ Duggu exposes **103 canonical REST endpoints** across thirteen (13) domain modul
 ## 4. Real-Time WebSocket Contract (`/ws/v1`) & Event Catalog (ADR-012, D-080)
 
 ### 4.1 Connection & Handshake
-- **URL:** `wss://api.duggu.in/ws/v1?token=<JWT_ACCESS_TOKEN>`
-- **Protocol:** Standard WebSockets with JSON message framing.
+- **URL:** `wss://api.duggu.in/ws/v1` (Socket.IO endpoint)
+- **Protocol:** Socket.IO / Standard WebSockets with JSON message framing.
+- **Handshake Authentication:** Authenticated exclusively during connection handshake via Socket.IO `auth: { token: "<JWT_ACCESS_TOKEN>" }` or HTTP Upgrade `Authorization: Bearer <JWT_ACCESS_TOKEN>` header. Passing JWT tokens in query parameters is strictly prohibited.
 - **Heartbeat:** Client sends `ping` every 25 seconds; server responds with `pong`. Connection closes if no heartbeat received within 60 seconds.
 
 ### 4.2 Canonical Event Envelope

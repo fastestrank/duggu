@@ -1,0 +1,40 @@
+name: Duggu Contract & Architecture CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-contracts:
+    name: Validate API Contracts, Database Schema & Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Dependencies
+        run: pip install pyyaml
+
+      - name: Validate OpenAPI 3.0 Contract with Redocly CLI
+        run: npx @redocly/cli lint docs/api/openapi.yaml
+
+      - name: Validate Prisma Schema
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/duggu_ci?schema=public"
+        run: npx prisma@5 validate --schema=docs/architecture/database/schema.prisma
+
+      - name: Run Architecture & Documentation Consistency Checks
+        run: python3 scripts/verify-contracts.py

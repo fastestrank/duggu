@@ -311,6 +311,7 @@ model User {
   accountStatusLogs     AccountStatusLog[]
   deliveryAddresses     DeliveryAddress[]
   storeUsers            StoreUser[]
+  cart                  Cart?
   ordersPlaced          Order[]                 @relation("BuyerOrders")
   riderDeliveries       Delivery[]              @relation("AssignedRider")
   riderOffers           RiderOffer[]

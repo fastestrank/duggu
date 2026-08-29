@@ -2,9 +2,9 @@
 
 ## Current Stage
 
-**Stage 5B.2 (REST/OpenAPI & WebSocket Contract Architecture)** is complete and approved. The repository contains the canonical API Specification ([`docs/architecture/05-API-SPECIFICATION.md`](architecture/05-API-SPECIFICATION.md)), validated machine-readable OpenAPI 3.0 contract ([`docs/api/openapi.yaml`](../docs/api/openapi.yaml)), 3 new Architecture Decision Records ([`ADR-011`](decisions/architecture/ADR-011-api-error-envelope-standards.md) through [`ADR-013`](decisions/architecture/ADR-013-idempotency-and-concurrency-control.md) for decisions `D-079` through `D-081`), covering 103 REST endpoints across all 13 modules, full DTO definitions in integer minor units (paise), real-time WebSocket protocol (`/ws/v1`), domain error namespaces, and 100% traceability across all 155 P0 requirements.
+**Stage 5B.3 (Architecture Reconciliation & Implementation Gate)** is complete and approved. The repository contains reconciled Roadmap numbering ([`docs/04-ROADMAP.md`](04-ROADMAP.md)), internally coherent Master Plan ([`docs/MASTER-PLAN.md`](MASTER-PLAN.md)), corrected Payment Webhook deduplication design, standardized WebSocket room channels (`buyer:user:*`, `buyer:order:*`, `vendor:store:*`, `rider:*`, `admin:*`), handshake-only WebSocket authentication (prohibiting JWT query params), physical schema table alignment in Stage 5A architecture, automated GitHub Actions CI workflow ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)), and automated contract verification tooling ([`scripts/verify-contracts.py`](../scripts/verify-contracts.py)).
 
-The repository is now officially ready for **Stage 6: Implementation & Enatega Frontend Adaptation (`@duggu/client-adapter` build & NestJS backend scaffolding)**.
+The repository is now completely prepared and cleared for **Phase 6: Core Implementation & Frontend Adaptation (`@duggu/client-adapter` build & NestJS backend scaffolding)**.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 

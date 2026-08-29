@@ -19,18 +19,23 @@ Hyperlocal ordering and financial operations are subject to network timeouts, mo
    - **`PROCESSING`**: When a request arrives, the backend atomically attempts to insert the idempotency key with status `PROCESSING`. If an active key exists with `PROCESSING`, the backend returns `409 Conflict` (`IDEMPOTENCY_CONFLICT`) to prevent concurrent duplicate execution.
    - **`COMPLETED`**: Upon successful transaction commit, the response body and HTTP status are cached in `response_payload` / `response_code`. Subsequent requests with the same key receive the exact cached response with HTTP `200 OK` or `201 Created`.
    - **`FAILED`**: If the underlying transaction fails with an unrecoverable validation error, the key status transitions to `FAILED`, allowing the client to correct inputs and retry or generate a new key.
-3. **Critical Idempotent Endpoints:**
+3. **Critical Idempotent Endpoints (Client Commands via `Idempotency-Key` Header):**
    - `POST /api/v1/orders` (Order placement)
    - `POST /api/v1/payments/intent` (Payment intent initialization)
    - `POST /api/v1/payments/verify` (Payment confirmation)
-   - `POST /api/v1/webhooks/payments/{provider}` (Webhook ingestion)
    - `POST /api/v1/rider/offers/{offerId}/accept` (Offer acceptance)
    - `POST /api/v1/rider/deliveries/{deliveryId}/deliver` (OTP delivery confirmation)
    - `POST /api/v1/rider/cod/remit` (COD remittance submission)
    - `POST /api/v1/admin/settlements/calculate` (Weekly batch calculation)
    - `POST /api/v1/admin/settlements/vendor/{ref}/payout` (Vendor payout recording)
    - `POST /api/v1/admin/settlements/rider/{ref}/payout` (Rider payout recording)
-4. **Database Row-Level Concurrency Safeguards:**
+4. **Payment Gateway Webhook Ingestion Idempotency:**
+   - Webhook endpoints (`POST /api/v1/webhooks/payments/{provider}`) do NOT require the Duggu `Idempotency-Key` header, as third-party payment gateways (Razorpay, Cashfree) control outgoing HTTP headers.
+   - Idempotency is enforced through:
+     1. **Provider Signature Verification:** HMAC SHA-256 validation of `X-Razorpay-Signature` or `x-webhook-signature`.
+     2. **Database Uniqueness Constraint:** `UNIQUE (provider, provider_event_id)` in the append-only `payment_webhook_events` table (`ADR-010`, `04-RELATIONAL-DATABASE-SCHEMA.md`).
+     3. **Transactional Deduplication:** Duplicate webhook deliveries are acknowledged with `200 OK` without triggering repeated state changes or multiple refunds.
+5. **Database Row-Level Concurrency Safeguards:**
    - For 60-second rider offer acceptance, the delivery module executes `SELECT ... FOR UPDATE` on the `RiderOffer` record inside an ACID transaction. If the offer has transitioned to `EXPIRED` or `REJECTED`, or the parent `Delivery` is no longer in `OFFERING` status, the transaction aborts with `409 Conflict` (`DEL_OFFER_ALREADY_CLAIMED` or `DEL_OFFER_EXPIRED`).
 
 ## Consequences

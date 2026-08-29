@@ -21,7 +21,7 @@
         "id": "payout-recovery",
         "label": "Net Settlement & Recovery",
         "focus": ["finance_verify", "net_settle", "vendor_payout"],
-        "note": "Weekly batch netting deducting platform commission and outstanding COD recovery."
+        "note": "Weekly calculation deducting platform commission and distinct COD recovery."
       }
     ]
   },
@@ -57,8 +57,8 @@
     { "id": "rider_remit", "lane": "rider", "col": 2, "type": "frontend", "label": "Rider Remit", "sublabel": "UPI / Bank / Cash", "width": 84 },
     { "id": "finance_verify", "lane": "finance", "col": 3, "type": "backend", "label": "Admin Verify", "sublabel": "UTR audit match", "tag": "D-053", "width": 84 },
     { "id": "discrepancy", "lane": "exceptions", "col": 3, "type": "security", "label": "Discrepancy", "sublabel": "Reject / Correct", "width": 84 },
-    { "id": "net_settle", "lane": "ledger", "col": 4, "type": "database", "label": "Net Ledger", "sublabel": "Fee & recovery calc", "tag": "D-065", "width": 84 },
-    { "id": "vendor_payout", "lane": "vendor", "col": 5, "type": "backend", "label": "Bank Payout", "sublabel": "Weekly net payout", "width": 84 }
+    { "id": "net_settle", "lane": "ledger", "col": 4, "type": "database", "label": "Net Ledger", "sublabel": "Weekly cycle calc", "tag": "D-067", "width": 84 },
+    { "id": "vendor_payout", "lane": "vendor", "col": 5, "type": "backend", "label": "Bank Payout", "sublabel": "Manual UTR payout", "tag": "D-054", "width": 84 }
   ],
   "edges": [
     { "id": "e_deliver_cash", "from": "cash_collected", "to": "liability_booked", "label": "confirm delivery", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
@@ -83,8 +83,8 @@
       "dot": "rose",
       "title": "Dual Ledger Accounting",
       "items": [
-        "Rider earnings and COD cash collections remain separate accounting concepts",
-        "Outstanding COD recovered from weekly earnings generates a distinct auditable record",
+        "Rider earnings and COD cash collections remain separate accounting concepts (D-015, D-066)",
+        "Outstanding COD recovered from weekly earnings generates a distinct auditable record (D-066)",
         "Failed deliveries or cancelled orders create zero cash liability (D-040)"
       ]
     },
@@ -92,9 +92,9 @@
       "dot": "cyan",
       "title": "Vendor Settlement Cycle",
       "items": [
-        "Weekly automated settlement netting commission, delivery subsidies, and refunds (D-065)",
-        "Detailed financial breakdown itemizing prepaid orders, COD sales, and platform deductions",
-        "Direct automated bank transfers executed with immutable transaction logs"
+        "Weekly settlement calculation deducting 1% platform commission (D-022, D-067)",
+        "Detailed financial breakdown itemizing delivered orders and platform deductions",
+        "Manual off-platform payouts tracked to Paid status with mandatory UTR reference (D-054, D-067)"
       ]
     }
   ]

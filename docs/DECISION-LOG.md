@@ -537,6 +537,19 @@ Once an order reaches `Picked Up` or `Out for delivery` status (actual Rider phy
 5. **Rate Changes:** Changes to vendor commission or rider compensation rates apply prospectively to subsequent calculation cycles without altering past closed/paid records (D-045).
 6. **COD Recovery & Delinquency Withholding:** In accordance with D-066, outstanding COD liability may be recovered from eligible earnings during weekly settlement via distinct `COD Recovery from Rider Earnings` ledger entries. If unremitted COD liability exceeds threshold or remains delinquent, Finance Admin may withhold manual off-platform payout with an attributable reason recorded in the settlement audit log.
 
+## D-068 — Support ticket lifecycle, SLA, escalation, and exceptional-remedy authority
+**Status:** Accepted
+
+This decision adds the detailed Support operating model and refines the generic `Support/Admin` exceptional-intervention wording in D-050 and D-064 without changing their no-refund-by-default cancellation policy.
+
+1. **Intake and context:** Buyers may create tickets from a specific order or from the account/help area. An order-linked ticket automatically carries the known order ID, Buyer, Vendor, assigned Rider if any, payment context, delivery status, and applicable cancellation/refund status; the Buyer does not re-enter known system data.
+2. **Lifecycle and reopening:** MVP ticket states are `Open`, `In Progress`, `Waiting on Buyer`, `Waiting on Vendor/Rider`, `Resolved`, and `Closed`. A valid unresolved Buyer response or Support/Admin determination may reopen a `Resolved` or `Closed` ticket to `In Progress`. Reopening retains the original history and records actor, reason, and timestamp; the same unresolved issue should not require a replacement ticket.
+3. **Priority and first-review SLA:** Priority remains Normal or Urgent. Urgent first review is due within **10 elapsed minutes**; active live-order escalation begins immediately after review. Normal first review is due within **4 business hours** on the configured Support operating calendar. SLA is `Within target`, `Approaching breach` after 75% of the target elapses, and `Breached` at the target when no attributable Support assessment/action has occurred. These are operational first-review targets, not resolution or compensation guarantees.
+4. **Role authority:** Support Admin owns tickets, communicates with Buyers, coordinates internally, changes ticket status, recommends remedies, escalates to Operations/Finance, and resolves/closes normal cases. Operations Admin performs already-authorized order, Vendor-response, Rider assignment/reassignment, delivery-recovery/failure, and operational-cancellation actions, but cannot accept an order for a Vendor. Finance Admin owns payment reconciliation, refund review/execution, COD/settlement corrections, and financial evidence. Super Admin may intervene across categories and approve exceptional cross-domain action.
+5. **Exceptional financial remedies:** Support may recommend/escalate but does not silently modify financial records. Finance Admin may approve and execute an exceptional refund against the recorded payment up to the captured amount for the affected order. Any additional monetary remedy requires Super Admin approval and legal or operational justification. Every exception retains reason, amount when financial, actor, timestamp, linked order/ticket, and resulting lifecycle/financial state. No SLA breach or Support action automatically creates credit, coupon, wallet balance, or compensation.
+6. **Closure and sub-process independence:** A ticket becomes `Resolved` when Support reaches and communicates its outcome. It becomes `Closed` when acknowledged or operationally complete, or when remaining work is clearly handed off to an independently tracked process. Ticket, order, delivery, payment/refund, COD, and settlement states remain separate: for example, a ticket may be `Resolved` while a refund is `Pending`, and the Buyer-facing history must show both accurately. Ticket closure/reopening never reactivates a terminal order or delivery or changes a financial state by implication.
+7. **Audit and notifications:** The permanent ticket chronology retains creation, category, priority/SLA, status/assignment, Buyer responses, Vendor/Rider coordination, internal escalation, exceptional actions, resolution, closure, and reopening. Meaningful Buyer notifications include creation, public Support response, request for Buyer information, resolution, and relevant closure/reopening under D-042/D-056. Provider, UI, backend, attachment, and telephony implementation choices are not decided here.
+
 ## Open Decisions
 
 The following remain deliberately open for later focused specifications:
@@ -552,7 +565,6 @@ The following remain deliberately open for later focused specifications:
 - Exact GST/tax/invoice ownership and compliance implementation (D-048)
 - Exact basic restaurant modifier model and grocery variant representation after Enatega audit (D-038)
 - Detailed Hisar geofence/service boundary (D-031)
-- Detailed support-ticket SLA/escalation rules (D-044)
 - White-label deployment/config packaging beyond the single-client MVP (D-029, D-046)
 
 These should be resolved in the appropriate workflow, compliance, Enatega-audit, or architecture stage rather than through more foundation-level feature expansion.

@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Requirements-catalog checkpoint — the Order, Delivery, Payment, Cancellation/Refund, COD Reconciliation, and Settlement requirement catalogs are approved (6 approved catalogs). The Support Tickets catalog is a Draft proposal pending resolution of its domain policy blockers.
+Requirements-catalog checkpoint — the Order, Delivery, Payment, Cancellation/Refund, COD Reconciliation, Settlement, and Support Tickets requirement catalogs are approved (7 approved catalogs). The next bounded task is a cross-workflow consistency audit before the formal Enatega audit.
 
 The repository is the persistent project brain for ChatGPT, Codex, and human contributors.
 
@@ -11,13 +11,13 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Repository role and contributor routing established in `README.md` and `AGENTS.md`.
 - Project mental model and master planning map established.
 - Product vision approved in `docs/01-PRODUCT-VISION.md`.
-- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-067.
+- Foundation interview decisions were completed through D-057, with subsequent focused planning clarifications recorded afterward through D-068.
 - MVP scope reconciled and approved in `docs/02-SCOPE.md`.
 - Explicit MVP non-goals approved in `docs/03-NON-GOALS.md`.
 - Dependency-led roadmap approved in `docs/04-ROADMAP.md`.
 - Draft Buyer, Vendor, Rider, and Admin product-area specifications created.
-- Draft order, delivery, payment, cancellation/refund, COD reconciliation, settlements, and support-ticket workflows created.
-- Actor and workflow drafts validated against D-012 through D-067: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was changed.
+- Draft order, delivery, payment, cancellation/refund, COD reconciliation, and settlements workflows created; the support-ticket workflow is approved under D-068.
+- Actor and workflow drafts validated against D-012 through D-068: their cited decisions resolve, their workflow links resolve, and no accepted MVP policy was silently changed.
 - Master Plan clarified that exact grocery stock quantities and substitution rules/workflows are Future / Scale, not MVP capability; MVP remains availability-only with item cancellation/refund for post-order unavailability.
 - Approved order-lifecycle requirement catalog in `docs/requirements/ORD-ORDER-LIFECYCLE.md` with stable IDs ORD-001 through ORD-018, business rules, negative constraints, traceability, testable acceptance criteria, and QA coverage.
 - D-058 clarifies the terminal post-order unavailability case: when zero fulfillable items remain, the whole order is cancelled and the full applicable prepaid amount has a refund outcome.
@@ -36,7 +36,8 @@ The repository is the persistent project brain for ChatGPT, Codex, and human con
 - Approved COD reconciliation requirement catalog in `docs/requirements/COD-COD-RECONCILIATION.md` with stable IDs COD-001 through COD-011, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage.
 - D-067 establishes the founder-approved settlement cycle boundary (Monday 00:00:00 to Sunday 23:59:59 IST), customer-OTP delivery qualification cutoff, calculation immutability and non-overwriting dispute governance, manual payout reference standards (UTR), prospective rate modifications, and operational COD liability recovery / delinquency withholding.
 - Approved settlements requirement catalog in `docs/requirements/SET-SETTLEMENTS.md` with stable IDs SET-001 through SET-012, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage.
-- Draft support-ticket requirement catalog created in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability, business rules, edge cases, testable acceptance criteria, and QA coverage; it remains blocked by SLA/escalation, ticket-lifecycle, coordination-authority, and exceptional-remedy policy.
+- D-068 establishes the approved Support intake/context, six-state lifecycle, validity-based reopening, Normal/Urgent first-review SLA, role-bounded escalation, exceptional financial-remedy authority, sub-process independence, audit, and notification policy.
+- Approved support-ticket requirement catalog in `docs/requirements/SUP-SUPPORT-TICKETS.md` with stable IDs SUP-001 through SUP-014, source traceability across ORD/DEL/PAY/CAN/COD/SET, business rules, edge cases, testable acceptance criteria, and QA coverage.
 - Order-lifecycle requirements distinguish Vendor preparation, `Ready for Pickup`, `Rider assigned`, and `Picked Up`; an order can be terminal while payment/refund or support sub-processes finish independently.
 
 ## Locked MVP Direction
@@ -51,7 +52,7 @@ The approved Hisar launch is a production-ready, one-city marketplace with:
 - availability-only grocery inventory and item-level out-of-stock cancellation/refund;
 - Duggu rider delivery, automated-first assignment, manual admin fallback, one 60-second offer at a time, and at most three automatic offers;
 - assignment beginning about five minutes after vendor acceptance, up to three 60-second Rider offers, Admin intervention through a T+15 no-rider auto-cancel cutoff, customer OTP delivery proof, and admin-managed delivery recovery;
-- central Duggu support with built-in Normal/Urgent tickets and protected customer/rider personal numbers;
+- central Duggu support with order/account intake, six ticket states, Normal/Urgent first-review SLA, role-bounded escalation/remedies, and protected customer/rider personal numbers;
 - 1% vendor commission, ₹10 + ₹2/km rider earnings, zero launch customer delivery fee, weekly system-calculated/manual vendor and rider settlements, and running COD liability with ₹1,000 threshold, UPI/bank/cash remittance, Admin verification, and settlement recovery ledgers;
 - admin-owned initial catalogs/product images, vendor availability controls, and ±10% auditable vendor price changes;
 - permanent order audit history, configuration boundaries for later white-label reuse, and no multi-tenant SaaS requirement;
@@ -71,7 +72,6 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/workflows/payment-lifecycle.md`
 - `docs/workflows/cancellation-refund.md`
 - `docs/workflows/cod-reconciliation.md`
-- `docs/workflows/support-tickets.md`
 
 ## Requirement Catalog Status
 
@@ -81,24 +81,21 @@ The following documents operationalize accepted policy and have passed foundatio
 - `docs/requirements/CAN-CANCELLATION-REFUND.md` — Approved.
 - `docs/requirements/COD-COD-RECONCILIATION.md` — Approved.
 - `docs/requirements/SET-SETTLEMENTS.md` — Approved.
-- `docs/requirements/SUP-SUPPORT-TICKETS.md` — Draft; approval blocked by SLA/escalation, ticket-lifecycle, coordination-authority, and exceptional-remedy policy.
+- `docs/requirements/SUP-SUPPORT-TICKETS.md` — Approved.
 
 ## Remaining Open Parameters — Not Foundation Blockers
 
 - Detailed Hisar geofence/service boundary.
 - Exact GST/tax/invoice ownership and document flows (D-048).
-- Exceptional refund/remedy eligibility, authority, and amount for post-acceptance/post-pickup cases.
 - Route-specific cancellation/refund notification recipients and timing outside the approved no-rider route.
-- Ticket lifecycle/closure, priority governance, internal coordination authority, and account-support rules.
 - Exact modifier/variant representation after Enatega audit.
-- Detailed support SLA/escalation rules.
 - Payment, maps/routing, authentication, hosting, backend/database/API technical choices.
 - Exact Enatega REUSE/MODIFY/REPLACE/DISCARD classifications.
 - White-label deployment/configuration packaging beyond one client/deployment.
 
 ## Next Recommended Planning Sequence
 
-1. Resolve support SLA/escalation and ticket lifecycle policies before attempting SUP catalog approval.
+1. Perform a cross-workflow consistency audit across ORD → DEL → PAY → CAN → COD → SET → SUP, using Archify visualization where useful, before beginning the formal Enatega audit.
 2. Perform the formal Enatega audit (Stage 4) and pin/classify the exact frontend areas before any `/enatega` product change.
 3. Draft the P0 core buyer-journey requirement catalogs (AUTH, SVC, CAT, CART).
 4. Proceed to owned-backend technical architecture (Stage 5) only after the relevant product workflows and requirements are authoritative.

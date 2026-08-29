@@ -14,11 +14,11 @@ Give Duggu the control, visibility, intervention, support, finance, catalog, and
 
 | Role | MVP responsibility |
 |---|---|
-| Super Admin | Overall platform control and all required administration |
+| Super Admin | Overall platform control, cross-category Support intervention, and exceptional cross-domain/remedy approval |
 | Operations Admin | Orders, vendor/rider operational intervention, assignment and delivery recovery |
-| Support Admin | Customer support tickets and support-led exception coordination |
+| Support Admin | Customer ticket ownership, Buyer communication, internal coordination, remedy recommendation, and normal-case resolution/closure |
 | Catalog Admin | Initial catalog/menu, product, image, and controlled catalog governance |
-| Finance Admin | Payments/refunds visibility, COD reconciliation, and manual settlement recording |
+| Finance Admin | Payment reconciliation, refund review/execution, COD reconciliation/correction, and manual settlement recording |
 
 These are basic functional roles, not a granular enterprise permission engine (D-043). Exact permission matrices belong to later requirements/auth-RBAC work.
 
@@ -40,7 +40,9 @@ These are basic functional roles, not a granular enterprise permission engine (D
 
 ### Support, payments, and finance
 
-- Manage built-in tickets in the approved categories and Normal/Urgent priority (D-044).
+- Support Admin manages the six-state ticket lifecycle, Normal/Urgent priority, first-review SLA, waiting states, valid reopening, and Buyer communication; Super Admin may intervene across categories (D-044, D-068).
+- Support escalates active order/delivery action to Operations and financial action to Finance. Support cannot accept an order for a Vendor or silently alter order, delivery, payment/refund, COD, or settlement records (D-063, D-068).
+- Exceptional action records actor, reason, timestamp, amount when financial, linked order/ticket, and resulting state. Finance may refund up to captured payment; additional monetary remedy requires Super Admin approval and justification (D-062, D-068).
 - See prepaid payment/refund outcomes and exercise the documented operational fallback where automation is unavailable (D-020).
 - See rider COD liability, order contribution, remittance/deposit history, and record/reconcile manual deposits (D-053).
 - See system-calculated weekly vendor/rider settlement amounts; record manual payouts with status and payment reference (D-054, D-055).
@@ -72,7 +74,7 @@ MVP requirements must demonstrate that authorized admins can:
 2. create an initial catalog and control an over-limit price change;
 3. see the 10-minute vendor-acceptance alert and take an order/rider intervention;
 4. inspect complete order audit history;
-5. manage each approved ticket category and priority;
+5. manage every ticket category, priority/SLA state, six-state lifecycle, waiting/reopening route, and role-bounded Operations/Finance escalation;
 6. view/refile payment and refund information, COD balance/deposits, and weekly settlement records; and
 7. configure delivery/minimum-order/commercial inputs without a code change.
 

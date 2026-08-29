@@ -40,7 +40,7 @@ The technical authentication provider, session design, address-geocoding/routing
 
 - Cancel freely before vendor acceptance, with the applicable prepaid refund.
 - After vendor acceptance, make a cancellation request with a clear no-refund-by-default outcome. Support/admin may handle exceptional or legal intervention (D-021, D-050).
-- Create and follow a Duggu support ticket for Order, Payment/Refund, Delivery, Product/Food, Account, or Other issues; priority is Normal or Urgent (D-024, D-044).
+- Create a Duggu support ticket from a specific order or the account/help area for Order, Payment/Refund, Delivery, Product/Food, Account, or Other issues. Order tickets automatically include known order/payment/delivery/refund context; priority is Normal or Urgent; the Buyer can follow `Open`, `In Progress`, `Waiting on Buyer`, `Waiting on Vendor/Rider`, `Resolved`, and `Closed` states and valid reopening (D-024, D-044, D-068).
 - Use in-app/support communication. The Buyer does not receive the rider's direct personal number (D-056).
 
 ## 3. Buyer Information and Permissions
@@ -70,7 +70,7 @@ The product-area specification is ready for MVP requirements when a test can dem
 4. receive state visibility/notifications through a normal completion;
 5. use the correct pre- and post-acceptance cancellation behavior;
 6. provide OTP delivery proof; and
-7. open a ticket without exposing rider personal contact details.
+7. open and follow an order-linked or account/help ticket without re-entering known context or exposing Vendor/Rider personal contact details.
 
 ## 6. Explicit Exclusions
 

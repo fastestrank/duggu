@@ -1,77 +1,26 @@
-# Duggu Client Presentation Website
+# Duggu Client Presentation
 
-An interactive, high-end HTML/CSS/JS presentation website tailored for non-technical business owners, investors, and stakeholders in Hisar, Haryana.
+## View locally
 
----
-
-## 🌟 Key Features
-
-1. **Four Synchronized Device Mockups**:
-   - Customer Android App (Sector 13 ordering flow)
-   - Vendor Merchant App (Loud order alerts & prep timers)
-   - Rider Delivery Partner App (Turn-by-turn routing & OTP proof)
-   - Admin Operations Web Hub (Live KPIs, COD reconciliation & dispatch)
-2. **Interactive Order Simulator**:
-   - 15-stage animated business orchestration demonstrating what happens behind the scenes when a customer taps **"Place Order"**.
-3. **Interactive Duggu Ecosystem**:
-   - Dynamic component inspector highlighting the 4 frontends and 7 core backend engines (Payments, Dispatch, COD, Settlements, Support, Ledgers, Reporting).
-4. **Resilient Failure & Exception Simulator**:
-   - 6 real-world edge cases (Payment app crashes, merchant timeouts, rider dropouts, missing grocery items) demonstrating robust engineering.
-5. **Business & Financial Clarity**:
-   - Why development costs what it costs (8 value pillars)
-   - One-time build vs. monthly operating expenses
-   - Maintenance & Operations ("Vehicle on the road" analogy)
-   - Lean Day-1 Team vs. Scaling Team structure
-   - 100% Client Intellectual Property & Source Code Ownership
-   - 21-Question Executive FAQ
-6. **Presentation & PDF Ready**:
-   - Built-in Fullscreen Presentation Mode with keyboard arrow shortcuts (`F`, `←`, `→`, `Space`, `Esc`).
-   - Clean Print / PDF stylesheet for high-resolution executive proposals.
-
----
-
-## 🚀 How to View & Present
-
-### Option 1: Direct File Opening (Offline)
-Simply open `presentation/index.html` in any modern web browser (Chrome, Edge, Safari, Firefox). Zero build step or internet connection required.
+From the Duggu repository, run:
 
 ```bash
-# macOS
-open presentation/index.html
-
-# Linux
-xdg-open presentation/index.html
-
-# Windows
-start presentation/index.html
+python3 -m http.server 4173 --directory presentation
 ```
 
-### Option 2: Local HTTP Server
-```bash
-# Using Python
-python3 -m http.server 8000 --directory presentation
+Then open <http://localhost:4173> in a browser.
 
-# Then open http://localhost:8000 in your browser
-```
+## Present
 
----
+- Press `F` to enter or leave fullscreen presentation mode.
+- Press `ArrowRight` or `Space` to move forward.
+- Press `ArrowLeft` to move back.
+- Press `Escape` to exit presentation mode.
 
-## ⌨️ Presentation Keyboard Shortcuts
+## Print or save as PDF
 
-| Key | Action |
-|---|---|
-| `F` | Toggle Fullscreen Presentation Mode |
-| `→` or `Space` | Next Slide / Section |
-| `←` | Previous Slide / Section |
-| `Esc` | Exit Presentation Mode |
-| `Ctrl+P` / `Cmd+P` | Export / Print to PDF |
+Use the browser’s Print command (`Cmd+P` on macOS or `Ctrl+P` on Windows). Choose **Save as PDF** or a printer, and enable background graphics when available for the intended visual result.
 
----
+## Important context
 
-## 📄 Exporting to PDF
-
-1. Open `presentation/index.html` in Google Chrome or Safari.
-2. Press `Cmd+P` (macOS) or `Ctrl+P` (Windows).
-3. Set Destination to **"Save as PDF"**.
-4. Enable **"Background graphics"**.
-5. Click **Save**. The custom print stylesheet will automatically format the proposal into an elegant executive document with navigation and widgets hidden.
+All device and dashboard screens in this presentation are **Product Experience Preview** illustrations. They communicate the intended customer, vendor, rider, and operations experience; they are not proof that every shown product function is fully implemented unless that functionality has been separately confirmed.

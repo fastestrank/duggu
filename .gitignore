@@ -37,3 +37,6 @@ lerna-debug.log*
 
 # SALC
 .salc/
+
+# Local implementation worktrees
+.worktrees/

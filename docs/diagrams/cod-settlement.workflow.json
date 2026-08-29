@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Duggu — COD Reconciliation & Vendor Settlement Workflow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "cod-to-settle",
+        "label": "End-to-End Reconciliation",
+        "focus": ["cash_collected", "liability_booked", "rider_remit", "finance_verify", "net_settle", "vendor_payout"],
+        "note": "Follow COD cash collected at doorstep through UPI remittance, admin audit, and weekly vendor settlement."
+      },
+      {
+        "id": "remittance-threshold",
+        "label": "Remittance & Threshold Alerts",
+        "focus": ["liability_booked", "threshold_alert", "rider_remit", "finance_verify", "discrepancy"],
+        "note": "₹1,000 running COD threshold alert and admin remittance verification statuses."
+      },
+      {
+        "id": "payout-recovery",
+        "label": "Net Settlement & Recovery",
+        "focus": ["finance_verify", "net_settle", "vendor_payout"],
+        "note": "Weekly batch netting deducting platform commission and outstanding COD recovery."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "rider", "label": "Rider Fleet" },
+    { "id": "ledger", "label": "Reconciliation Ledger" },
+    { "id": "finance", "label": "Finance Operations" },
+    { "id": "vendor", "label": "Vendor Banking" },
+    { "id": "exceptions", "label": "Audit & Escalations", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "Cash Intake", "fromCol": 0, "toCol": 1 },
+    { "id": "verification", "label": "Verification & Netting", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "payout", "label": "Settlement & Payout", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "cash_control", "label": "Cash & Thresholds", "lane": "rider", "fromCol": 0, "toCol": 1, "variant": "emphasis" },
+    { "id": "finance_audit", "label": "Finance Verification", "lane": "finance", "fromCol": 2, "toCol": 3, "variant": "dashed" },
+    { "id": "ledger_netting", "label": "Net Settlement", "lane": "ledger", "fromCol": 4, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": [
+    "cash_collected",
+    "liability_booked",
+    "rider_remit",
+    "finance_verify",
+    "net_settle",
+    "vendor_payout"
+  ],
+  "nodes": [
+    { "id": "cash_collected", "lane": "rider", "col": 0, "type": "frontend", "label": "Cash Ingest", "sublabel": "OTP + cash collect", "tag": "D-015", "width": 84 },
+    { "id": "liability_booked", "lane": "ledger", "col": 1, "type": "database", "label": "Liability", "sublabel": "COD cash balance", "tag": "D-066", "width": 84 },
+    { "id": "threshold_alert", "lane": "exceptions", "col": 1, "type": "security", "label": "₹1k Threshold", "sublabel": "Remit due alert", "width": 84 },
+    { "id": "rider_remit", "lane": "rider", "col": 2, "type": "frontend", "label": "Rider Remit", "sublabel": "UPI / Bank / Cash", "width": 84 },
+    { "id": "finance_verify", "lane": "finance", "col": 3, "type": "backend", "label": "Admin Verify", "sublabel": "UTR audit match", "tag": "D-053", "width": 84 },
+    { "id": "discrepancy", "lane": "exceptions", "col": 3, "type": "security", "label": "Discrepancy", "sublabel": "Reject / Correct", "width": 84 },
+    { "id": "net_settle", "lane": "ledger", "col": 4, "type": "database", "label": "Net Ledger", "sublabel": "Fee & recovery calc", "tag": "D-065", "width": 84 },
+    { "id": "vendor_payout", "lane": "vendor", "col": 5, "type": "backend", "label": "Bank Payout", "sublabel": "Weekly net payout", "width": 84 }
+  ],
+  "edges": [
+    { "id": "e_deliver_cash", "from": "cash_collected", "to": "liability_booked", "label": "confirm delivery", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_check_threshold", "from": "liability_booked", "to": "threshold_alert", "label": ">=₹1,000", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_remit_submit", "from": "liability_booked", "to": "rider_remit", "variant": "default" },
+    { "id": "e_submit_verify", "from": "rider_remit", "to": "finance_verify", "label": "submit UTR", "variant": "emphasis" },
+    { "id": "e_audit_discrepancy", "from": "finance_verify", "to": "discrepancy", "label": "mismatch", "variant": "security", "role": "error", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 },
+    { "id": "e_reconcile_ledger", "from": "finance_verify", "to": "net_settle", "label": "verified", "variant": "default" },
+    { "id": "e_payout_vendor", "from": "net_settle", "to": "vendor_payout", "label": "weekly cycle", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 14 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "COD Threshold & Remittance",
+      "items": [
+        "Default ₹1,000 running COD liability threshold triggers remittance notice (D-066)",
+        "Supported channels: In-app UPI QR (preferred), direct Bank Transfer, and Hub Cash deposit",
+        "Partial remittances reduce outstanding liability without requiring full balance payoff"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Dual Ledger Accounting",
+      "items": [
+        "Rider earnings and COD cash collections remain separate accounting concepts",
+        "Outstanding COD recovered from weekly earnings generates a distinct auditable record",
+        "Failed deliveries or cancelled orders create zero cash liability (D-040)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Vendor Settlement Cycle",
+      "items": [
+        "Weekly automated settlement netting commission, delivery subsidies, and refunds (D-065)",
+        "Detailed financial breakdown itemizing prepaid orders, COD sales, and platform deductions",
+        "Direct automated bank transfers executed with immutable transaction logs"
+      ]
+    }
+  ]
+}

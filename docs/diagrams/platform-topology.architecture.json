@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Duggu — Core Platform Topology & Architecture",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "ingress-path",
+        "label": "Client Ingress & Gateway",
+        "focus": ["buyer_app", "vendor_app", "rider_app", "admin_portal", "gateway", "auth_service"],
+        "note": "Four client applications funnel through the central API Gateway and Auth IAM boundary."
+      },
+      {
+        "id": "service-plane",
+        "label": "Application Service Plane",
+        "focus": ["gateway", "order_service", "dispatch_service", "payment_service", "event_bus"],
+        "note": "Core commerce, dispatch matching, and dual payment rails communicate via asynchronous event streaming."
+      },
+      {
+        "id": "data-tier",
+        "label": "Durable State & Caching",
+        "focus": ["order_service", "dispatch_service", "payment_service", "redis_cache", "postgres_db"],
+        "note": "Relational PostgreSQL database for transactional integrity paired with Redis for low-latency state."
+      }
+    ],
+    "viewBox": [960, 640]
+  },
+  "components": [
+    { "id": "buyer_app", "type": "frontend", "label": "Buyer App", "sublabel": "Customer ordering UI", "pos": [40, 80], "size": [130, 60] },
+    { "id": "vendor_app", "type": "frontend", "label": "Vendor Portal", "sublabel": "Store management UI", "pos": [40, 180], "size": [130, 60] },
+    { "id": "rider_app", "type": "frontend", "label": "Rider App", "sublabel": "Pickup & OTP fulfillment", "pos": [40, 280], "size": [130, 60] },
+    { "id": "admin_portal", "type": "frontend", "label": "Admin Console", "sublabel": "Disputes & platform ops", "pos": [40, 380], "size": [130, 60] },
+    { "id": "auth_service", "type": "security", "label": "Auth & IAM", "sublabel": "JWT / RBAC gateway", "pos": [240, 80], "size": [130, 60], "tag": "D-045 Audit" },
+    { "id": "gateway", "type": "cloud", "label": "API Gateway", "sublabel": "HTTPS :443 / Ingress", "pos": [240, 230], "size": [130, 60] },
+    { "id": "order_service", "type": "backend", "label": "Order Service", "sublabel": "Cart & store policies", "pos": [440, 130], "size": [140, 60], "tag": "D-012" },
+    { "id": "dispatch_service", "type": "backend", "label": "Dispatch Engine", "sublabel": "Routing & allocation", "pos": [440, 230], "size": [140, 60], "tag": "D-034" },
+    { "id": "payment_service", "type": "backend", "label": "Payment Engine", "sublabel": "Prepaid & COD ledger", "pos": [440, 330], "size": [140, 60], "tag": "D-020" },
+    { "id": "redis_cache", "type": "database", "label": "Redis Cache", "sublabel": "Sessions & ETA store", "pos": [680, 130], "size": [130, 60] },
+    { "id": "event_bus", "type": "messagebus", "label": "Event Stream", "sublabel": "Order & telemetry bus", "pos": [680, 230], "size": [130, 60], "tag": "Kafka / MQ" },
+    { "id": "postgres_db", "type": "database", "label": "PostgreSQL", "sublabel": "Primary transactional DB", "pos": [680, 330], "size": [130, 60], "tag": "ACID Store" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Duggu Cloud Environment", "wraps": ["auth_service", "gateway", "order_service", "dispatch_service", "payment_service", "redis_cache", "event_bus", "postgres_db"] },
+    { "kind": "security-group", "label": "Core Application Plane", "wraps": ["order_service", "dispatch_service", "payment_service"] }
+  ],
+  "connections": [
+    { "id": "buyer_gateway", "from": "buyer_app", "to": "gateway", "variant": "emphasis" },
+    { "id": "vendor_gateway", "from": "vendor_app", "to": "gateway" },
+    { "id": "rider_gateway", "from": "rider_app", "to": "gateway" },
+    { "id": "admin_gateway", "from": "admin_portal", "to": "gateway" },
+    { "id": "gateway_auth", "from": "gateway", "to": "auth_service", "label": "verify auth", "variant": "security", "fromSide": "top", "toSide": "bottom" },
+    { "id": "gateway_order", "from": "gateway", "to": "order_service", "variant": "default" },
+    { "id": "gateway_dispatch", "from": "gateway", "to": "dispatch_service", "variant": "default" },
+    { "id": "gateway_payment", "from": "gateway", "to": "payment_service", "variant": "default" },
+    { "id": "order_redis", "from": "order_service", "to": "redis_cache", "label": "cache state", "variant": "default" },
+    { "id": "dispatch_events", "from": "dispatch_service", "to": "event_bus", "label": "dispatch events", "variant": "dashed" },
+    { "id": "payment_db", "from": "payment_service", "to": "postgres_db", "label": "ledger writes", "variant": "emphasis" },
+    { "id": "event_persistence", "from": "event_bus", "to": "postgres_db", "label": "audit log", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelDy": 24 }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Unified Client Ingress",
+      "items": [
+        "Four client surfaces (Buyer, Vendor, Rider, Admin) route through a centralized API Gateway",
+        "Stateless token-based authentication verified at the security ingress boundary",
+        "Rate limiting and DDoS protection isolate backend services from client traffic spikes"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Modular Application Services",
+      "items": [
+        "Order Engine enforces strict single-store cart validation and catalog integrity (D-012)",
+        "Dispatch Engine orchestrates radius broadcast matching and rider acceptance timeouts (D-034)",
+        "Payment Engine manages dual rails for online prepaid transactions and cash-on-delivery tracking"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Durable Persistence & Streaming",
+      "items": [
+        "PostgreSQL maintains immutable audit trails and financial transaction ledgers (D-045)",
+        "Redis provides sub-millisecond caching for real-time tracking, sessions, and geohashes",
+        "Event Bus decouples fulfillment milestones from notifications, reporting, and settlement"
+      ]
+    }
+  ]
+}

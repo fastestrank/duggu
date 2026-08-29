@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Duggu — Order Placement & Dispatch Sequence",
+    "quality_profile": "showcase",
+    "viewBox": [880, 780],
+    "views": [
+      {
+        "id": "order-intake",
+        "label": "Checkout & Order Ingestion",
+        "focus": ["buyer", "gateway", "order_svc", "event_log"],
+        "note": "Validate single-store cart, record audit milestone, and return order confirmation."
+      },
+      {
+        "id": "vendor-and-dispatch",
+        "label": "Vendor Accept & Dispatch Match",
+        "focus": ["order_svc", "vendor_app", "dispatch_svc", "rider_app"],
+        "note": "Push notification to store and T+5m radius broadcast matching to nearby riders."
+      },
+      {
+        "id": "otp-handover",
+        "label": "Pickup & OTP Verification",
+        "focus": ["rider_app", "vendor_app", "order_svc", "buyer", "event_log"],
+        "note": "Rider store pickup and cryptographically verified 4-digit buyer OTP handover."
+      }
+    ]
+  },
+  "participants": [
+    { "id": "buyer", "type": "frontend", "label": "Buyer App", "sublabel": "Customer UI" },
+    { "id": "gateway", "type": "cloud", "label": "API Gateway", "sublabel": "Ingress :443" },
+    { "id": "order_svc", "type": "backend", "label": "Order Engine", "sublabel": "Core commerce" },
+    { "id": "vendor_app", "type": "frontend", "label": "Vendor Portal", "sublabel": "Store app" },
+    { "id": "dispatch_svc", "type": "backend", "label": "Dispatch Svc", "sublabel": "Geo matching" },
+    { "id": "rider_app", "type": "frontend", "label": "Rider App", "sublabel": "Fleet client" },
+    { "id": "event_log", "type": "database", "label": "Audit DB", "sublabel": "D-045 ledger" }
+  ],
+  "segments": [
+    { "from": 150, "to": 310, "label": "Order Intake & Ingestion" },
+    { "from": 330, "to": 510, "label": "Vendor Acceptance & Dispatch" },
+    { "from": 530, "to": 690, "label": "Handover & OTP Confirmation" }
+  ],
+  "messages": [
+    { "id": "msg-checkout", "from": "buyer", "to": "gateway", "y": 185, "label": "POST /checkout", "variant": "default" },
+    { "id": "msg-validate", "from": "gateway", "to": "order_svc", "y": 225, "label": "validate cart (D-012)", "variant": "emphasis" },
+    { "id": "msg-audit-place", "from": "order_svc", "to": "event_log", "y": 265, "label": "record order_placed", "variant": "dashed" },
+    { "id": "msg-created-resp", "from": "order_svc", "to": "buyer", "y": 300, "label": "201 Created (Order ID)", "variant": "return" },
+    { "id": "msg-notify-vendor", "from": "order_svc", "to": "vendor_app", "y": 350, "label": "push new order alert", "variant": "emphasis" },
+    { "id": "msg-vendor-accept", "from": "vendor_app", "to": "order_svc", "y": 390, "label": "POST /orders/{id}/accept", "variant": "default" },
+    { "id": "msg-dispatch-init", "from": "order_svc", "to": "dispatch_svc", "y": 430, "label": "trigger broadcast (T+5m)", "variant": "emphasis" },
+    { "id": "msg-offer-broadcast", "from": "dispatch_svc", "to": "rider_app", "y": 470, "label": "broadcast delivery offer", "variant": "default" },
+    { "id": "msg-rider-accept", "from": "rider_app", "to": "dispatch_svc", "y": 505, "label": "accept offer", "variant": "return" },
+    { "id": "msg-collect-pkg", "from": "rider_app", "to": "vendor_app", "y": 550, "label": "store pickup handover", "variant": "default" },
+    { "id": "msg-verify-otp", "from": "rider_app", "to": "order_svc", "y": 590, "label": "verify buyer 4-digit OTP", "variant": "security" },
+    { "id": "msg-audit-deliver", "from": "order_svc", "to": "event_log", "y": 630, "label": "record order_delivered", "variant": "dashed" },
+    { "id": "msg-delivered-push", "from": "order_svc", "to": "buyer", "y": 670, "label": "order completed push", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "buyer", "from": 180, "to": 305, "type": "frontend" },
+    { "participant": "gateway", "from": 185, "to": 230, "type": "cloud" },
+    { "participant": "order_svc", "from": 220, "to": 675, "type": "backend" },
+    { "participant": "vendor_app", "from": 345, "to": 555, "type": "frontend" },
+    { "participant": "dispatch_svc", "from": 425, "to": 510, "type": "backend" },
+    { "participant": "rider_app", "from": 465, "to": 635, "type": "frontend" },
+    { "participant": "event_log", "from": 260, "to": 635, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Deterministic Intake",
+      "items": [
+        "Single-store cart integrity verified before order record creation (D-012)",
+        "Dual payment rails support online prepaid charge and COD authorization",
+        "Immutable order_placed event written to audit timeline (D-045)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Asynchronous Dispatch",
+      "items": [
+        "Vendor acceptance triggers asynchronous T+5m dispatch broadcast window",
+        "Radius geofence matches active available riders in proximity (D-034)",
+        "Fail-safe T+15m timeout auto-cancels if no rider accepts (D-049)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Cryptographic Handover",
+      "items": [
+        "Customer generates 4-digit proof of delivery OTP in buyer app",
+        "Rider app submits OTP to central order engine for verification (D-040)",
+        "Successful verification completes order and unblocks settlement"
+      ]
+    }
+  ]
+}

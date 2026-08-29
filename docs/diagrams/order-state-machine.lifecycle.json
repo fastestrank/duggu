@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Duggu — Order Lifecycle State Machine",
+    "quality_profile": "showcase",
+    "viewBox": [980, 660],
+    "views": [
+      {
+        "id": "happy-lifecycle",
+        "label": "Primary Order Path",
+        "focus": ["placed", "vendor_review", "preparing", "in_transit", "delivered"],
+        "note": "Follow the five core lifecycle states from checkout ingestion to confirmed OTP delivery."
+      },
+      {
+        "id": "vendor-timeouts",
+        "label": "Vendor SLA & Auto-Exits",
+        "focus": ["preparing", "vendor_warning", "auto_cancelled"],
+        "note": "Unaccepted orders escalate at 10 minutes and terminate with full refund at 20 minutes."
+      },
+      {
+        "id": "partial-exceptions",
+        "label": "Partial Refund & Delivery Exceptions",
+        "focus": ["preparing", "item_refunded", "in_transit", "delivery_failed"],
+        "note": "Grocery out-of-stock items trigger immediate line-item refund while remaining items proceed."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "main", "label": "Order Lifecycle Phases" },
+    { "id": "waiting", "label": "SLA & Assignment Waits" },
+    { "id": "exceptions", "label": "Item Exception Loop" },
+    { "id": "terminal", "label": "Terminal Outcomes" }
+  ],
+  "states": [
+    { "id": "placed", "type": "start", "label": "Order Placed", "sublabel": "Cart validated & paid", "lane": "main", "col": 0, "step": "01", "tag": "D-020" },
+    { "id": "vendor_review", "type": "active", "label": "Vendor Review", "sublabel": "Awaiting store accept", "lane": "main", "col": 1, "step": "02", "tag": "D-019" },
+    { "id": "preparing", "type": "active", "label": "Preparing", "sublabel": "Kitchen assembly & pack", "lane": "main", "col": 2, "step": "03", "tag": "D-018" },
+    { "id": "in_transit", "type": "active", "label": "Out for Delivery", "sublabel": "Rider en route to buyer", "lane": "main", "col": 3, "step": "04", "tag": "D-034" },
+    { "id": "delivered", "type": "success", "label": "Delivered", "sublabel": "OTP verified complete", "lane": "main", "col": 4, "step": "05", "tag": "D-040" },
+    { "id": "vendor_warning", "type": "waiting", "label": "10m Non-Response", "sublabel": "Admin ops alerted", "lane": "waiting", "col": 0, "tag": "D-032" },
+    { "id": "dispatch_wait", "type": "waiting", "label": "Dispatch Broadcast", "sublabel": "T+5m rider search", "lane": "waiting", "col": 1, "tag": "D-049" },
+    { "id": "item_refunded", "type": "failure", "label": "Item Unavailable", "sublabel": "Partial refund processed", "lane": "exceptions", "col": 0, "yOffset": 78, "tag": "D-018" },
+    { "id": "auto_cancelled", "type": "failure", "label": "Auto Cancelled", "sublabel": "20m timeout / rejected", "lane": "terminal", "col": 0, "tag": "Terminal" },
+    { "id": "delivery_failed", "type": "failure", "label": "Delivery Failed", "sublabel": "Escalated for review", "lane": "terminal", "col": 1, "tag": "Terminal" }
+  ],
+  "transitions": [
+    { "id": "sla-alert", "from": "preparing", "to": "vendor_warning", "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight" },
+    { "id": "sla-cancel", "from": "vendor_warning", "to": "auto_cancelled", "variant": "security", "fromSide": "bottom", "toSide": "top", "via": [[480, 336], [480, 432], [402, 432]] },
+    { "id": "dispatch-wait-flow", "from": "in_transit", "to": "dispatch_wait", "variant": "default", "fromSide": "bottom", "toSide": "top", "route": "straight" },
+    { "id": "transit-failure", "from": "dispatch_wait", "to": "delivery_failed", "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight" },
+    { "id": "partial-item-fail", "from": "preparing", "to": "item_refunded", "variant": "security", "fromSide": "left", "toSide": "left", "via": [[320, 157], [320, 385]] },
+    { "id": "partial-item-resume", "from": "item_refunded", "to": "preparing", "variant": "emphasis", "fromSide": "left", "toSide": "top", "via": [[20, 385], [20, 80], [402, 80]] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Five-Phase Primary Rail",
+      "items": [
+        "Order moves forward across Placed, Vendor Review, Preparing, Out for Delivery, and Delivered",
+        "Deterministic single-direction transitions ensure immutable progression (D-012)",
+        "Final delivery state requires cryptographically verified 4-digit buyer OTP (D-040)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Non-Terminal Wait States",
+      "items": [
+        "10-minute unaccepted window pauses execution and triggers high-priority admin alert",
+        "T+5m dispatch radius broadcast matches nearby riders while vendor finishes preparation",
+        "Item out-of-stock events refund individual line items without aborting the main order (D-018)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fail-Closed Terminal Exits",
+      "items": [
+        "Unresolved 20-minute vendor non-response triggers automated cancellation and prepaid refund",
+        "T+15m no-rider timeout releases vendor commitment and executes automatic buyer reimbursement",
+        "Delivery failure states preserve chronological event telemetry for dispute resolution"
+      ]
+    }
+  ]
+}

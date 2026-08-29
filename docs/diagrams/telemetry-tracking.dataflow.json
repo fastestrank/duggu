@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Duggu — Telemetry & Live Tracking Data Flow",
+    "quality_profile": "showcase",
+    "viewBox": [1080, 760],
+    "views": [
+      {
+        "id": "telemetry-hot-path",
+        "label": "Live Telemetry Ingestion",
+        "focus": ["rider_gps", "ingress_gw", "geo_stream", "eta_engine", "live_feed"],
+        "note": "Follow 10-second rider GPS updates through the event stream and ETA engine to live client map feeds."
+      },
+      {
+        "id": "anti-spoof-cache",
+        "label": "Anti-Spoofing & Geohash Cache",
+        "focus": ["ingress_gw", "geo_filter", "redis_geo", "live_feed"],
+        "note": "Filter GPS anomalies and cache sub-second geospatial coordinates in Redis for instant query."
+      },
+      {
+        "id": "trip-audit-analytics",
+        "label": "Trip Archival & Fleet Analytics",
+        "focus": ["geo_stream", "trip_store", "analytics_sink"],
+        "note": "Durable trip trajectory logs persisted to relational storage for dispute audit and fleet heatmaps."
+      }
+    ]
+  },
+  "stages": [
+    { "label": "Clients" },
+    { "label": "Ingress" },
+    { "label": "Filter & Stream" },
+    { "label": "Compute & State" },
+    { "label": "Distribution" }
+  ],
+  "nodes": [
+    { "id": "rider_gps", "type": "frontend", "label": "Rider GPS", "sublabel": "10s location pings", "stage": 0, "row": 0, "tag": "telemetry" },
+    { "id": "buyer_app", "type": "frontend", "label": "Buyer App", "sublabel": "Active order session", "stage": 0, "row": 2, "tag": "tracking" },
+    { "id": "ingress_gw", "type": "cloud", "label": "Telemetry Ingress", "sublabel": "MQTT / WSS edge", "stage": 1, "row": 1, "tag": "TLS edge" },
+    { "id": "geo_filter", "type": "security", "label": "Mock GPS Guard", "sublabel": "Anti-spoof validation", "stage": 2, "row": 0, "tag": "integrity" },
+    { "id": "geo_stream", "type": "messagebus", "label": "Geo Event Stream", "sublabel": "Partitioned Kafka topic", "stage": 2, "row": 2, "tag": "ordered" },
+    { "id": "redis_geo", "type": "database", "label": "Redis GeoSpatial", "sublabel": "Live coords & TTL", "stage": 3, "row": 0, "tag": "sub-second" },
+    { "id": "eta_engine", "type": "backend", "label": "ETA / Geofence", "sublabel": "Arrival time matrix", "stage": 3, "row": 2, "tag": "computed" },
+    { "id": "trip_store", "type": "database", "label": "Trip Archive DB", "sublabel": "Immutable audit store", "stage": 3, "row": 4, "tag": "D-045" },
+    { "id": "live_feed", "type": "backend", "label": "WebSocket Pusher", "sublabel": "Buyer & store broadcast", "stage": 4, "row": 1, "tag": "real-time" },
+    { "id": "analytics_sink", "type": "backend", "label": "Fleet Analytics", "sublabel": "Heatmap & demand engine", "stage": 4, "row": 4, "tag": "batch" }
+  ],
+  "flows": [
+    { "id": "flow-rider-gps", "from": "rider_gps", "to": "ingress_gw", "label": "GPS telemetry", "classification": "device ping", "variant": "emphasis", "fromSide": "right", "toSide": "left", "via": [[205, 157], [205, 271]], "labelAt": [204, 190] },
+    { "id": "flow-buyer-sub", "from": "buyer_app", "to": "ingress_gw", "label": "track request", "classification": "client session", "variant": "default", "fromSide": "right", "toSide": "left", "via": [[222, 385], [222, 271]], "labelAt": [220, 342] },
+    { "id": "flow-spoof-guard", "from": "ingress_gw", "to": "geo_filter", "label": "validate coords", "classification": "security check", "variant": "security", "fromSide": "top", "toSide": "left", "via": [[315, 112], [450, 112], [450, 157]], "labelAt": [382, 100] },
+    { "id": "flow-accept-stream", "from": "ingress_gw", "to": "geo_stream", "label": "validated stream", "classification": "event stream", "variant": "emphasis", "fromSide": "right", "toSide": "left", "via": [[420, 271], [420, 385]], "labelAt": [438, 324] },
+    { "id": "flow-cache-coords", "from": "geo_filter", "to": "redis_geo", "label": "set current geohash", "classification": "cache write", "variant": "security", "route": "straight", "labelAt": [638, 144] },
+    { "id": "flow-calc-eta", "from": "geo_stream", "to": "eta_engine", "label": "compute dynamic ETA", "classification": "routing matrix", "variant": "emphasis", "route": "straight", "labelAt": [638, 372] },
+    { "id": "flow-archive-trip", "from": "eta_engine", "to": "trip_store", "label": "archive trip logs", "classification": "durable log", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelAt": [745, 496] },
+    { "id": "flow-eta-push", "from": "eta_engine", "to": "live_feed", "label": "updated ETA event", "classification": "broadcast", "variant": "emphasis", "fromSide": "right", "toSide": "left", "via": [[852, 385], [852, 271]], "labelAt": [830, 326] },
+    { "id": "flow-live-coords", "from": "redis_geo", "to": "live_feed", "label": "stream rider pin", "classification": "live push", "variant": "security", "fromSide": "right", "toSide": "top", "via": [[878, 157], [878, 212], [960, 212]], "labelAt": [880, 198] },
+    { "id": "flow-batch-analytics", "from": "trip_store", "to": "analytics_sink", "label": "daily trip sync", "classification": "fleet reporting", "variant": "dashed", "route": "straight", "labelAt": [852, 598] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Low-Latency Telemetry Pipeline",
+      "items": [
+        "Rider client emits location pings every 10 seconds over resilient lightweight protocol",
+        "Ingress gateway validates payload signatures and buffers ordered events into Kafka",
+        "Sub-second Redis GeoSpatial index supports nearest-rider queries and fast live tracking"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Location Integrity & Fraud Guard",
+      "items": [
+        "Anti-spoofing engine detects speed anomalies, teleportation jumps, and mock GPS providers",
+        "Unverified location pings are flagged without corrupting the operational routing matrix",
+        "Audit compliance preserves raw device telemetry for delivery dispute resolution (D-045)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Dynamic ETA & Broadcast",
+      "items": [
+        "Geofence arrival triggers automated kitchen prep and arrival notifications to customers",
+        "Real-time WebSocket pusher streams live rider coordinates and dynamic traffic ETAs to buyers",
+        "Trip historical coordinates archived to PostgreSQL for fleet heatmaps and route optimization"
+      ]
+    }
+  ]
+}

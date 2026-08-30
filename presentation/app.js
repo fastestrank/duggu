@@ -50,6 +50,37 @@
     },
   };
 
+  const PREVIEW_VISUALS = {
+    customer: {
+      location: { top: 'Good evening, Simran', badge: 'Serviceable', rows: [['Deliver to', 'Sector 13, Hisar'], ['Typical time', '25–35 min']], action: 'Explore nearby stores' },
+      browse: { top: 'Near Sector 13', badge: '12 stores nearby', rows: [['Model Town Rasoi', 'North Indian · 25 min'], ['Fresh Basket', 'Grocery · 30 min'], ['Chai Junction', 'Snacks · 20 min']], action: 'Search stores' },
+      store: { top: 'Model Town Rasoi', badge: 'Open · 25–35 min', rows: [['Paneer Butter Masala', '₹260'], ['Butter Naan', '₹40'], ['Paneer thali', '₹340']], action: 'Add to cart' },
+      checkout: { top: 'Your order', badge: '1 store · 3 items', rows: [['Items', '₹340'], ['Delivery', 'Calculated at checkout'], ['Payment', 'Online payment or COD']], action: 'Place order' },
+      tracking: { top: 'Order ORD-HSR-1049', badge: 'On the way', map: true, rows: [['Model Town Rasoi', 'Picked up'], ['Aarav · Rider', 'Arriving in 12 min']], action: 'Get help' },
+    },
+    vendor: {
+      alert: { top: 'Model Town Rasoi', badge: 'New order', rows: [['ORD-HSR-1049', '₹340 · COD'], ['Sector 13', 'Delivery area'], ['Items', '3 items']], action: 'Review order' },
+      accept: { top: 'ORD-HSR-1049', badge: 'Your decision', rows: [['Customer', 'Sector 13, Hisar'], ['Items', 'Paneer thali + 2'], ['Prep estimate', '25 minutes']], action: 'Accept order' },
+      ready: { top: 'Kitchen queue', badge: 'Preparing', rows: [['ORD-HSR-1049', 'Accepted'], ['Pickup', 'Rider to be assigned'], ['Next', 'Mark ready for pickup']], action: 'Mark ready' },
+      availability: { top: 'Catalog availability', badge: 'Live for customers', rows: [['Paneer thali', 'Available'], ['Butter Naan', 'Available'], ['Seasonal lassi', 'Unavailable']], action: 'Save availability' },
+      settlements: { top: 'Vendor workspace', badge: 'Weekly record', rows: [['This week', '₹12,480'], ['Orders', '42 completed'], ['Settlement', 'Review record']], action: 'Open settlement' },
+    },
+    rider: {
+      shift: { top: 'Good evening, Rohan', badge: 'Offline', rows: [['Hisar service area', 'Ready when you are'], ['Today', '₹380 earned'], ['Deliveries', '9 completed']], action: 'Go online' },
+      offer: { top: 'New delivery offer', badge: '₹42 estimated', map: true, rows: [['Pickup', 'Model Town Rasoi'], ['Drop', 'Sector 13, Hisar'], ['Distance', '3.2 km']], action: 'Accept delivery' },
+      pickup: { top: 'Pickup details', badge: 'Navigate to store', map: true, rows: [['Store', 'Model Town Rasoi'], ['Order', 'ORD-HSR-1049'], ['Next', 'Confirm pickup']], action: 'Confirm pickup' },
+      cod: { top: 'Payment responsibility', badge: 'COD · ₹340', rows: [['Order', 'ORD-HSR-1049'], ['Collect from', 'Customer at delivery'], ['Record', 'Cash responsibility']], action: 'Record collection' },
+      confirmation: { top: 'Delivery complete', badge: 'OTP confirmed', rows: [['Customer', 'Simran · Sector 13'], ['Order', 'ORD-HSR-1049'], ['Earnings', '₹42 added']], action: 'View earnings' },
+    },
+    admin: {
+      today: { top: 'Duggu Operations', badge: 'Today · Hisar', metrics: [['48', 'Orders'], ['₹18,640', 'GMV'], ['12', 'Vendors'], ['8', 'Riders']], rows: [['ORD-HSR-1049', 'On the way'], ['ORD-HSR-1048', 'Needs rider'], ['5 support tickets', 'Open']], action: 'Open live orders' },
+      'live-orders': { top: 'Live operations', badge: '3 need attention', metrics: [['31', 'Deliveries'], ['8', 'Riders'], ['3', 'Exceptions'], ['5', 'Tickets']], rows: [['ORD-HSR-1049', 'Rider en route'], ['ORD-HSR-1045', 'Rider recovery'], ['ORD-HSR-1038', 'Vendor confirmation']], action: 'Review exceptions' },
+      finance: { top: 'Money and records', badge: 'Review queue', metrics: [['₹18,640', 'GMV'], ['₹340', 'COD'], ['2', 'Refunds'], ['5', 'Open items']], rows: [['Online payments', 'Recorded'], ['COD responsibility', 'Rider review'], ['Refund path', 'Support review']], action: 'Open finance' },
+      settlement: { top: 'Settlements and support', badge: 'Weekly records', metrics: [['42', 'Vendor orders'], ['₹12,480', 'Vendor record'], ['9', 'Rider trips'], ['5', 'Tickets']], rows: [['Vendor settlement', 'Calculated record'], ['Rider earnings', 'Ready to review'], ['Support', '5 open tickets']], action: 'Review records' },
+      growth: { top: 'Hisar operations', badge: 'Control centre', metrics: [['12', 'Vendors'], ['4', 'Zones'], ['8', 'Riders'], ['7', 'Reports']], rows: [['Service areas', 'Manage coverage'], ['Catalogs', 'Review availability'], ['Reporting', 'Open weekly view']], action: 'Open reporting' },
+    },
+  };
+
   const ORDER_STEPS = [
     ['Customer places order', 'Buyer', 'A Sector 13 customer chooses items from one local store.'],
     ['Address checked', 'Platform', 'The address is checked against the planned Hisar delivery area.'],
@@ -165,6 +196,37 @@
     return String(screenId || '').indexOf(prefix) === 0 ? String(screenId).slice(prefix.length) : String(screenId || '');
   }
 
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>'"]/g, function (character) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character];
+    });
+  }
+
+  function renderProductPreview(actor, id, panel, content) {
+    const visual = PREVIEW_VISUALS[actor] && PREVIEW_VISUALS[actor][id];
+    if (!visual || !panel) return;
+    const isAdmin = actor === 'admin';
+    const rows = (visual.rows || []).map(function (row) {
+      return '<div class="mockup-row"><span>' + escapeHtml(row[0]) + '</span><strong>' + escapeHtml(row[1]) + '</strong></div>';
+    }).join('');
+    const metrics = (visual.metrics || []).map(function (metric) {
+      return '<div><strong>' + escapeHtml(metric[0]) + '</strong><span>' + escapeHtml(metric[1]) + '</span></div>';
+    }).join('');
+    const map = visual.map ? '<div class="mockup-map"><span class="map-road road-one"></span><span class="map-road road-two"></span><span class="map-pin pin-start"></span><span class="map-pin pin-end"></span><span class="map-route"></span></div>' : '';
+    const device = '<div class="' + (isAdmin ? 'dashboard-frame' : 'phone-frame') + ' preview-device"><div class="mockup-header"><span class="mockup-logo">Duggu</span><span class="mockup-status">' + escapeHtml(visual.badge) + '</span></div><div class="mockup-content"><p class="mockup-greeting">' + escapeHtml(visual.top) + '</p>' + map + (metrics ? '<div class="mockup-metrics">' + metrics + '</div>' : '') + '<div class="mockup-list">' + rows + '</div><span class="mockup-primary">' + escapeHtml(visual.action) + '</span></div></div>';
+    panel.innerHTML = '<div class="preview-layout">' + device + '<div class="preview-copy"><p class="preview-disclosure">Product Experience Preview · ' + escapeHtml(content.status) + '</p><h3>' + escapeHtml(content.title) + '</h3><p>' + escapeHtml(content.description) + '</p><p class="preview-note">Illustrative flow using sample Hisar data. Final visual design is confirmed during product development.</p></div></div>';
+  }
+
+  function renderAllProductPreviews() {
+    qsa('[data-product-preview] [role="tabpanel"]').forEach(function (panel) {
+      const parts = panel.id.replace('screen-panel-', '').split('-');
+      const actor = parts.shift();
+      const id = parts.join('-');
+      const content = PRODUCT_SCREENS[actor] && PRODUCT_SCREENS[actor][id];
+      if (content) renderProductPreview(actor, id, panel, content);
+    });
+  }
+
   function selectActorTabsOnly(actor) {
     qsa('[data-actor]').forEach(function (button) {
       const active = button.dataset.actor === actor;
@@ -198,12 +260,7 @@
       button.tabIndex = active ? 0 : -1;
     });
     qsa('[data-product-preview] [role="tabpanel"]').forEach(function (panel) { panel.hidden = panel !== screenPanel; });
-    const disclosure = qs('.preview-disclosure', screenPanel);
-    const title = qs('h3', screenPanel);
-    const description = qsa('p', screenPanel).filter(function (paragraph) { return !paragraph.classList.contains('preview-disclosure'); })[0];
-    if (disclosure) disclosure.textContent = 'Product Experience Preview · ' + content.status;
-    if (title) title.textContent = content.title;
-    if (description) description.textContent = content.description;
+    renderProductPreview(actor, id, screenPanel, content);
     return true;
   }
 
@@ -225,11 +282,12 @@
     qsa('[data-product-screen]').forEach(function (button) { button.addEventListener('click', function () { const bits = button.dataset.productScreen.split('-'); selectProductScreen(bits.shift(), bits.join('-')); }); });
     bindTabKeys('.product-tabs-bar', '[data-actor]', function (button) { selectActor(button.dataset.actor); });
     bindTabKeys('.screen-group', '[data-product-screen]', function (button) { const bits = button.dataset.productScreen.split('-'); selectProductScreen(bits.shift(), bits.join('-')); });
+    renderAllProductPreviews();
     const selectedActor = qs('[data-actor][aria-selected="true"]');
     if (selectedActor) selectActor(selectedActor.dataset.actor);
     const selectActorFromHash = function () {
       const element = document.getElementById(window.location.hash.slice(1));
-      if (element && element.dataset && element.dataset.actor) selectActor(element.dataset.actor);
+      if (element && element.dataset && (element.dataset.actor || element.dataset.actorAnchor)) selectActor(element.dataset.actor || element.dataset.actorAnchor);
     };
     window.addEventListener('hashchange', selectActorFromHash);
     selectActorFromHash();

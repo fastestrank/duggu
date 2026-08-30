@@ -101,6 +101,52 @@
     return { number: index + 1, title: step[0], actor: step[1], description: step[2], console: 'Checkpoint ' + String(index + 1).padStart(2, '0') + ': ' + step[2] };
   });
 
+  const ORDER_ACTORS = {
+    customer: { label: 'Customer', initial: 'Ready to browse', end: 'Order history retained' },
+    vendor: { label: 'Vendor', initial: 'Waiting for order', end: 'Settlement record retained' },
+    rider: { label: 'Rider', initial: 'Waiting for delivery', end: 'Earnings record updated' },
+    admin: { label: 'Admin / Operations', initial: 'Watching the business', end: 'Order closed for review' },
+  };
+
+  function orderActorForStep(step) {
+    if (!step) return 'admin';
+    if (step.actor === 'Buyer' || step.actor === 'Customer') return 'customer';
+    if (step.actor === 'Vendor') return 'vendor';
+    if (step.actor === 'Rider') return 'rider';
+    return 'admin';
+  }
+
+  function orderActorState(actor, index) {
+    if (index < 0) return ORDER_ACTORS[actor].initial;
+    if (index >= ORDER_STEPS.length - 1) return ORDER_ACTORS[actor].end;
+    if (actor === 'customer') return index < 6 ? 'Checking your order' : index < 9 ? 'Store is preparing' : index < 13 ? 'Rider is on the way' : 'Delivery proof pending';
+    if (actor === 'vendor') return index < 6 ? 'Waiting for order' : index < 9 ? 'Preparing the order' : 'Ready for rider pickup';
+    if (actor === 'rider') return index < 10 ? 'Waiting for delivery offer' : index < 11 ? 'Offer received' : index < 12 ? 'Delivery accepted' : index < 13 ? 'Order picked up' : 'At customer';
+    return index < 6 ? 'Validating order' : index < 9 ? 'Vendor accepted' : index < 12 ? 'Rider delivery' : index < 14 ? 'Live delivery' : 'Records retained';
+  }
+
+  function renderOrderMockups(index) {
+    const activeActor = orderActorForStep(ORDER_STEPS[index]);
+    qsa('[data-order-mockup]').forEach(function (card) {
+      const actor = card.dataset.orderMockup;
+      const active = actor === activeActor;
+      card.classList.toggle('is-active', active);
+      const status = qs('[data-order-mockup-status]', card);
+      if (status) status.textContent = orderActorState(actor, index);
+      const mockup = qs('.order-mockup', card);
+      if (mockup) {
+        const heading = orderActorState(actor, index);
+        const stepName = index >= 0 && ORDER_STEPS[index] ? ORDER_STEPS[index].title : 'Order is ready to begin';
+        mockup.setAttribute('aria-label', ORDER_ACTORS[actor].label + ': ' + heading);
+        const activeLine = qs('.mockup-live-state', mockup);
+        if (activeLine) activeLine.textContent = stepName;
+        else {
+          const line = document.createElement('span'); line.className = 'mockup-live-state'; line.textContent = stepName; mockup.insertBefore(line, mockup.querySelector('.mockup-button'));
+        }
+      }
+    });
+  }
+
   const FAILURES = {
     payment: { title: 'Payment needs reconciliation', response: 'Preserve the order and payment records for review instead of assuming the customer was charged or the order is safe to fulfil.', resolution: 'Support or operations follows the documented refund or recovery route. Commercial confirmation required for any service-level commitment.' },
     vendor: { title: 'Vendor cannot accept', response: 'The order does not move ahead as accepted. The customer and operations view can show that the vendor decision needs a next step.', resolution: 'Support or operations follows the documented cancellation and applicable refund route.' },
@@ -315,12 +361,14 @@
     });
     const consoleLine = qs('[data-order-console]');
     if (consoleLine) consoleLine.textContent = step.console;
+    renderOrderMockups(index);
   }
 
   function finishOrderWalkthrough() {
     clearInterval(state.orderTimer); state.orderTimer = null; state.orderRunning = false; state.orderComplete = true;
     const consoleLine = qs('[data-order-console]');
     if (consoleLine) consoleLine.textContent = 'The customer sees one button. Duggu coordinates the entire business behind it.';
+    renderOrderMockups(state.orderIndex);
     updateOrderControl();
   }
 
@@ -360,6 +408,7 @@
       orderWrap.appendChild(control); updateOrderControl();
     }
     if (start) start.addEventListener('click', startOrderWalkthrough);
+    renderOrderMockups(-1);
     qsa('[data-experience-order-cta]').forEach(function (button) {
       button.addEventListener('click', function () {
         const section = document.getElementById('order-engine');

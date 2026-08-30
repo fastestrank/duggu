@@ -190,6 +190,11 @@ body.presentation-mode #presentation-hud { display: flex; }
 .mockup-status, .mockup-topbar, .mockup-metrics strong, .growth-stop b { color: var(--teal-text); }
 .ecosystem-node { min-height: 2.75rem; }
 #presentation-hud button { min-height: 2.75rem; }
+.roadmap-timeline li::before { color: var(--teal-text); }
+.roadmap-timeline li:nth-child(2)::before, .roadmap-timeline li:nth-child(2) .roadmap-status.current { color: var(--ink); }
+.roadmap-timeline li:last-child::before { color: var(--marigold); }
+.mockup-live-state, #ownership caption, [data-faq][aria-expanded="true"] { color: var(--teal-text); }
+.growth-stop.active b { background: var(--ink); color: var(--paper); }
 
 /* The requested eight-part explanation of development effort. */
 .effort-section { background: var(--paper); }

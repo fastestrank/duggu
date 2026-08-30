@@ -156,7 +156,7 @@
     settlement: { title: 'Settlement needs review', response: 'Weekly calculated records retain the information needed to review vendor or rider amounts and COD responsibility.', resolution: 'Operations reviews the record before any manual payout. Payout timing and commercial ownership remain to be finalized.' },
   };
 
-  const state = { slides: [], currentSlide: 0, presentation: false, orderIndex: -1, orderTimer: null, orderRunning: false, orderComplete: false, reducedMotion: false };
+  const state = { slides: [], currentSlide: 0, presentation: false, presentationTrigger: null, orderIndex: -1, orderTimer: null, orderRunning: false, orderComplete: false, reducedMotion: false };
   const isEditable = function (element) { return element && /^(INPUT|TEXTAREA|SELECT)$/i.test(element.tagName); };
   const qs = function (selector, root) { return (root || document).querySelector(selector); };
   const qsa = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
@@ -195,6 +195,8 @@
       document.addEventListener('click', function (event) { if (menuButton.getAttribute('aria-expanded') === 'true' && !navigation.contains(event.target) && !menuButton.contains(event.target)) closeMobileMenu(); });
     }
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeMobileMenu(); });
+    const printButton = document.getElementById('print-btn');
+    if (printButton) printButton.addEventListener('click', function () { window.print(); });
 
     const sections = qsa('[data-presentation-section]');
     const updateFromScroll = function () {
@@ -458,7 +460,13 @@
     return hud;
   }
 
-  function updateSlideHud() { const count = document.getElementById('hud-slide-count'); if (count) count.textContent = String(state.currentSlide + 1) + ' / ' + String(state.slides.length); }
+  function updateSlideHud() {
+    const count = document.getElementById('hud-slide-count');
+    if (count) count.textContent = String(state.currentSlide + 1) + ' / ' + String(state.slides.length);
+    const previous = document.getElementById('hud-prev-btn'); const next = document.getElementById('hud-next-btn');
+    if (previous) previous.disabled = state.currentSlide <= 0;
+    if (next) next.disabled = state.currentSlide >= state.slides.length - 1;
+  }
 
   function goToSlide(index) {
     if (!state.slides.length) return false;
@@ -469,6 +477,7 @@
   }
 
   function togglePresentationMode() {
+    if (!state.presentation) state.presentationTrigger = document.activeElement;
     state.presentation = !state.presentation;
     document.body.classList.toggle('presentation-mode', state.presentation);
     const hud = ensurePresentationHud(); if (hud) hud.hidden = !state.presentation;
@@ -476,8 +485,12 @@
       const request = document.documentElement && document.documentElement.requestFullscreen;
       if (typeof request === 'function' && !document.fullscreenElement) { const result = request.call(document.documentElement); if (result && typeof result.catch === 'function') result.catch(function () {}); }
       goToSlide(state.currentSlide);
-    } else if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
-      const result = document.exitFullscreen(); if (result && typeof result.catch === 'function') result.catch(function () {});
+      const next = document.getElementById('hud-next-btn'); if (next) next.focus({ preventScroll: true });
+    } else {
+      if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        const result = document.exitFullscreen(); if (result && typeof result.catch === 'function') result.catch(function () {});
+      }
+      if (state.presentationTrigger && state.presentationTrigger.focus) state.presentationTrigger.focus({ preventScroll: true });
     }
     return state.presentation;
   }

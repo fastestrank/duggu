@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duggu — Interactive Multi-App UI Studio & Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Master Navigation -->
+  <header class="studio-navbar">
+    <div class="studio-brand">
+      <div class="studio-logo-mark">D</div>
+      <div class="studio-title">
+        <strong>Duggu UI Studio</strong>
+        <small>Interactive Multi-App Simulator (Hisar Launch)</small>
+      </div>
+    </div>
+
+    <!-- App Switcher -->
+    <nav class="app-switcher-tabs" aria-label="App Switcher">
+      <button class="app-tab-btn active" data-app="buyer" onclick="actions.setApp('buyer')">
+        <span>📱</span> Buyer App
+      </button>
+      <button class="app-tab-btn" data-app="vendor" onclick="actions.setApp('vendor')">
+        <span>🏪</span> Vendor App
+      </button>
+      <button class="app-tab-btn" data-app="rider" onclick="actions.setApp('rider')">
+        <span>🛵</span> Rider App
+      </button>
+      <button class="app-tab-btn" data-app="admin" onclick="actions.setApp('admin')">
+        <span>🖥️</span> Admin Portal
+      </button>
+    </nav>
+
+    <!-- Studio Tools & Viewport Toggles -->
+    <div class="studio-controls-right">
+      <button id="btnStepOrder" class="btn-step-order" onclick="actions.simulateNextOrderStep()" title="Simulate next order milestone">
+        <span>▶</span> Step Order
+      </button>
+      <button id="btnToggleEdit" class="btn-toggle-edit" onclick="actions.toggleEditMode()">
+        ✏️ Edit Mode: OFF
+      </button>
+      <button id="btnMultiDevice" class="btn-multi-device" onclick="actions.toggleMultiDevice()">
+        📱 Multi-Device View
+      </button>
+    </div>
+  </header>
+
+  <!-- Studio Workspace -->
+  <div class="studio-main-workspace">
+    <!-- Left Screen Tree Navigator -->
+    <aside class="studio-sidebar">
+      <div id="sidebarHeading" class="sidebar-heading">BUYER APP SCREENS</div>
+      <ul id="screenNavList" class="screen-nav-list">
+        <!-- Dynamically Populated by app.js -->
+      </ul>
+    </aside>
+
+    <!-- Center Canvas / Simulated Device Viewport -->
+    <main id="studioCanvas" class="studio-canvas">
+      <!-- Simulated Phone or Desktop injected here -->
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
